@@ -7,6 +7,7 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="config.js"></script>
 <script src="data.js"></script>
+<script src="prices.js"></script>
 <style>
 :root{--blue:#2AABEE;--blue2:#7cc8ff;--navy:#0f1a2c;--navyl:#1d3557;--bg:#0a0a0b;--card:#151517;--card2:#1c1b1f;--line:#2a2620;--text:#f3ecd8;--muted:#9c9585;--gold:#e2b84f;--gold2:#f5d77a;--ok:#5dcaa5}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -34,7 +35,7 @@ header .langs{position:absolute;top:0;right:0;flex-direction:column}
 .tabs button.on{background:linear-gradient(135deg,#f5d77a,#c99a2e);border-color:#f5d77a;color:#1a1308;box-shadow:0 0 14px rgba(226,184,79,.45)}
 .tabs button:active,.card:active,.plus:active,.qty button:active,.opts button:active,.order:active,.bar button:active{transform:scale(.94)}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px;text-align:left;transition:transform .2s,border-color .2s,box-shadow .2s;animation:rise .35s ease both}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px;text-align:left;transition:transform .2s,border-color .2s,box-shadow .2s;animation:rise .35s ease both}
 .card:hover{transform:translateY(-4px);border-color:var(--gold);box-shadow:0 8px 22px rgba(226,184,79,.22)}
 .card:hover .pic img{transform:scale(1.08) rotate(-3deg)}
 .pic img{transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
@@ -50,7 +51,7 @@ header .langs{position:absolute;top:0;right:0;flex-direction:column}
 .pic img{width:82%;height:82%;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
 .pic img.blend{filter:none;mix-blend-mode:multiply;border-radius:8px}
 .pic .ini{font-size:26px;font-weight:700;color:#1a1308;opacity:.75}
-.card .n{font-weight:600;margin-top:8px;font-size:14px}
+.card .n{font-weight:700;margin-top:8px;font-size:14px;line-height:1.25}
 .card .c{color:var(--muted);font-size:12px}
 .empty{color:var(--muted);text-align:center;padding:40px 10px}
 .back{display:inline-flex;align-items:center;gap:6px;color:var(--blue2);font-weight:600;margin-bottom:10px;padding:4px 0}
@@ -91,6 +92,35 @@ header .langs{position:absolute;top:0;right:0;flex-direction:column}
 .gate .box{max-width:340px}
 .gate .yes{display:block;width:100%;background:var(--gold);color:#000;font-weight:600;border-radius:14px;padding:14px;margin-top:18px}
 .gate .no{color:var(--muted);margin-top:12px}
+
+.pw{position:relative}
+.badge{position:absolute;top:7px;left:7px;background:#0a0a0b;color:var(--gold2);border:1px solid var(--gold);font-size:11px;font-weight:800;padding:2px 7px;border-radius:8px}
+.prow{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto;padding-top:8px}
+.price{font-size:19px;font-weight:800;color:var(--gold2);white-space:nowrap;letter-spacing:-.2px}
+.card .plus{display:flex;align-items:center;justify-content:center}
+.mprice{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;margin-top:6px}
+.mprice b{font-size:24px;color:var(--gold2);letter-spacing:-.3px}
+.mprice s{color:var(--muted);font-size:14px}
+.mprice .badge{position:static}
+.specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px;margin:0 0 6px}
+.specs div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.specs small{display:block;color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.7px}
+.specs b{font-size:15px}
+.ci .pic{width:50px;flex:none;border-radius:10px}
+.ci .info{flex:1;min-width:0}
+.ci .info b{display:block;font-size:14px}
+.ci .lp{font-weight:700;color:var(--gold2);font-size:14px;margin-top:2px}
+.ci .lp small{display:inline;color:var(--muted);font-weight:500;font-size:12px}
+.sum{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:12px}
+.sum div{display:flex;justify-content:space-between;gap:10px;padding:3px 0;color:var(--muted);font-size:14px}
+.sum .tot{border-top:1px solid var(--line);margin-top:6px;padding-top:9px;color:var(--text);font-weight:800;font-size:17px}
+.sum .tot span:last-child{color:var(--gold2)}
+.step{color:var(--muted);font-size:13px;margin:-8px 0 12px}
+.next{width:100%;margin-top:12px;background:linear-gradient(135deg,#f5d77a,#c99a2e);color:#1a1308;font-weight:700;border-radius:14px;padding:15px;transition:transform .15s,box-shadow .2s}
+.next:hover{box-shadow:0 0 16px rgba(245,215,122,.5)}.next:active{transform:scale(.97)}
+.addr{width:100%;margin-top:8px;background:var(--navy);border:1px solid var(--navyl);border-radius:12px;padding:12px;color:var(--text);font:inherit;outline:0}
+.addr:focus{border-color:var(--blue)}
+.hint{color:var(--muted);font-size:12px;text-align:center;margin-top:8px}
 </style>
 </head>
 <body>
@@ -108,42 +138,47 @@ header .langs{position:absolute;top:0;right:0;flex-direction:column}
   <div id="view"></div>
 </div>
 
-<div class="bar" id="bar" style="display:none"><button id="openCart"><span id="barText"></span><span>&rarr;</span></button></div>
+<div class="bar" id="bar" style="display:none"><button id="openCart"><span id="barText"></span><span id="barSum"></span></button></div>
 <div class="toast" id="toast"></div>
 
 <div class="sheet" id="sheet"><div class="panel">
   <h3><span id="cTitle"></span><button id="closeCart" aria-label="close" style="font-size:22px;color:var(--muted)">&times;</button></h3>
-  <div id="cItems"></div>
-  <div class="lbl" id="pLabel"></div>
-  <div class="opts" id="pOpts"></div>
-  <div class="err" id="err"></div>
-  <button class="order" id="orderBtn"></button>
-  <button class="clear" id="clearBtn"></button>
+  <div id="cBody"></div>
 </div></div>
 
 <script>
 const T={
  uk:{cats:{all:"Все",disposable:"Одноразки",liquid:"Рідини",pod:"Поди"},search:"Пошук моделі або смаку",flavors:n=>n+" "+(n%10==1&&n%100!=11?"смак":(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?"смаки":"смаків"),back:"Назад",choose:"Вибери смаки",added:f=>f+" додано в кошик",cart:"Кошик",items:n=>"Кошик · "+n,open:"Відкрити",pick:"Як отримати",order:"Замовити в Telegram",clear:"Очистити кошик",needPick:"Обери, як отримати замовлення",emptyCat:"Зараз у цій категорії нічого немає",emptyCart:"Кошик порожній",noFound:"Нічого не знайдено",
-  opts:{haid:"Самовивіз Haid",tf:"Самовивіз Technische Fakultät",kirch:"Самовивіз Kirchzarten",del:"Доставка +5 €",chat:"Домовимось у чаті"},
-  msgHi:"Привіт! Хочу замовити:",msgPick:{haid:"Хочу забрати: Haid",tf:"Хочу забрати: Technische Fakultät",kirch:"Хочу забрати: Kirchzarten",del:"Хочу доставку (+5 €)",chat:"Місце і час зустрічі домовимось у чаті"},
+  opts:{haid:"Самовивіз Haid",tf:"Самовивіз Technische Fakultät",kirch:"Самовивіз Kirchzarten",del:"Доставка +4,99 €",chat:"Домовимось у чаті"},
+  msgHi:"Привіт! Хочу замовити:",msgPick:{haid:"Хочу забрати: Haid",tf:"Хочу забрати: Technische Fakultät",kirch:"Хочу забрати: Kirchzarten",del:"Хочу доставку (+4,99 €)",chat:"Місце і час зустрічі домовимось у чаті"},
   gT:"Тобі вже є 21?",gX:"Магазин нікотинової продукції. Вхід тільки для повнолітніх.",gY:"Так, мені є 21",gN:"Ні"},
  de:{cats:{all:"Alle",disposable:"Einweg",liquid:"Liquids",pod:"Pods"},search:"Modell oder Geschmack suchen",flavors:n=>n+(n==1?" Geschmack":" Geschmäcker"),back:"Zurück",choose:"Geschmack wählen",added:f=>f+" im Warenkorb",cart:"Warenkorb",items:n=>"Warenkorb · "+n,open:"Öffnen",pick:"Abholung oder Lieferung",order:"In Telegram bestellen",clear:"Warenkorb leeren",needPick:"Wähle Abholung oder Lieferung",emptyCat:"In dieser Kategorie ist gerade nichts da",emptyCart:"Warenkorb ist leer",noFound:"Nichts gefunden",
-  opts:{haid:"Abholung Haid",tf:"Abholung Technische Fakultät",kirch:"Abholung Kirchzarten",del:"Lieferung +5 €",chat:"Im Chat absprechen"},
-  msgHi:"Hallo! Ich möchte bestellen:",msgPick:{haid:"Abholung: Haid",tf:"Abholung: Technische Fakultät",kirch:"Abholung: Kirchzarten",del:"Ich möchte Lieferung (+5 €)",chat:"Ort und Zeit sprechen wir im Chat ab"},
+  opts:{haid:"Abholung Haid",tf:"Abholung Technische Fakultät",kirch:"Abholung Kirchzarten",del:"Lieferung +4,99 €",chat:"Im Chat absprechen"},
+  msgHi:"Hallo! Ich möchte bestellen:",msgPick:{haid:"Abholung: Haid",tf:"Abholung: Technische Fakultät",kirch:"Abholung: Kirchzarten",del:"Ich möchte Lieferung (+4,99 €)",chat:"Ort und Zeit sprechen wir im Chat ab"},
   gT:"Bist du mindestens 21?",gX:"Shop für Nikotinprodukte. Nur für Volljährige.",gY:"Ja, ich bin 21+",gN:"Nein"},
  ru:{cats:{all:"Все",disposable:"Одноразки",liquid:"Жидкости",pod:"Поды"},search:"Поиск модели или вкуса",flavors:n=>n+" "+(n%10==1&&n%100!=11?"вкус":(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?"вкуса":"вкусов"),back:"Назад",choose:"Выбери вкусы",added:f=>f+" добавлен в корзину",cart:"Корзина",items:n=>"Корзина · "+n,open:"Открыть",pick:"Как получить",order:"Заказать в Telegram",clear:"Очистить корзину",needPick:"Выбери, как получить заказ",emptyCat:"Сейчас в этой категории ничего нет",emptyCart:"Корзина пуста",noFound:"Ничего не найдено",
-  opts:{haid:"Самовывоз Haid",tf:"Самовывоз Technische Fakultät",kirch:"Самовывоз Kirchzarten",del:"Доставка +5 €",chat:"Договоримся в чате"},
-  msgHi:"Привет! Хочу заказать:",msgPick:{haid:"Хочу забрать: Haid",tf:"Хочу забрать: Technische Fakultät",kirch:"Хочу забрать: Kirchzarten",del:"Хочу доставку (+5 €)",chat:"Место и время встречи договоримся в чате"},
+  opts:{haid:"Самовывоз Haid",tf:"Самовывоз Technische Fakultät",kirch:"Самовывоз Kirchzarten",del:"Доставка +4,99 €",chat:"Договоримся в чате"},
+  msgHi:"Привет! Хочу заказать:",msgPick:{haid:"Хочу забрать: Haid",tf:"Хочу забрать: Technische Fakultät",kirch:"Хочу забрать: Kirchzarten",del:"Хочу доставку (+4,99 €)",chat:"Место и время встречи договоримся в чате"},
   gT:"Тебе уже есть 21?",gX:"Магазин никотиновой продукции. Вход только для совершеннолетних.",gY:"Да, мне есть 21",gN:"Нет"}
 };
+Object.assign(T.uk,{puffs:"тяг",ml:"мл",sPuffs:"Тяг",sVol:"Об'єм",sNic:"Міцність",sFl:"Смаків",goods:n=>"Товари · "+n+" шт",delivery:"Доставка",free:"безкоштовно",total:"Разом",checkout:"Оформити замовлення",step2:"Оформлення",stepOf:(a,b)=>"Крок "+a+" з "+b,toCart:"Кошик",addr:"Адреса доставки (можна й у чаті)",hint:"Відкриється чат з нами з готовим замовленням, залишиться натиснути «Надіслати».",msgGoods:"Товари",msgAddr:"Адреса"});
+Object.assign(T.de,{puffs:"Züge",ml:"ml",sPuffs:"Züge",sVol:"Volumen",sNic:"Stärke",sFl:"Sorten",goods:n=>"Artikel · "+n+" Stk.",delivery:"Lieferung",free:"kostenlos",total:"Gesamt",checkout:"Zur Bestellung",step2:"Bestellung",stepOf:(a,b)=>"Schritt "+a+" von "+b,toCart:"Warenkorb",addr:"Lieferadresse (oder im Chat)",hint:"Der Chat mit uns öffnet sich mit der fertigen Bestellung, du musst nur noch auf „Senden“ tippen.",msgGoods:"Artikel",msgAddr:"Adresse"});
+Object.assign(T.ru,{puffs:"тяг",ml:"мл",sPuffs:"Тяг",sVol:"Объём",sNic:"Крепость",sFl:"Вкусов",goods:n=>"Товары · "+n+" шт",delivery:"Доставка",free:"бесплатно",total:"Итого",checkout:"Оформить заказ",step2:"Оформление",stepOf:(a,b)=>"Шаг "+a+" из "+b,toCart:"Корзина",addr:"Адрес доставки (можно и в чате)",hint:"Откроется чат с нами с готовым заказом, останется нажать «Отправить».",msgGoods:"Товары",msgAddr:"Адрес"});
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const S={lang:store.get("lang","uk"),cat:"all",model:null,q:"",cart:store.get("cart",{}),pick:store.get("pick",null),off:new Set()};
+const S={lang:store.get("lang","uk"),cat:"all",model:null,q:"",cart:store.get("cart",{}),pick:store.get("pick",null),addr:store.get("addr",""),step:1,err:"",off:new Set()};
 const tg=window.Telegram&&Telegram.WebApp; if(tg&&tg.initData!==undefined){try{tg.ready();tg.expand();tg.setHeaderColor&&tg.setHeaderColor("#0a0a0b");tg.setBackgroundColor&&tg.setBackgroundColor("#0a0a0b")}catch(e){}}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const t=()=>T[S.lang];
-const FL={};const MODEL={};
-for(const c in CATALOG)for(const m of CATALOG[c]){MODEL[m.id]=m;for(const f of m.flavors)FL[f.id]={...f,model:m.name}}
+const FL={};const MODEL={};const CAT_OF={};
+for(const c in CATALOG)for(const m of CATALOG[c]){MODEL[m.id]=m;CAT_OF[m.id]=c;for(const f of m.flavors)FL[f.id]={...f,model:m.name,mid:m.id}}
+const PR=window.PRICES||{};const FEE=(window.SHOP_FEES&&SHOP_FEES.delivery)||5;
+const px=id=>PR[id]||{};
+const eur=v=>v.toFixed(2).replace(".",",")+" €";
+const grp=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,S.lang==="de"?".":" ");
+const disc=x=>x.o&&x.p!=null&&x.o>x.p?Math.round((1-x.p/x.o)*100):0;
+const dname=m=>m.name.replace(/\s*30\s*ml\b/i,"").trim();
+const sub=m=>{const x=px(m.id);return x.puffs?grp(x.puffs)+" "+t().puffs:x.ml?x.ml+" "+t().ml:t().flavors(avail(m).length)};
 const avail=m=>m.flavors.filter(f=>!S.off.has(f.id));
 const ini=n=>n.split(" ").slice(0,2).map(w=>w[0]).join("").toUpperCase();
 const pic=m=>`<div class="pic">${m.img?`<img loading="lazy" class="${m.blend?"blend":""}" src="${m.img}" alt="" onerror="this.outerHTML='<span class=ini>${esc(ini(m.name))}</span>'">`:`<span class="ini">${esc(ini(m.name))}</span>`}</div>`;
@@ -154,9 +189,11 @@ function render(){
   document.documentElement.lang=S.lang==="uk"?"uk":S.lang;
   $("langs").innerHTML=["uk","de","ru"].map(l=>`<button class="${l===S.lang?"on":""}" data-l="${l}">${l==="uk"?"UA":l.toUpperCase()}</button>`).join("");
   S.model?renderModel():renderList();
-  const n=count(); $("bar").style.display=n?"block":"none"; $("barText").textContent=t().items(n);
+  const n=count(); $("bar").style.display=n?"block":"none"; $("barText").textContent=t().items(n); $("barSum").textContent=eur(goods())+" →";
   if($("sheet").classList.contains("on"))renderCart();
 }
+function card(m){const x=px(m.id),d=disc(x);
+  return `<button class="card" data-m="${m.id}"><div class="pw">${pic(m)}${d?`<span class="badge">−${d}%</span>`:""}</div><div class="n">${esc(dname(m))}</div><div class="c">${esc(sub(m))}</div><div class="prow"><span class="price">${x.p!=null?eur(x.p):""}</span><span class="plus" aria-hidden="true">+</span></div></button>`}
 function renderList(){
   const q=S.q.trim().toLowerCase();
   let models;
@@ -165,15 +202,20 @@ function renderList(){
   $("view").innerHTML=`
    <div class="search"><span style="color:var(--muted)">&#9906;</span><input id="q" placeholder="${esc(t().search)}" value="${esc(S.q)}"></div>
    ${q?"":`<div class="tabs">${["all",...Object.keys(CATALOG)].map(c=>`<button class="${c===S.cat?"on":""}" data-c="${c}">${t().cats[c]}</button>`).join("")}</div>`}
-   ${models.length?`<div class="grid">${models.map(m=>`<button class="card" data-m="${m.id}">${pic(m)}<div class="n">${esc(m.name)}</div><div class="c">${t().flavors(avail(m).length)}</div></button>`).join("")}</div>`:`<div class="empty">${q?t().noFound:t().emptyCat}</div>`}`;
+   ${models.length?`<div class="grid">${models.map(m=>card(m)).join("")}</div>`:`<div class="empty">${q?t().noFound:t().emptyCat}</div>`}`;
   const inp=$("q"); inp.oninput=e=>{S.q=e.target.value;const pos=e.target.selectionStart;renderList();const n=$("q");n.focus();n.setSelectionRange(pos,pos)};
 }
+function mhead(m){const x=px(m.id),d=disc(x);
+  const sp=[];if(x.puffs)sp.push([t().sPuffs,grp(x.puffs)]);if(x.ml)sp.push([t().sVol,x.ml+" "+t().ml]);if(x.nic)sp.push([t().sNic,x.nic]);sp.push([t().sFl,avail(m).length]);
+  return `<div class="mhead">${pic(m)}<div><h2>${esc(dname(m))}</h2><p>${esc(t().cats[CAT_OF[m.id]]||"")} · ${esc(sub(m))}</p>${x.p!=null?`<div class="mprice"><b>${eur(x.p)}</b>${d?`<s>${eur(x.o)}</s><span class="badge">−${d}%</span>`:""}</div>`:""}</div></div>
+   <div class="specs">${sp.map(([k,v])=>`<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join("")}</div>`}
 function renderModel(){
   const m=MODEL[S.model]; const fl=avail(m); const q=S.q.trim().toLowerCase();
   const list=q&&!m.name.toLowerCase().includes(q)?fl.filter(f=>f.name.toLowerCase().includes(q)).concat(fl.filter(f=>!f.name.toLowerCase().includes(q))):fl;
   $("view").innerHTML=`
    <button class="back" id="back">&larr; ${t().back}</button>
-   <div class="mhead">${pic(m)}<div><h2>${esc(m.name)}</h2><p>${t().choose}</p></div></div>
+   ${mhead(m)}
+   <div class="lbl">${t().choose}</div>
    ${list.map((f,i)=>{const n=S.cart[f.id]||0;return `<div class="fl ${n?"sel":""} ${JUST===f.id?"just":""} ${ENTER?"enter":""}" style="animation-delay:${Math.min(i,10)*.03}s"><span>${esc(f.name)}</span>${n?`<div class="qty"><button data-d="${f.id}" aria-label="-">&minus;</button><b class="${JUST===f.id?"just":""}">${n}</b><button data-a="${f.id}" aria-label="+">+</button></div>`:`<button class="plus" data-a="${f.id}" aria-label="+">+</button>`}</div>`}).join("")}
    ${list.length?"":`<div class="empty">${t().emptyCat}</div>`}`;
   $("back").onclick=()=>{S.model=null;render();scrollTo(0,0)};
@@ -181,21 +223,44 @@ function renderModel(){
 let tt;function toast(s){const e=$("toast");e.textContent=s;e.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("on"),1400)}
 let JUST=null,ENTER=false;function add(id){const was=S.cart[id]||0;S.cart[id]=was+1;save();if(!was)toast(t().added(FL[id].name));try{tg&&tg.HapticFeedback&&tg.HapticFeedback.impactOccurred("light")}catch(e){}JUST=id;render();JUST=null;const bar=$("bar");bar.classList.remove("just");void bar.offsetWidth;bar.classList.add("just")}
 function dec(id){if(!S.cart[id])return;S.cart[id]--;if(!S.cart[id])delete S.cart[id];save();render()}
+function lines(){return Object.keys(S.cart).filter(id=>FL[id]).map(id=>{const f=FL[id],m=MODEL[f.mid],p=px(m.id).p,n=S.cart[id];return {id,f,m,n,p,sum:p!=null?p*n:null}})}
+function goods(){return lines().reduce((a,l)=>a+(l.sum||0),0)}
+function fee(){return S.pick==="del"?FEE:0}
+function sumBox(withDel){const L=lines(),pcs=L.reduce((a,l)=>a+l.n,0),g=goods();
+  let h=`<div class="sum"><div><span>${t().goods(pcs)}</span><span>${eur(g)}</span></div>`;
+  if(withDel)h+=`<div><span>${t().delivery}</span><span>${S.pick==="del"?eur(FEE):S.pick&&S.pick!=="chat"?t().free:"—"}</span></div>`;
+  return h+`<div class="tot"><span>${t().total}</span><span>${eur(g+(withDel?fee():0))}</span></div></div>`}
 function renderCart(){
-  const ids=Object.keys(S.cart).filter(id=>FL[id]);
-  $("cTitle").textContent=t().cart;
-  $("cItems").innerHTML=ids.length?ids.map(id=>`<div class="ci"><div>${esc(FL[id].model)}<small>${esc(FL[id].name)}</small></div><div class="qty"><button data-d="${id}">&minus;</button><b>${S.cart[id]}</b><button data-a="${id}">+</button></div></div>`).join(""):`<div class="empty">${t().emptyCart}</div>`;
-  $("pLabel").textContent=t().pick;
-  $("pOpts").innerHTML=["haid","tf","kirch","del","chat"].map(k=>`<button class="${S.pick===k?"on":""}${k==="chat"?" wide":""}" data-p="${k}">${t().opts[k]}</button>`).join("");
-  $("orderBtn").textContent=t().order; $("clearBtn").textContent=t().clear;
-  $("orderBtn").style.display=$("clearBtn").style.display=ids.length?"block":"none";
+  const L=lines(), b=$("cBody");
+  $("cTitle").textContent=S.step===2?t().step2:t().cart;
+  if(!L.length){S.step=1;$("cTitle").textContent=t().cart;b.innerHTML=`<div class="empty">${t().emptyCart}</div>`;return}
+  if(S.step===1){
+    b.innerHTML=`<div class="step">${t().stepOf(1,2)}</div>`+
+      L.map(l=>{const x=px(l.m.id);return `<div class="ci">${pic(l.m)}<div class="info"><b>${esc(dname(l.m))}</b><small>${esc(l.f.name)}${x.ml?" · "+x.ml+" "+t().ml:""}</small><div class="lp">${l.sum!=null?eur(l.sum):"—"}${l.n>1&&l.p!=null?` <small>${l.n} × ${eur(l.p)}</small>`:""}</div></div><div class="qty"><button data-d="${l.id}" aria-label="-">&minus;</button><b>${l.n}</b><button data-a="${l.id}" aria-label="+">+</button></div></div>`}).join("")+
+      sumBox(false)+
+      `<button class="next" data-go="2">${t().checkout} →</button><button class="clear" data-act="clear">${t().clear}</button>`;
+  }else{
+    b.innerHTML=`<div class="step">${t().stepOf(2,2)}</div><button class="back" data-go="1">&larr; ${t().toCart}</button>
+      <div class="lbl" style="margin-top:4px">${t().pick}</div>
+      <div class="opts">${["haid","tf","kirch","del","chat"].map(k=>`<button class="${S.pick===k?"on":""}${k==="chat"?" wide":""}" data-p="${k}">${t().opts[k]}</button>`).join("")}</div>
+      ${S.pick==="del"?`<input class="addr" id="addr" autocomplete="street-address" placeholder="${esc(t().addr)}" value="${esc(S.addr)}">`:""}
+      <div class="err">${esc(S.err)}</div>
+      ${sumBox(true)}
+      <button class="order" data-act="order">${t().order} · ${eur(goods()+fee())}</button>
+      <div class="hint">${t().hint}</div>`;
+    const a=$("addr"); if(a)a.oninput=e=>{S.addr=e.target.value;store.set("addr",S.addr)};
+  }
 }
 function order(){
-  const ids=Object.keys(S.cart).filter(id=>FL[id]);
-  if(!ids.length)return;
-  if(!S.pick){$("err").textContent=t().needPick;return}
-  const lines=[t().msgHi,...ids.map(id=>`• ${FL[id].model} — ${FL[id].name} ×${S.cart[id]}`),"",t().msgPick[S.pick]];
-  const url="https://t.me/"+SHOP_CONFIG.ORDER_USERNAME+"?text="+encodeURIComponent(lines.join("\n"));
+  const L=lines();
+  if(!L.length)return;
+  if(!S.pick){S.err=t().needPick;renderCart();return}
+  const g=goods(),out=[t().msgHi,...L.map(l=>`• ${l.m.name} — ${l.f.name} ×${l.n}${l.sum!=null?" — "+eur(l.sum):""}`),"",t().msgPick[S.pick]];
+  if(S.pick==="del"&&S.addr.trim())out.push(t().msgAddr+": "+S.addr.trim());
+  out.push("",t().msgGoods+": "+eur(g));
+  if(S.pick==="del")out.push(t().delivery+": "+eur(FEE));
+  out.push(t().total+": "+eur(g+fee()));
+  const url="https://t.me/"+SHOP_CONFIG.ORDER_USERNAME+"?text="+encodeURIComponent(out.join("\n"));
   if(tg&&tg.initData&&tg.openTelegramLink){tg.openTelegramLink(url)}else{const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()}
 }
 document.addEventListener("click",e=>{
@@ -205,13 +270,14 @@ document.addEventListener("click",e=>{
   else if(b.dataset.m){S.model=b.dataset.m;ENTER=true;render();ENTER=false;scrollTo(0,0)}
   else if(b.dataset.a)add(b.dataset.a);
   else if(b.dataset.d)dec(b.dataset.d);
-  else if(b.dataset.p){S.pick=b.dataset.p;save();$("err").textContent="";renderCart()}
+  else if(b.dataset.p){S.pick=b.dataset.p;save();S.err="";renderCart()}
+  else if(b.dataset.go){S.step=+b.dataset.go;S.err="";renderCart();document.querySelector(".panel").scrollTop=0}
+  else if(b.dataset.act==="order")order();
+  else if(b.dataset.act==="clear"){S.cart={};save();$("sheet").classList.remove("on");render()}
 });
-$("openCart").onclick=()=>{$("err").textContent="";$("sheet").classList.add("on");renderCart()};
+$("openCart").onclick=()=>{S.err="";S.step=1;$("sheet").classList.add("on");renderCart()};
 $("closeCart").onclick=()=>$("sheet").classList.remove("on");
 $("sheet").onclick=e=>{if(e.target.id==="sheet")$("sheet").classList.remove("on")};
-$("orderBtn").onclick=order;
-$("clearBtn").onclick=()=>{S.cart={};save();$("sheet").classList.remove("on");render()};
 function gate(){
   const g=$("gate"); if(store.get("age_ok",false)){g.classList.remove("on");return}
   g.classList.add("on");$("gTitle").textContent=t().gT;$("gText").textContent=t().gX;$("gYes").textContent=t().gY;$("gNo").textContent=t().gN;
