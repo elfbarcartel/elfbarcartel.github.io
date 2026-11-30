@@ -303,7 +303,10 @@ const $=id=>document.getElementById(id);
 S.gate=LOCAL?"ok":INTG?"pending":"deny";
 try{const mc=store.get("mem_ok",null);if(S.gate==="pending"&&TU&&mc&&mc.id===TU.id&&Date.now()-mc.t<432e5)S.gate="ok"}catch(e){}
 function deny(){S.gate="deny";store.set("mem_ok",null);const d=$("denied");if(d){$("dnT").textContent=T[S.lang].dnT;$("dnX").textContent=T[S.lang].dnX;d.classList.add("on")}try{tg&&tg.BackButton&&tg.BackButton.hide()}catch(e){}}
-setTimeout(()=>{if(S.gate==="pending")S.gate="ok"},7000);
+/* якщо сервер так і не відповів: суворо — коли канал уже підключено (бачили gate раніше або SHOP_GATE у config.js) */
+const STRICT=()=>window.SHOP_GATE===true||!!store.get("gate_on",0);
+function settle(){if(S.gate!=="pending")return;if(STRICT())deny();else S.gate="ok"}
+setTimeout(settle,32000);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const t=()=>T[S.lang];
 const FL={};const MODEL={};const CAT_OF={};
@@ -432,17 +435,28 @@ function logOrder(L,g){
 }
 
 /* ---- profile ---- */
-function loadMe(){
+function loadMe(tries){
   if(DEMO){S.me={no:42,since:"2026-11-30",prog:5,total:15,orders:4,friends:1,inv:"https://t.me/+AbCdEfGhIjK"};return}
   if(!API||!TU||!tg||!tg.initData){if(S.gate==="pending")S.gate="ok";return}
-  if(S.meLoad)return;
-  S.meLoad=true;
+  if(S.meLoad&&!tries)return;
+  S.meLoad=true;tries=tries||0;
   const sp=tg.initDataUnsafe&&tg.initDataUnsafe.start_param||"";
-  fetch(API+"?a=me&init="+encodeURIComponent(tg.initData)+(sp?"&sp="+encodeURIComponent(sp):"")+"&t="+Date.now())
+  const ac=window.AbortController?new AbortController():null,to=setTimeout(()=>{try{ac&&ac.abort()}catch(e){}},9000);
+  const again=()=>{setTimeout(()=>loadMe(tries+1),1200)};
+  const done=()=>{S.meLoad=false;if(S.tab==="profile"&&S.gate!=="deny")render()};
+  fetch(API+"?a=me&init="+encodeURIComponent(tg.initData)+(sp?"&sp="+encodeURIComponent(sp):"")+"&t="+Date.now(),ac?{signal:ac.signal}:{})
     .then(r=>r.json()).then(j=>{
-      if(j&&j.ok&&j.member===false){deny();return}
+      clearTimeout(to);
+      if(j&&j.gate)store.set("gate_on",1);
+      if(j&&j.member===false){deny();return done()}
+      if(j&&j.gate&&!j.ok){                       /* канал підключено, але підписку не підтверджено */
+        if(j.error==="check"&&tries<2)return again();
+        if(j.error==="auth"||S.gate==="pending")deny();
+        return done()}
       if(j&&j.ok){S.me=j;store.set("me",j);store.set("mem_ok",{id:TU.id,t:Date.now()})}
-    }).catch(()=>{}).finally(()=>{S.meLoad=false;if(S.gate==="pending")S.gate="ok";if(S.tab==="profile"&&S.gate!=="deny")render()});
+      if(S.gate==="pending")S.gate="ok";
+      done();
+    }).catch(()=>{clearTimeout(to);if(tries<2)return again();settle();done()});
 }
 function tierOf(total){const i=total>=60?3:total>=30?2:total>=10?1:0;return t().tiers[i]}
 function ringSvg(prog){
@@ -508,13 +522,13 @@ $("openCart").onclick=()=>goTab("cart");
   const hide=()=>{if(gone)return;gone=true;sp.classList.add("out");setTimeout(()=>sp.remove(),600)};
   const frame=now=>{
     if(gone)return;
-    const el=now-t0,k=Math.min(1,el/MIN),target=(1-(1-k)*(1-k))*((loaded&&S.gate!=="pending")||el>MAX?100:92);
+    const el=now-t0,k=Math.min(1,el/MIN),target=(1-(1-k)*(1-k))*(S.gate!=="pending"&&(loaded||el>MAX)?100:92);
     p=Math.min(target,p+Math.max(.2,(target-p)*.12));
     const v=Math.floor(p); bar.style.transform="scaleX("+(p/100)+")"; pct.textContent=v+"%";
     if(v>=100){setTimeout(hide,220);return}
     requestAnimationFrame(frame)};
   requestAnimationFrame(frame);
-  setTimeout(hide,MAX+1500);
+  (function wait(){if(gone)return;if(S.gate==="pending")return setTimeout(wait,500);setTimeout(hide,MAX+1500-Math.min(MAX,performance.now()-t0))})();
   if(S.gate==="deny")deny();
 })();
 render();
