@@ -183,6 +183,12 @@ header.small .langs{position:static;flex-direction:row;margin-left:auto}
 .how b{color:var(--text)}
 .guest{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px;color:var(--muted);font-size:14px;line-height:1.45}
 
+.denied{position:fixed;inset:0;z-index:40;background:#0a0a0b;display:none;align-items:center;justify-content:center;text-align:center;padding:28px}
+.denied.on{display:flex}
+.denied .dn-logo{width:86px;margin:0 auto 20px;opacity:.3;filter:grayscale(1)}
+.denied h2{margin:0 0 8px;font-size:22px}
+.denied p{margin:0 auto 14px;max-width:280px;color:var(--muted);font-size:14.5px;line-height:1.45}
+.denied small{color:#5f5a50;font-size:12px}
 /* ---- splash ---- */
 .splash{position:fixed;inset:0;z-index:50;background:#0a0a0b;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .55s ease,transform .55s ease}
 .splash.out{opacity:0;transform:scale(1.07);pointer-events:none}
@@ -219,6 +225,8 @@ header.small .langs{position:static;flex-direction:row;margin-left:auto}
   <div class="sp-pct" id="spPct">0%</div>
   <p class="sp-note" id="spNote">Продовжуючи користуватися магазином, ти автоматично підтверджуєш, що тобі виповнився 21 рік.</p>
 </div>
+
+<div class="denied" id="denied" role="alert"><div><i class="mky dn-logo"></i><h2 id="dnT">Виникла помилка</h2><p id="dnX">Не вдалося відкрити сторінку. Спробуйте пізніше.</p><small>Код помилки: 403</small></div></div>
 
 <div class="wrap">
   <header id="hdr"></header>
@@ -259,9 +267,9 @@ Object.assign(T.uk,{tabCart:"Кошик",tabProf:"Профіль",profile:"Пр�
   left:n=>`Ще ${n} — і 10-та рідина в подарунок 🎁`,gift:"🎁 Наступна рідина безкоштовно! Нагадай про це при замовленні.",
   sOrders:"замовлень",sLiq:"рідин",sFr:"друзів",
   invT:"Запроси друга",invX:"Коли друг відкриє магазин за твоїм посиланням і зробить перше замовлення, тобі +1 на шкалу.",
-  share:"Поділитися",copy:"Копіювати",copied:"Посилання скопійовано",shareText:"Тримай магазин Elf Bar Cartel у Telegram 🐒",
+  share:"Поділитися",copy:"Копіювати",copied:"Посилання скопійовано",shareText:"Запрошую тебе в Elf Bar Cartel 🐒 Подай заявку за посиланням:",
   how:"<b>Як це працює:</b> замовляєш у магазині → забираєш, і ми відмічаємо твої рідини → кожна 10-та безкоштовно.",
-  guestX:"Відкрий магазин у Telegram через нашого бота, і тут з'являться твої бали та знижки.",loading:"Завантажую…",msgGift:"🎁 У мене є безкоштовна рідина",ageNote:"Продовжуючи користуватися магазином, ти автоматично підтверджуєш, що тобі виповнився 21 рік."});
+  guestX:"Відкрий магазин у Telegram через нашого бота, і тут з'являться твої бали та знижки.",loading:"Завантажую…",msgGift:"🎁 У мене є безкоштовна рідина",ageNote:"Продовжуючи користуватися магазином, ти автоматично підтверджуєш, що тобі виповнився 21 рік.",dnT:"Виникла помилка",dnX:"Не вдалося відкрити сторінку. Спробуйте пізніше.",invX2:"Надішли другу своє особисте посилання. Він подасть заявку в наш канал, ми її схвалимо, а коли друг зробить перше замовлення, тобі +1 на шкалу."});
 Object.assign(T.de,{tabCart:"Warenkorb",tabProf:"Profil",profile:"Profil",goShop:"Zum Shop",
   member:"Kartell-Mitglied",since:"seit",guest:"Gast",tiers:["Neuling","Insider","Capo","Don des Kartells"],
   vip:n=>`<b>${n}</b>, du bist ein besonderer Kunde 🐒 Für die eigenen Leute gibt es im Kartell die besten Konditionen und Geschenke.`,
@@ -269,9 +277,9 @@ Object.assign(T.de,{tabCart:"Warenkorb",tabProf:"Profil",profile:"Profil",goShop
   left:n=>`Noch ${n} – dann ist das 10. Liquid gratis 🎁`,gift:"🎁 Dein nächstes Liquid ist gratis! Sag es bei der Bestellung.",
   sOrders:"Bestellungen",sLiq:"Liquids",sFr:"Freunde",
   invT:"Freund einladen",invX:"Wenn dein Freund den Shop über deinen Link öffnet und zum ersten Mal bestellt, bekommst du +1 auf die Skala.",
-  share:"Teilen",copy:"Kopieren",copied:"Link kopiert",shareText:"Hier ist der Elf Bar Cartel Shop in Telegram 🐒",
+  share:"Teilen",copy:"Kopieren",copied:"Link kopiert",shareText:"Ich lade dich zu Elf Bar Cartel ein 🐒 Stell die Anfrage über diesen Link:",
   how:"<b>So funktioniert's:</b> im Shop bestellen → abholen, wir tragen deine Liquids ein → jedes 10. ist gratis.",
-  guestX:"Öffne den Shop in Telegram über unseren Bot, dann siehst du hier deine Punkte und Rabatte.",loading:"Lädt…",msgGift:"🎁 Ich habe ein Gratis-Liquid",ageNote:"Mit der weiteren Nutzung des Shops bestätigst du automatisch, dass du mindestens 21 Jahre alt bist."});
+  guestX:"Öffne den Shop in Telegram über unseren Bot, dann siehst du hier deine Punkte und Rabatte.",loading:"Lädt…",msgGift:"🎁 Ich habe ein Gratis-Liquid",ageNote:"Mit der weiteren Nutzung des Shops bestätigst du automatisch, dass du mindestens 21 Jahre alt bist.",dnT:"Ein Fehler ist aufgetreten",dnX:"Die Seite konnte nicht geöffnet werden. Bitte versuche es später erneut.",invX2:"Schick deinem Freund deinen persönlichen Link. Er stellt eine Beitrittsanfrage für unseren Kanal, wir bestätigen sie, und nach seiner ersten Bestellung bekommst du +1 auf die Skala."});
 Object.assign(T.ru,{tabCart:"Корзина",tabProf:"Профиль",profile:"Профиль",goShop:"За покупками",
   member:"Член картеля",since:"с",guest:"Гость",tiers:["Новичок","Свой","Капо","Дон картеля"],
   vip:n=>`<b>${n}</b>, ты наш особенный клиент 🐒 Для своих в картеле лучшие условия и подарки.`,
@@ -279,16 +287,23 @@ Object.assign(T.ru,{tabCart:"Корзина",tabProf:"Профиль",profile:"�
   left:n=>`Ещё ${n} — и 10-я жидкость в подарок 🎁`,gift:"🎁 Следующая жидкость бесплатно! Напомни об этом при заказе.",
   sOrders:"заказов",sLiq:"жидкостей",sFr:"друзей",
   invT:"Пригласи друга",invX:"Когда друг откроет магазин по твоей ссылке и сделает первый заказ, тебе +1 на шкалу.",
-  share:"Поделиться",copy:"Копировать",copied:"Ссылка скопирована",shareText:"Держи магазин Elf Bar Cartel в Telegram 🐒",
+  share:"Поделиться",copy:"Копировать",copied:"Ссылка скопирована",shareText:"Приглашаю тебя в Elf Bar Cartel 🐒 Подай заявку по ссылке:",
   how:"<b>Как это работает:</b> заказываешь в магазине → забираешь, и мы отмечаем твои жидкости → каждая 10-я бесплатно.",
-  guestX:"Открой магазин в Telegram через нашего бота, и здесь появятся твои баллы и скидки.",loading:"Загружаю…",msgGift:"🎁 У меня есть бесплатная жидкость",ageNote:"Продолжая пользоваться магазином, ты автоматически подтверждаешь, что тебе исполнился 21 год."});
+  guestX:"Открой магазин в Telegram через нашего бота, и здесь появятся твои баллы и скидки.",loading:"Загружаю…",msgGift:"🎁 У меня есть бесплатная жидкость",ageNote:"Продолжая пользоваться магазином, ты автоматически подтверждаешь, что тебе исполнился 21 год.",dnT:"Произошла ошибка",dnX:"Не удалось открыть страницу. Попробуйте позже.",invX2:"Отправь другу свою личную ссылку. Он подаст заявку в наш канал, мы её одобрим, а когда друг сделает первый заказ, тебе +1 на шкалу."});
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const S={lang:store.get("lang","uk"),tab:"home",cat:"all",model:null,q:"",cart:store.get("cart",{}),pick:store.get("pick",null),addr:store.get("addr",""),step:1,err:"",off:new Set(),me:null,meLoad:false};
 const tg=window.Telegram&&Telegram.WebApp; if(tg&&tg.initData!==undefined){try{tg.ready();tg.expand();tg.setHeaderColor&&tg.setHeaderColor("#0a0a0b");tg.setBackgroundColor&&tg.setBackgroundColor("#0a0a0b")}catch(e){}}
-const DEMO=/[?&]demo\b/.test(location.search);
+const LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const DEMO=LOCAL&&/[?&]demo\b/.test(location.search);
+const INTG=!!(tg&&tg.initData);
 const TU=DEMO?{id:1000042,first_name:"Taras",username:"taras_fr"}:(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user)||null;
 try{if(localStorage.getItem("lang")==null&&TU&&TU.language_code){const lc=String(TU.language_code).slice(0,2);if(lc==="de"||lc==="ru"||lc==="uk")S.lang=lc}}catch(e){}
 const $=id=>document.getElementById(id);
+/* доступ: тільки з Telegram і тільки учасникам каналу */
+S.gate=LOCAL?"ok":INTG?"pending":"deny";
+try{const mc=store.get("mem_ok",null);if(S.gate==="pending"&&TU&&mc&&mc.id===TU.id&&Date.now()-mc.t<432e5)S.gate="ok"}catch(e){}
+function deny(){S.gate="deny";store.set("mem_ok",null);const d=$("denied");if(d){$("dnT").textContent=T[S.lang].dnT;$("dnX").textContent=T[S.lang].dnX;d.classList.add("on")}try{tg&&tg.BackButton&&tg.BackButton.hide()}catch(e){}}
+setTimeout(()=>{if(S.gate==="pending")S.gate="ok"},7000);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const t=()=>T[S.lang];
 const FL={};const MODEL={};const CAT_OF={};
@@ -418,12 +433,16 @@ function logOrder(L,g){
 
 /* ---- profile ---- */
 function loadMe(){
-  if(DEMO){S.me={no:42,since:"2026-11-30",prog:5,total:15,orders:4,friends:1};return}
-  if(!API||!TU||!tg||!tg.initData||S.meLoad)return;
+  if(DEMO){S.me={no:42,since:"2026-11-30",prog:5,total:15,orders:4,friends:1,inv:"https://t.me/+AbCdEfGhIjK"};return}
+  if(!API||!TU||!tg||!tg.initData){if(S.gate==="pending")S.gate="ok";return}
+  if(S.meLoad)return;
   S.meLoad=true;
   const sp=tg.initDataUnsafe&&tg.initDataUnsafe.start_param||"";
   fetch(API+"?a=me&init="+encodeURIComponent(tg.initData)+(sp?"&sp="+encodeURIComponent(sp):"")+"&t="+Date.now())
-    .then(r=>r.json()).then(j=>{if(j&&j.ok){S.me=j;store.set("me",j)}}).catch(()=>{}).finally(()=>{S.meLoad=false;if(S.tab==="profile")render()});
+    .then(r=>r.json()).then(j=>{
+      if(j&&j.ok&&j.member===false){deny();return}
+      if(j&&j.ok){S.me=j;store.set("me",j);store.set("mem_ok",{id:TU.id,t:Date.now()})}
+    }).catch(()=>{}).finally(()=>{S.meLoad=false;if(S.gate==="pending")S.gate="ok";if(S.tab==="profile"&&S.gate!=="deny")render()});
 }
 function tierOf(total){const i=total>=60?3:total>=30?2:total>=10?1:0;return t().tiers[i]}
 function ringSvg(prog){
@@ -444,7 +463,7 @@ function renderProfile(){
   const prog=Math.max(0,me.prog||0), total=me.total||0;
   const no=me.no?String(me.no).padStart(4,"0"):"····";
   const since=me.since?new Date(me.since).toLocaleDateString(S.lang==="uk"?"uk-UA":S.lang==="de"?"de-DE":"ru-RU"):"";
-  const link=TU&&SHOP_CONFIG.APP_LINK?SHOP_CONFIG.APP_LINK+"?startapp=r"+TU.id:"";
+  const link=me.inv||"";
   $("view").innerHTML=`
    <div class="mcard"><i class="mk mky"></i>
      <div class="brand">ELF BAR CARTEL · MEMBER</div>
@@ -456,12 +475,12 @@ function renderProfile(){
    <div class="loy"><div class="ring">${ringSvg(prog)}<span class="gft${prog>=9?" on":""}">🎁</span><div class="mid"><b>${Math.min(prog,10)}</b><small>${t().of}</small></div></div>
      <div><h3>${t().loyT}</h3>${S.meLoad&&!S.me?`<p>${t().loading}</p>`:prog>=9?`<p class="go">${t().gift}</p>`:`<p>${t().left(9-prog)}</p>`}</div></div>
    <div class="stats"><div><b>${me.orders||0}</b><small>${t().sOrders}</small></div><div><b>${total}</b><small>${t().sLiq}</small></div><div><b>${me.friends||0}</b><small>${t().sFr}</small></div></div>
-   ${link?`<div class="inv"><h3>🤝 ${t().invT}</h3><p>${t().invX}</p><div class="lnk">${esc(link)}</div><div class="btns"><button data-act="share">${t().share}</button><button class="ghost" data-act="copy">${t().copy}</button></div></div>`:""}
+   ${link?`<div class="inv"><h3>🤝 ${t().invT}</h3><p>${t().invX2}</p><div class="lnk">${esc(link)}</div><div class="btns"><button data-act="share">${t().share}</button><button class="ghost" data-act="copy">${t().copy}</button></div></div>`:""}
    <p class="how">${t().how}</p>`;
 }
-function shareLink(){const link=SHOP_CONFIG.APP_LINK+"?startapp=r"+TU.id;const u="https://t.me/share/url?url="+encodeURIComponent(link)+"&text="+encodeURIComponent(t().shareText);
+function shareLink(){const link=(S.me&&S.me.inv)||"";if(!link)return;const u="https://t.me/share/url?url="+encodeURIComponent(link)+"&text="+encodeURIComponent(t().shareText);
   if(tg&&tg.initData&&tg.openTelegramLink)tg.openTelegramLink(u);else window.open(u,"_blank")}
-function copyLink(){const link=SHOP_CONFIG.APP_LINK+"?startapp=r"+TU.id;
+function copyLink(){const link=(S.me&&S.me.inv)||"";if(!link)return;
   try{navigator.clipboard.writeText(link).then(()=>toast(t().copied),()=>toast(link))}catch(e){toast(link)}}
 
 document.addEventListener("click",e=>{
@@ -483,19 +502,20 @@ $("openCart").onclick=()=>goTab("cart");
 (function(){
   const sp=$("splash"); if(!sp)return;
   $("spNote").textContent=t().ageNote;
-  const bar=sp.querySelector(".sp-bar i"),pct=$("spPct"),t0=performance.now(),MIN=2000,MAX=4000;
+  const bar=sp.querySelector(".sp-bar i"),pct=$("spPct"),t0=performance.now(),MIN=2000,MAX=7500;
   let loaded=document.readyState==="complete",p=0,gone=false;
   addEventListener("load",()=>{loaded=true});
   const hide=()=>{if(gone)return;gone=true;sp.classList.add("out");setTimeout(()=>sp.remove(),600)};
   const frame=now=>{
     if(gone)return;
-    const el=now-t0,k=Math.min(1,el/MIN),target=(1-(1-k)*(1-k))*(loaded||el>MAX?100:92);
+    const el=now-t0,k=Math.min(1,el/MIN),target=(1-(1-k)*(1-k))*((loaded&&S.gate!=="pending")||el>MAX?100:92);
     p=Math.min(target,p+Math.max(.2,(target-p)*.12));
     const v=Math.floor(p); bar.style.transform="scaleX("+(p/100)+")"; pct.textContent=v+"%";
     if(v>=100){setTimeout(hide,220);return}
     requestAnimationFrame(frame)};
   requestAnimationFrame(frame);
   setTimeout(hide,MAX+1500);
+  if(S.gate==="deny")deny();
 })();
 render();
 loadMe();
