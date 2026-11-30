@@ -1,7 +1,9 @@
 window.SHOP_CONFIG = {
   // Посилання на Google Apps Script (таблиця "Elfbar"). Поки порожньо — демо-режим, перемикачі зберігаються лише в цьому браузері.
   API_URL: "https://script.google.com/macros/s/AKfycbyuvQ_xDCmBRTvwXckJdxxjnI9ykaRAyGgPSvv11nPgUhKImQrVJwq-9knSVOxlcmWPGA/exec",
-  ORDER_USERNAME: "Elfbarfreiburgde"
+  ORDER_USERNAME: "Elfbarfreiburgde",
+  // Головний міні-застосунок бота (для посилання «Запроси друга»)
+  APP_LINK: "https://t.me/ElfBarCartelBot"
 };
 
 window.Avail = {

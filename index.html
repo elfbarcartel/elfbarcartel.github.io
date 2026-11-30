@@ -54,7 +54,7 @@ header .langs{position:absolute;top:0;right:0;flex-direction:column}
 .card .n{font-weight:700;margin-top:8px;font-size:14px;line-height:1.25}
 .card .c{color:var(--muted);font-size:12px}
 .empty{color:var(--muted);text-align:center;padding:40px 10px}
-.back{display:inline-flex;align-items:center;gap:6px;color:var(--blue2);font-weight:600;margin-bottom:10px;padding:4px 0}
+.back{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:8px 20px 8px 8px;border-radius:999px;background:rgba(42,171,238,.16);border:1.5px solid var(--blue);color:#fff;font-size:17px;font-weight:700;box-shadow:0 4px 16px rgba(42,171,238,.3);transition:transform .15s,background .2s}.back i{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;font-style:normal;font-size:18px;line-height:1}.back:hover{background:rgba(42,171,238,.28)}.back:active{transform:scale(.95)}.backbar{position:sticky;top:0;z-index:4;padding:8px 0 12px;margin-top:-8px;background:linear-gradient(var(--bg) 75%,rgba(10,10,11,0))}
 .mhead{display:flex;gap:12px;align-items:center;margin-bottom:14px}
 .mhead .pic{width:88px;flex:none}
 .mhead h2{margin:0;font-size:19px}
@@ -121,30 +121,118 @@ header .langs{position:absolute;top:0;right:0;flex-direction:column}
 .addr{width:100%;margin-top:8px;background:var(--navy);border:1px solid var(--navyl);border-radius:12px;padding:12px;color:var(--text);font:inherit;outline:0}
 .addr:focus{border-color:var(--blue)}
 .hint{color:var(--muted);font-size:12px;text-align:center;margin-top:8px}
+
+/* ---- tabs, pages, profile ---- */
+.wrap{padding-bottom:180px}
+header.small{justify-content:flex-start;align-items:center;margin:8px 0 18px}
+header.small .langs{position:static;flex-direction:row;margin-left:auto}
+.ptitle{margin:0;font-size:30px;font-weight:800;letter-spacing:-.5px;line-height:1.1}
+.bar{bottom:calc(84px + env(safe-area-inset-bottom));padding:0 12px;background:none}
+.toast{bottom:calc(160px + env(safe-area-inset-bottom))}
+.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:calc(100% - 24px);max-width:440px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:6px;background:rgba(21,20,23,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid #3a3221;border-radius:24px;box-shadow:0 10px 30px rgba(0,0,0,.65);z-index:6}
+.tabbar button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:58px;border-radius:18px;color:var(--muted);transition:background .2s,color .2s,transform .15s}
+.tabbar button:active{transform:scale(.93)}
+.tabbar button.on{background:linear-gradient(180deg,rgba(245,215,122,.2),rgba(201,154,46,.08));color:var(--gold2);box-shadow:inset 0 0 0 1px rgba(245,215,122,.45),0 0 18px rgba(226,184,79,.22)}
+.mky{display:block;background:url(logo.webp) no-repeat 47.5% 0/139.4% auto;aspect-ratio:1/1}
+.tabbar .mky{width:44px;height:44px;filter:grayscale(.4) brightness(.75);transition:filter .2s,transform .25s}
+.tabbar button.on .mky{filter:drop-shadow(0 0 8px rgba(245,215,122,.55));transform:scale(1.08)}
+.tabbar svg{width:25px;height:25px}
+.tabbar small{font-size:11.5px;font-weight:700}
+.tabbar .cnt{position:absolute;top:4px;left:calc(50% + 7px);min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--gold2);color:#1a1308;font-size:11px;font-weight:800;display:none;align-items:center;justify-content:center;box-shadow:0 0 0 2px #151417}
+.tabbar .cnt.on{display:flex}
+.cartempty{text-align:center;padding:40px 10px;color:var(--muted)}
+.cartempty .next{max-width:260px}
+
+.mcard{position:relative;overflow:hidden;border-radius:22px;padding:18px 18px 16px;background:radial-gradient(130% 150% at 100% 0%,#fbe7a1 0%,#e2b84f 30%,#a77a22 62%,#3b2a0b 100%);color:#1a1308;box-shadow:0 14px 34px rgba(226,184,79,.22);animation:rise .4s ease both}
+.mcard::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.35) 48%,transparent 60%);transform:translateX(-100%);animation:shine 3.2s ease-in-out 1s infinite}
+@keyframes shine{0%{transform:translateX(-100%)}45%,100%{transform:translateX(100%)}}
+.mcard .mk{position:absolute;right:-20px;bottom:-26px;width:150px;opacity:.16;filter:brightness(0)}
+.mcard .brand{font-size:11px;font-weight:800;letter-spacing:2.6px;opacity:.7}
+.mcard .who{display:flex;align-items:center;gap:12px;margin-top:12px}
+.mcard .av{width:60px;height:60px;flex:none;border-radius:50%;background:#1a1308;color:var(--gold2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;overflow:hidden;box-shadow:0 0 0 3px rgba(26,19,8,.35)}
+.mcard .av img{width:100%;height:100%;object-fit:cover}
+.mcard .nm{font-size:23px;font-weight:800;line-height:1.1;word-break:break-word}
+.mcard .un{font-size:14px;font-weight:700;opacity:.72;margin-top:2px}
+.mcard .tier{display:inline-flex;align-items:center;gap:6px;background:#1a1308;color:var(--gold2);border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:800;margin-top:14px}
+.mcard .meta{display:flex;justify-content:space-between;gap:10px;margin-top:12px;font-size:12px;font-weight:700;opacity:.78}
+.vip{margin:12px 4px 0;font-size:14.5px;line-height:1.45}
+.vip b{color:var(--gold2)}
+.loy{display:flex;gap:16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:14px}
+.ring{position:relative;width:128px;height:128px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .seg{transition:stroke .4s}
+.ring .gft{position:absolute;left:37%;top:10.5%;transform:translate(-50%,-50%);font-size:15px;filter:grayscale(1) opacity(.55)}.ring .gft.on{filter:none;animation:pop 1.2s ease infinite}
+.ring .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.ring .mid b{font-size:34px;color:var(--gold2)}
+.ring .mid small{color:var(--muted);font-size:13px;margin-top:4px}
+.loy h3{margin:0 0 6px;font-size:16px;line-height:1.25}
+.loy p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.4}
+.loy p.go{color:var(--gold2);font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.stats b{display:block;font-size:22px;color:var(--gold2)}
+.stats small{color:var(--muted);font-size:11.5px}
+.inv{background:linear-gradient(135deg,#1d3557,#0f1a2c);border:1px solid var(--navyl);border-radius:20px;padding:16px;margin-top:14px}
+.inv h3{margin:0 0 4px;font-size:17px}
+.inv p{margin:0 0 12px;color:#b9cde3;font-size:13.5px;line-height:1.4}
+.inv .lnk{background:rgba(0,0,0,.25);border-radius:10px;padding:10px 12px;font-size:12.5px;color:#dff1ff;overflow-wrap:anywhere;margin-bottom:10px}
+.inv .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.inv .btns button{padding:12px;border-radius:12px;font-weight:700;background:#2AABEE;color:#fff}
+.inv .btns button.ghost{background:rgba(255,255,255,.08);color:#dff1ff}
+.how{margin:16px 4px 0;color:var(--muted);font-size:13px;line-height:1.55}
+.how b{color:var(--text)}
+.guest{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px;color:var(--muted);font-size:14px;line-height:1.45}
+
+/* ---- splash ---- */
+.splash{position:fixed;inset:0;z-index:50;background:#0a0a0b;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .55s ease,transform .55s ease}
+.splash.out{opacity:0;transform:scale(1.07);pointer-events:none}
+.sp-stage{position:relative;width:256px;height:256px;display:flex;align-items:center;justify-content:center}
+.sp-glow{position:absolute;inset:-40px;border-radius:50%;background:radial-gradient(circle,rgba(245,215,122,.28) 0%,rgba(201,154,46,.10) 40%,transparent 68%);animation:spPulse 2.2s ease-in-out infinite}
+.sp-ring{position:absolute;inset:0;width:100%;height:100%;animation:spSpin 2.6s linear infinite}
+.sp-ring circle{fill:none;stroke:url(#spg);stroke-width:2.2;stroke-linecap:round;stroke-dasharray:70 22 8 22}
+.sp-ring2{animation-duration:4s;animation-direction:reverse;opacity:.55}
+.sp-ring2 circle{stroke-width:1.4;stroke-dasharray:4 10}
+.sp-logo{position:relative;width:120px;animation:spIn 1s cubic-bezier(.2,1.35,.4,1) both}
+.sp-logo img{display:block;width:100%;height:auto;filter:drop-shadow(0 0 16px rgba(245,215,122,.35))}
+.sp-logo::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,250,225,.95) 50%,transparent 65%) no-repeat;background-size:260% 100%;-webkit-mask:url(logo.webp) center/contain no-repeat;mask:url(logo.webp) center/contain no-repeat;animation:spShine 1.7s ease-in-out .6s infinite}
+.sp-bar{width:150px;height:3px;border-radius:3px;background:#2a2620;margin-top:22px;overflow:hidden;animation:spFade .6s ease .3s both}
+.sp-bar i{display:block;height:100%;background:linear-gradient(90deg,#c99a2e,#f5d77a);transform-origin:left;transform:scaleX(0)}
+.sp-pct{margin-top:10px;font-size:14px;font-weight:800;color:var(--gold2);font-variant-numeric:tabular-nums;letter-spacing:.5px;animation:spFade .6s ease .3s both}
+.sp-note{position:absolute;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom));margin:0 auto;max-width:400px;padding:0 16px;text-wrap:balance;text-align:center;color:#8a8475;font-size:11.5px;line-height:1.5;animation:spFade .6s ease .5s both}
+@keyframes spIn{from{opacity:0;transform:scale(.55) translateY(14px);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
+@keyframes spShine{from{background-position:160% 0}to{background-position:-60% 0}}
+@keyframes spSpin{to{transform:rotate(360deg)}}
+@keyframes spPulse{0%,100%{transform:scale(.92);opacity:.75}50%{transform:scale(1.06);opacity:1}}
+@keyframes spLoad{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes spFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
-<div class="gate" id="gate"><div class="box">
-  <img src="logo.webp" alt="Elf Bar Cartel" style="height:130px;margin-bottom:10px">
-  <h2 id="gTitle"></h2><p id="gText" style="color:var(--muted)"></p>
-  <button class="yes" id="gYes"></button><button class="no" id="gNo"></button>
-</div></div>
+<div class="splash" id="splash" aria-hidden="true">
+  <div class="sp-stage">
+    <div class="sp-glow"></div>
+    <svg class="sp-ring" viewBox="0 0 200 200"><defs><linearGradient id="spg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#e2b84f"/><stop offset="1" stop-color="#6b4e12"/></linearGradient></defs><circle cx="100" cy="100" r="92"/></svg>
+    <svg class="sp-ring sp-ring2" viewBox="0 0 200 200"><circle cx="100" cy="100" r="80"/></svg>
+    <div class="sp-logo"><img src="logo.webp" alt="Elf Bar Cartel"></div>
+  </div>
+  <div class="sp-bar"><i></i></div>
+  <div class="sp-pct" id="spPct">0%</div>
+  <p class="sp-note" id="spNote">Продовжуючи користуватися магазином, ти автоматично підтверджуєш, що тобі виповнився 21 рік.</p>
+</div>
 
 <div class="wrap">
-  <header>
-    <img class="logo" src="logo.webp" alt="Elf Bar Cartel">
-    <div class="langs" id="langs"></div>
-  </header>
+  <header id="hdr"></header>
   <div id="view"></div>
 </div>
 
 <div class="bar" id="bar" style="display:none"><button id="openCart"><span id="barText"></span><span id="barSum"></span></button></div>
 <div class="toast" id="toast"></div>
 
-<div class="sheet" id="sheet"><div class="panel">
-  <h3><span id="cTitle"></span><button id="closeCart" aria-label="close" style="font-size:22px;color:var(--muted)">&times;</button></h3>
-  <div id="cBody"></div>
-</div></div>
+<nav class="tabbar" id="tabbar">
+  <button data-tab="home" aria-label="Elf Bar Cartel"><i class="mky"></i></button>
+  <button data-tab="cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/></svg><small id="tbCart"></small><span class="cnt" id="tbCnt"></span></button>
+  <button data-tab="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg><small id="tbProf"></small></button>
+</nav>
 
 <script>
 const T={
@@ -164,15 +252,49 @@ const T={
 Object.assign(T.uk,{puffs:"тяг",ml:"мл",sPuffs:"Тяг",sVol:"Об'єм",sNic:"Міцність",sFl:"Смаків",goods:n=>"Товари · "+n+" шт",delivery:"Доставка",free:"безкоштовно",total:"Разом",checkout:"Оформити замовлення",step2:"Оформлення",stepOf:(a,b)=>"Крок "+a+" з "+b,toCart:"Кошик",addr:"Адреса доставки (можна й у чаті)",hint:"Відкриється чат з нами з готовим замовленням, залишиться натиснути «Надіслати».",msgGoods:"Товари",msgAddr:"Адреса"});
 Object.assign(T.de,{puffs:"Züge",ml:"ml",sPuffs:"Züge",sVol:"Volumen",sNic:"Stärke",sFl:"Sorten",goods:n=>"Artikel · "+n+" Stk.",delivery:"Lieferung",free:"kostenlos",total:"Gesamt",checkout:"Zur Bestellung",step2:"Bestellung",stepOf:(a,b)=>"Schritt "+a+" von "+b,toCart:"Warenkorb",addr:"Lieferadresse (oder im Chat)",hint:"Der Chat mit uns öffnet sich mit der fertigen Bestellung, du musst nur noch auf „Senden“ tippen.",msgGoods:"Artikel",msgAddr:"Adresse"});
 Object.assign(T.ru,{puffs:"тяг",ml:"мл",sPuffs:"Тяг",sVol:"Объём",sNic:"Крепость",sFl:"Вкусов",goods:n=>"Товары · "+n+" шт",delivery:"Доставка",free:"бесплатно",total:"Итого",checkout:"Оформить заказ",step2:"Оформление",stepOf:(a,b)=>"Шаг "+a+" из "+b,toCart:"Корзина",addr:"Адрес доставки (можно и в чате)",hint:"Откроется чат с нами с готовым заказом, останется нажать «Отправить».",msgGoods:"Товары",msgAddr:"Адрес"});
+Object.assign(T.uk,{tabCart:"Кошик",tabProf:"Профіль",profile:"Профіль",goShop:"До покупок",
+  member:"Член картелю",since:"з",guest:"Гість",tiers:["Новачок","Свій","Капо","Дон картелю"],
+  vip:n=>`<b>${n}</b>, ти наш особливий клієнт 🐒 Для своїх у картелі найкращі умови і подарунки.`,
+  loyT:"Кожна 10-та рідина безкоштовно",of:"з 10",
+  left:n=>`Ще ${n} — і 10-та рідина в подарунок 🎁`,gift:"🎁 Наступна рідина безкоштовно! Нагадай про це при замовленні.",
+  sOrders:"замовлень",sLiq:"рідин",sFr:"друзів",
+  invT:"Запроси друга",invX:"Коли друг відкриє магазин за твоїм посиланням і зробить перше замовлення, тобі +1 на шкалу.",
+  share:"Поділитися",copy:"Копіювати",copied:"Посилання скопійовано",shareText:"Тримай магазин Elf Bar Cartel у Telegram 🐒",
+  how:"<b>Як це працює:</b> замовляєш у магазині → забираєш, і ми відмічаємо твої рідини → кожна 10-та безкоштовно.",
+  guestX:"Відкрий магазин у Telegram через нашого бота, і тут з'являться твої бали та знижки.",loading:"Завантажую…",msgGift:"🎁 У мене є безкоштовна рідина",ageNote:"Продовжуючи користуватися магазином, ти автоматично підтверджуєш, що тобі виповнився 21 рік."});
+Object.assign(T.de,{tabCart:"Warenkorb",tabProf:"Profil",profile:"Profil",goShop:"Zum Shop",
+  member:"Kartell-Mitglied",since:"seit",guest:"Gast",tiers:["Neuling","Insider","Capo","Don des Kartells"],
+  vip:n=>`<b>${n}</b>, du bist ein besonderer Kunde 🐒 Für die eigenen Leute gibt es im Kartell die besten Konditionen und Geschenke.`,
+  loyT:"Jedes 10. Liquid gratis",of:"von 10",
+  left:n=>`Noch ${n} – dann ist das 10. Liquid gratis 🎁`,gift:"🎁 Dein nächstes Liquid ist gratis! Sag es bei der Bestellung.",
+  sOrders:"Bestellungen",sLiq:"Liquids",sFr:"Freunde",
+  invT:"Freund einladen",invX:"Wenn dein Freund den Shop über deinen Link öffnet und zum ersten Mal bestellt, bekommst du +1 auf die Skala.",
+  share:"Teilen",copy:"Kopieren",copied:"Link kopiert",shareText:"Hier ist der Elf Bar Cartel Shop in Telegram 🐒",
+  how:"<b>So funktioniert's:</b> im Shop bestellen → abholen, wir tragen deine Liquids ein → jedes 10. ist gratis.",
+  guestX:"Öffne den Shop in Telegram über unseren Bot, dann siehst du hier deine Punkte und Rabatte.",loading:"Lädt…",msgGift:"🎁 Ich habe ein Gratis-Liquid",ageNote:"Mit der weiteren Nutzung des Shops bestätigst du automatisch, dass du mindestens 21 Jahre alt bist."});
+Object.assign(T.ru,{tabCart:"Корзина",tabProf:"Профиль",profile:"Профиль",goShop:"За покупками",
+  member:"Член картеля",since:"с",guest:"Гость",tiers:["Новичок","Свой","Капо","Дон картеля"],
+  vip:n=>`<b>${n}</b>, ты наш особенный клиент 🐒 Для своих в картеле лучшие условия и подарки.`,
+  loyT:"Каждая 10-я жидкость бесплатно",of:"из 10",
+  left:n=>`Ещё ${n} — и 10-я жидкость в подарок 🎁`,gift:"🎁 Следующая жидкость бесплатно! Напомни об этом при заказе.",
+  sOrders:"заказов",sLiq:"жидкостей",sFr:"друзей",
+  invT:"Пригласи друга",invX:"Когда друг откроет магазин по твоей ссылке и сделает первый заказ, тебе +1 на шкалу.",
+  share:"Поделиться",copy:"Копировать",copied:"Ссылка скопирована",shareText:"Держи магазин Elf Bar Cartel в Telegram 🐒",
+  how:"<b>Как это работает:</b> заказываешь в магазине → забираешь, и мы отмечаем твои жидкости → каждая 10-я бесплатно.",
+  guestX:"Открой магазин в Telegram через нашего бота, и здесь появятся твои баллы и скидки.",loading:"Загружаю…",msgGift:"🎁 У меня есть бесплатная жидкость",ageNote:"Продолжая пользоваться магазином, ты автоматически подтверждаешь, что тебе исполнился 21 год."});
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const S={lang:store.get("lang","uk"),cat:"all",model:null,q:"",cart:store.get("cart",{}),pick:store.get("pick",null),addr:store.get("addr",""),step:1,err:"",off:new Set()};
+const S={lang:store.get("lang","uk"),tab:"home",cat:"all",model:null,q:"",cart:store.get("cart",{}),pick:store.get("pick",null),addr:store.get("addr",""),step:1,err:"",off:new Set(),me:null,meLoad:false};
 const tg=window.Telegram&&Telegram.WebApp; if(tg&&tg.initData!==undefined){try{tg.ready();tg.expand();tg.setHeaderColor&&tg.setHeaderColor("#0a0a0b");tg.setBackgroundColor&&tg.setBackgroundColor("#0a0a0b")}catch(e){}}
+const DEMO=/[?&]demo\b/.test(location.search);
+const TU=DEMO?{id:1000042,first_name:"Taras",username:"taras_fr"}:(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user)||null;
+try{if(localStorage.getItem("lang")==null&&TU&&TU.language_code){const lc=String(TU.language_code).slice(0,2);if(lc==="de"||lc==="ru"||lc==="uk")S.lang=lc}}catch(e){}
 const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const t=()=>T[S.lang];
 const FL={};const MODEL={};const CAT_OF={};
 for(const c in CATALOG)for(const m of CATALOG[c]){MODEL[m.id]=m;CAT_OF[m.id]=c;for(const f of m.flavors)FL[f.id]={...f,model:m.name,mid:m.id}}
 const PR=window.PRICES||{};const FEE=(window.SHOP_FEES&&SHOP_FEES.delivery)||5;
+const API=(window.SHOP_CONFIG&&SHOP_CONFIG.API_URL)||"";
 const px=id=>PR[id]||{};
 const eur=v=>v.toFixed(2).replace(".",",")+" €";
 const grp=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,S.lang==="de"?".":" ");
@@ -185,12 +307,34 @@ const pic=m=>`<div class="pic">${m.img?`<img loading="lazy" class="${m.blend?"bl
 function save(){store.set("cart",S.cart);store.set("pick",S.pick)}
 function count(){return Object.values(S.cart).reduce((a,b)=>a+b,0)}
 
+/* ---- navigation ---- */
+function goTab(tab){
+  if(tab==="home"&&S.tab==="home"&&S.model){S.model=null;render();scrollTo(0,S.listY||0);return}
+  S.tab=tab;S.err="";if(tab==="cart")S.step=1;if(tab==="profile")loadMe();
+  render();scrollTo(0,0)}
+function goBack(){
+  if(S.tab==="cart"&&S.step===2){S.step=1;S.err="";render();scrollTo(0,0);return}
+  if(S.tab!=="home"){S.tab="home";render();scrollTo(0,S.model?0:(S.listY||0));return}
+  if(S.model){S.model=null;render();scrollTo(0,S.listY||0)}}
+const TGB=tg&&tg.BackButton&&(!tg.isVersionAtLeast||tg.isVersionAtLeast("6.1"))?tg.BackButton:null;
+if(TGB){try{TGB.onClick(goBack)}catch(e){}}
+function syncBack(){if(!TGB)return;try{(S.model||S.tab!=="home")?TGB.show():TGB.hide()}catch(e){}}
+
 function render(){
   document.documentElement.lang=S.lang==="uk"?"uk":S.lang;
-  $("langs").innerHTML=["uk","de","ru"].map(l=>`<button class="${l===S.lang?"on":""}" data-l="${l}">${l==="uk"?"UA":l.toUpperCase()}</button>`).join("");
-  S.model?renderModel():renderList();
-  const n=count(); $("bar").style.display=n?"block":"none"; $("barText").textContent=t().items(n); $("barSum").textContent=eur(goods())+" →";
-  if($("sheet").classList.contains("on"))renderCart();
+  const langs=`<div class="langs" id="langs">${["uk","de","ru"].map(l=>`<button class="${l===S.lang?"on":""}" data-l="${l}">${l==="uk"?"UA":l.toUpperCase()}</button>`).join("")}</div>`;
+  const h=$("hdr");
+  if(S.tab==="home"){h.className="";h.innerHTML=`<img class="logo" src="logo.webp" alt="Elf Bar Cartel">${langs}`}
+  else{h.className="small";h.innerHTML=`<h1 class="ptitle">${S.tab==="cart"?(S.step===2?t().step2:t().cart):t().profile}</h1>${langs}`}
+  if(S.tab==="home")S.model?renderModel():renderList();
+  else if(S.tab==="cart")renderCart();
+  else renderProfile();
+  const n=count();
+  $("bar").style.display=n&&S.tab==="home"?"block":"none"; $("barText").textContent=t().items(n); $("barSum").textContent=eur(goods())+" →";
+  document.querySelectorAll(".tabbar button").forEach(b=>b.classList.toggle("on",b.dataset.tab===S.tab));
+  $("tbCart").textContent=t().tabCart;$("tbProf").textContent=t().tabProf;
+  const c=$("tbCnt");c.textContent=n;c.classList.toggle("on",n>0);
+  syncBack();
 }
 function card(m){const x=px(m.id),d=disc(x);
   return `<button class="card" data-m="${m.id}"><div class="pw">${pic(m)}${d?`<span class="badge">−${d}%</span>`:""}</div><div class="n">${esc(dname(m))}</div><div class="c">${esc(sub(m))}</div><div class="prow"><span class="price">${x.p!=null?eur(x.p):""}</span><span class="plus" aria-hidden="true">+</span></div></button>`}
@@ -213,34 +357,36 @@ function renderModel(){
   const m=MODEL[S.model]; const fl=avail(m); const q=S.q.trim().toLowerCase();
   const list=q&&!m.name.toLowerCase().includes(q)?fl.filter(f=>f.name.toLowerCase().includes(q)).concat(fl.filter(f=>!f.name.toLowerCase().includes(q))):fl;
   $("view").innerHTML=`
-   <button class="back" id="back">&larr; ${t().back}</button>
+   <div class="backbar"><button class="back" id="back"><i>&larr;</i>${t().back}</button></div>
    ${mhead(m)}
    <div class="lbl">${t().choose}</div>
    ${list.map((f,i)=>{const n=S.cart[f.id]||0;return `<div class="fl ${n?"sel":""} ${JUST===f.id?"just":""} ${ENTER?"enter":""}" style="animation-delay:${Math.min(i,10)*.03}s"><span>${esc(f.name)}</span>${n?`<div class="qty"><button data-d="${f.id}" aria-label="-">&minus;</button><b class="${JUST===f.id?"just":""}">${n}</b><button data-a="${f.id}" aria-label="+">+</button></div>`:`<button class="plus" data-a="${f.id}" aria-label="+">+</button>`}</div>`}).join("")}
    ${list.length?"":`<div class="empty">${t().emptyCat}</div>`}`;
-  $("back").onclick=()=>{S.model=null;render();scrollTo(0,0)};
+  $("back").onclick=goBack;
 }
 let tt;function toast(s){const e=$("toast");e.textContent=s;e.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("on"),1400)}
 let JUST=null,ENTER=false;function add(id){const was=S.cart[id]||0;S.cart[id]=was+1;save();if(!was)toast(t().added(FL[id].name));try{tg&&tg.HapticFeedback&&tg.HapticFeedback.impactOccurred("light")}catch(e){}JUST=id;render();JUST=null;const bar=$("bar");bar.classList.remove("just");void bar.offsetWidth;bar.classList.add("just")}
 function dec(id){if(!S.cart[id])return;S.cart[id]--;if(!S.cart[id])delete S.cart[id];save();render()}
+
+/* ---- cart ---- */
 function lines(){return Object.keys(S.cart).filter(id=>FL[id]).map(id=>{const f=FL[id],m=MODEL[f.mid],p=px(m.id).p,n=S.cart[id];return {id,f,m,n,p,sum:p!=null?p*n:null}})}
 function goods(){return lines().reduce((a,l)=>a+(l.sum||0),0)}
+function liquids(){return lines().filter(l=>CAT_OF[l.m.id]==="liquid").reduce((a,l)=>a+l.n,0)}
 function fee(){return S.pick==="del"?FEE:0}
 function sumBox(withDel){const L=lines(),pcs=L.reduce((a,l)=>a+l.n,0),g=goods();
   let h=`<div class="sum"><div><span>${t().goods(pcs)}</span><span>${eur(g)}</span></div>`;
   if(withDel)h+=`<div><span>${t().delivery}</span><span>${S.pick==="del"?eur(FEE):S.pick&&S.pick!=="chat"?t().free:"—"}</span></div>`;
   return h+`<div class="tot"><span>${t().total}</span><span>${eur(g+(withDel?fee():0))}</span></div></div>`}
 function renderCart(){
-  const L=lines(), b=$("cBody");
-  $("cTitle").textContent=S.step===2?t().step2:t().cart;
-  if(!L.length){S.step=1;$("cTitle").textContent=t().cart;b.innerHTML=`<div class="empty">${t().emptyCart}</div>`;return}
+  const L=lines(), b=$("view");
+  if(!L.length){S.step=1;b.innerHTML=`<div class="cartempty">${t().emptyCart}<br><button class="next" data-tab="home">${t().goShop} →</button></div>`;return}
   if(S.step===1){
     b.innerHTML=`<div class="step">${t().stepOf(1,2)}</div>`+
       L.map(l=>{const x=px(l.m.id);return `<div class="ci">${pic(l.m)}<div class="info"><b>${esc(dname(l.m))}</b><small>${esc(l.f.name)}${x.ml?" · "+x.ml+" "+t().ml:""}</small><div class="lp">${l.sum!=null?eur(l.sum):"—"}${l.n>1&&l.p!=null?` <small>${l.n} × ${eur(l.p)}</small>`:""}</div></div><div class="qty"><button data-d="${l.id}" aria-label="-">&minus;</button><b>${l.n}</b><button data-a="${l.id}" aria-label="+">+</button></div></div>`}).join("")+
       sumBox(false)+
       `<button class="next" data-go="2">${t().checkout} →</button><button class="clear" data-act="clear">${t().clear}</button>`;
   }else{
-    b.innerHTML=`<div class="step">${t().stepOf(2,2)}</div><button class="back" data-go="1">&larr; ${t().toCart}</button>
+    b.innerHTML=`<div class="step">${t().stepOf(2,2)}</div><button class="back" data-go="1" style="margin-bottom:14px"><i>&larr;</i>${t().toCart}</button>
       <div class="lbl" style="margin-top:4px">${t().pick}</div>
       <div class="opts">${["haid","tf","kirch","del","chat"].map(k=>`<button class="${S.pick===k?"on":""}${k==="chat"?" wide":""}" data-p="${k}">${t().opts[k]}</button>`).join("")}</div>
       ${S.pick==="del"?`<input class="addr" id="addr" autocomplete="street-address" placeholder="${esc(t().addr)}" value="${esc(S.addr)}">`:""}
@@ -260,31 +406,99 @@ function order(){
   out.push("",t().msgGoods+": "+eur(g));
   if(S.pick==="del")out.push(t().delivery+": "+eur(FEE));
   out.push(t().total+": "+eur(g+fee()));
+  if(S.me&&S.me.prog>=9&&liquids()>0)out.push("",t().msgGift);
+  logOrder(L,g);
   const url="https://t.me/"+SHOP_CONFIG.ORDER_USERNAME+"?text="+encodeURIComponent(out.join("\n"));
   if(tg&&tg.initData&&tg.openTelegramLink){tg.openTelegramLink(url)}else{const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()}
 }
+function logOrder(L,g){
+  if(!API||!tg||!tg.initData)return;
+  try{fetch(API,{method:"POST",keepalive:true,body:JSON.stringify({a:"order",init:tg.initData,liq:liquids(),sum:Math.round((g+fee())*100)/100,pick:S.pick,items:L.map(l=>[l.m.name,l.f.name,l.n])})}).catch(()=>{})}catch(e){}
+}
+
+/* ---- profile ---- */
+function loadMe(){
+  if(DEMO){S.me={no:42,since:"2026-11-30",prog:5,total:15,orders:4,friends:1};return}
+  if(!API||!TU||!tg||!tg.initData||S.meLoad)return;
+  S.meLoad=true;
+  const sp=tg.initDataUnsafe&&tg.initDataUnsafe.start_param||"";
+  fetch(API+"?a=me&init="+encodeURIComponent(tg.initData)+(sp?"&sp="+encodeURIComponent(sp):"")+"&t="+Date.now())
+    .then(r=>r.json()).then(j=>{if(j&&j.ok){S.me=j;store.set("me",j)}}).catch(()=>{}).finally(()=>{S.meLoad=false;if(S.tab==="profile")render()});
+}
+function tierOf(total){const i=total>=60?3:total>=30?2:total>=10?1:0;return t().tiers[i]}
+function ringSvg(prog){
+  const r=54,C=2*Math.PI*r,seg=C/10,gap=5,full=Math.min(prog,9),gift=prog>=9;
+  let s="";
+  for(let i=0;i<10;i++){
+    const on=i<9?i<full:gift;
+    const col=i===9?(on?"url(#gg)":"#3a3221"):(on?"url(#g1)":"#2a2620");
+    s+=`<circle class="seg" cx="64" cy="64" r="${r}" fill="none" stroke="${col}" stroke-width="${i===9?14:12}" stroke-linecap="butt" stroke-dasharray="${(seg-gap).toFixed(2)} ${(C-seg+gap).toFixed(2)}" stroke-dashoffset="${(-i*seg).toFixed(2)}"/>`;
+  }
+  return `<svg viewBox="0 0 128 128" aria-hidden="true"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5d77a"/><stop offset="1" stop-color="#c99a2e"/></linearGradient><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#ff9f43"/></linearGradient></defs>${s}</svg>`;
+}
+function renderProfile(){
+  const me=S.me||store.get("me",null)||{};
+  const name=TU?(TU.first_name||TU.username||t().guest):t().guest;
+  const un=TU&&TU.username?"@"+TU.username:"";
+  const avatar=TU&&TU.photo_url?`<img src="${esc(TU.photo_url)}" alt="">`:esc((name[0]||"?").toUpperCase());
+  const prog=Math.max(0,me.prog||0), total=me.total||0;
+  const no=me.no?String(me.no).padStart(4,"0"):"····";
+  const since=me.since?new Date(me.since).toLocaleDateString(S.lang==="uk"?"uk-UA":S.lang==="de"?"de-DE":"ru-RU"):"";
+  const link=TU&&SHOP_CONFIG.APP_LINK?SHOP_CONFIG.APP_LINK+"?startapp=r"+TU.id:"";
+  $("view").innerHTML=`
+   <div class="mcard"><i class="mk mky"></i>
+     <div class="brand">ELF BAR CARTEL · MEMBER</div>
+     <div class="who"><div class="av">${avatar}</div><div><div class="nm">${esc(name)}</div>${un?`<div class="un">${esc(un)}</div>`:""}</div></div>
+     <div class="tier">★ ${esc(tierOf(total))}</div>
+     <div class="meta"><span>${t().member} № ${no}</span>${since?`<span>${t().since} ${since}</span>`:""}</div>
+   </div>
+   ${TU?`<p class="vip">${t().vip(esc(name))}</p>`:`<div class="guest">${t().guestX}</div>`}
+   <div class="loy"><div class="ring">${ringSvg(prog)}<span class="gft${prog>=9?" on":""}">🎁</span><div class="mid"><b>${Math.min(prog,10)}</b><small>${t().of}</small></div></div>
+     <div><h3>${t().loyT}</h3>${S.meLoad&&!S.me?`<p>${t().loading}</p>`:prog>=9?`<p class="go">${t().gift}</p>`:`<p>${t().left(9-prog)}</p>`}</div></div>
+   <div class="stats"><div><b>${me.orders||0}</b><small>${t().sOrders}</small></div><div><b>${total}</b><small>${t().sLiq}</small></div><div><b>${me.friends||0}</b><small>${t().sFr}</small></div></div>
+   ${link?`<div class="inv"><h3>🤝 ${t().invT}</h3><p>${t().invX}</p><div class="lnk">${esc(link)}</div><div class="btns"><button data-act="share">${t().share}</button><button class="ghost" data-act="copy">${t().copy}</button></div></div>`:""}
+   <p class="how">${t().how}</p>`;
+}
+function shareLink(){const link=SHOP_CONFIG.APP_LINK+"?startapp=r"+TU.id;const u="https://t.me/share/url?url="+encodeURIComponent(link)+"&text="+encodeURIComponent(t().shareText);
+  if(tg&&tg.initData&&tg.openTelegramLink)tg.openTelegramLink(u);else window.open(u,"_blank")}
+function copyLink(){const link=SHOP_CONFIG.APP_LINK+"?startapp=r"+TU.id;
+  try{navigator.clipboard.writeText(link).then(()=>toast(t().copied),()=>toast(link))}catch(e){toast(link)}}
+
 document.addEventListener("click",e=>{
   const b=e.target.closest("button"); if(!b)return;
   if(b.dataset.l){S.lang=b.dataset.l;store.set("lang",S.lang);render()}
+  else if(b.dataset.tab){goTab(b.dataset.tab)}
   else if(b.dataset.c){S.cat=b.dataset.c;render()}
-  else if(b.dataset.m){S.model=b.dataset.m;ENTER=true;render();ENTER=false;scrollTo(0,0)}
+  else if(b.dataset.m){S.listY=scrollY;S.model=b.dataset.m;ENTER=true;render();ENTER=false;scrollTo(0,0)}
   else if(b.dataset.a)add(b.dataset.a);
   else if(b.dataset.d)dec(b.dataset.d);
-  else if(b.dataset.p){S.pick=b.dataset.p;save();S.err="";renderCart()}
-  else if(b.dataset.go){S.step=+b.dataset.go;S.err="";renderCart();document.querySelector(".panel").scrollTop=0}
+  else if(b.dataset.p){S.pick=b.dataset.p;save();S.err="";render()}
+  else if(b.dataset.go){S.step=+b.dataset.go;S.err="";render();scrollTo(0,0)}
   else if(b.dataset.act==="order")order();
-  else if(b.dataset.act==="clear"){S.cart={};save();$("sheet").classList.remove("on");render()}
+  else if(b.dataset.act==="clear"){S.cart={};save();render()}
+  else if(b.dataset.act==="share")shareLink();
+  else if(b.dataset.act==="copy")copyLink();
 });
-$("openCart").onclick=()=>{S.err="";S.step=1;$("sheet").classList.add("on");renderCart()};
-$("closeCart").onclick=()=>$("sheet").classList.remove("on");
-$("sheet").onclick=e=>{if(e.target.id==="sheet")$("sheet").classList.remove("on")};
-function gate(){
-  const g=$("gate"); if(store.get("age_ok",false)){g.classList.remove("on");return}
-  g.classList.add("on");$("gTitle").textContent=t().gT;$("gText").textContent=t().gX;$("gYes").textContent=t().gY;$("gNo").textContent=t().gN;
-}
-$("gYes").onclick=()=>{store.set("age_ok",true);gate()};
-$("gNo").onclick=()=>{$("gText").textContent="🚫"};
+$("openCart").onclick=()=>goTab("cart");
+(function(){
+  const sp=$("splash"); if(!sp)return;
+  $("spNote").textContent=t().ageNote;
+  const bar=sp.querySelector(".sp-bar i"),pct=$("spPct"),t0=performance.now(),MIN=2000,MAX=4000;
+  let loaded=document.readyState==="complete",p=0,gone=false;
+  addEventListener("load",()=>{loaded=true});
+  const hide=()=>{if(gone)return;gone=true;sp.classList.add("out");setTimeout(()=>sp.remove(),600)};
+  const frame=now=>{
+    if(gone)return;
+    const el=now-t0,k=Math.min(1,el/MIN),target=(1-(1-k)*(1-k))*(loaded||el>MAX?100:92);
+    p=Math.min(target,p+Math.max(.2,(target-p)*.12));
+    const v=Math.floor(p); bar.style.transform="scaleX("+(p/100)+")"; pct.textContent=v+"%";
+    if(v>=100){setTimeout(hide,220);return}
+    requestAnimationFrame(frame)};
+  requestAnimationFrame(frame);
+  setTimeout(hide,MAX+1500);
+})();
 render();
+loadMe();
 Avail.load().then(off=>{S.off=off;for(const id of Object.keys(S.cart))if(off.has(id))delete S.cart[id];save();render()});
 </script>
 </body>
