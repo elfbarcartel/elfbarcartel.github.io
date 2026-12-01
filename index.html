@@ -180,6 +180,25 @@ header.small .langs{position:static;flex-direction:row;margin-left:auto}
 .inv .btns button{padding:12px;border-radius:12px;font-weight:700;background:#2AABEE;color:#fff}
 .inv .btns button.ghost{background:rgba(255,255,255,.08);color:#dff1ff}
 .how{margin:16px 4px 0;color:var(--muted);font-size:13px;line-height:1.55}
+.admbtn{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:14px;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,#2b2312,#151517);border:1px solid #5a4720;color:var(--gold2);font-weight:800;font-size:15px}
+.admbtn small{color:var(--muted);font-weight:500;font-size:12.5px}
+.adm .asum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.adm .asum div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center}
+.adm .asum b{display:block;font-size:19px;color:var(--gold2)}.adm .asum small{color:var(--muted);font-size:10.5px;line-height:1.2;display:block}
+.adm .srt{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 8px}
+.adm .srt button{padding:9px 4px;border-radius:11px;background:var(--card);border:1px solid var(--line);color:var(--muted);font-weight:700;font-size:12.5px}
+.adm .srt button.on{border-color:var(--gold);color:var(--gold2);background:#1d1910}
+.adm input{width:100%;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:15px;margin-bottom:8px}
+.acl{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 13px;margin-top:8px}
+.acl.hot{border-color:#7a5d1c}.acl.gift{border-color:var(--gold);box-shadow:0 0 0 1px rgba(226,184,79,.25) inset}
+.acl .t{display:flex;align-items:baseline;gap:8px}.acl .t b{font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acl .t .u{color:var(--blue2);font-size:13px;white-space:nowrap}.acl .t .pp{margin-left:auto;font-weight:800;color:var(--gold2);font-size:15px;white-space:nowrap}
+.acl .sg{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin:8px 0 7px}.acl .sg i{height:7px;border-radius:2px;background:#2a2620}
+.acl .sg i.on{background:linear-gradient(90deg,#f5d77a,#c99a2e)}.acl .sg i.g{background:#3a3221}.acl .sg i.g.on{background:linear-gradient(90deg,#fff3c4,#ff9f43)}
+.acl .l{color:var(--muted);font-size:12.5px;line-height:1.5}.acl .l b{color:var(--text);font-weight:600}.acl .l .go{color:var(--gold2);font-weight:700}
+.acl .bt{display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:9px}.acl .bt.one{grid-template-columns:1fr}
+.acl .bt button{padding:10px;border-radius:11px;font-weight:700;background:#2AABEE;color:#fff;font-size:13.5px}.acl .bt button.gh{background:rgba(255,255,255,.08);color:#dff1ff}
+.adm .emp{color:var(--muted);text-align:center;padding:26px 0;font-size:14px}
 .how b{color:var(--text)}
 .guest{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px;color:var(--muted);font-size:14px;line-height:1.45}
 
@@ -338,6 +357,7 @@ function goTab(tab){
   render();scrollTo(0,0)}
 function goBack(){
   if(S.tab==="cart"&&S.step===2){S.step=1;S.err="";render();scrollTo(0,0);return}
+  if(S.tab==="admin"){S.tab="profile";render();scrollTo(0,0);return}
   if(S.tab!=="home"){S.tab="home";render();scrollTo(0,S.model?0:(S.listY||0));return}
   if(S.model){S.model=null;render();scrollTo(0,S.listY||0)}}
 const TGB=tg&&tg.BackButton&&(!tg.isVersionAtLeast||tg.isVersionAtLeast("6.1"))?tg.BackButton:null;
@@ -349,13 +369,14 @@ function render(){
   const langs=`<div class="langs" id="langs">${["uk","de","ru"].map(l=>`<button class="${l===S.lang?"on":""}" data-l="${l}">${l==="uk"?"UA":l.toUpperCase()}</button>`).join("")}</div>`;
   const h=$("hdr");
   if(S.tab==="home"){h.className="";h.innerHTML=`<img class="logo" src="logo.webp" alt="Elf Bar Cartel">${langs}`}
-  else{h.className="small";h.innerHTML=`<h1 class="ptitle">${S.tab==="cart"?(S.step===2?t().step2:t().cart):t().profile}</h1>${langs}`}
+  else{h.className="small";h.innerHTML=`<h1 class="ptitle">${S.tab==="cart"?(S.step===2?t().step2:t().cart):S.tab==="admin"?"Клієнти":t().profile}</h1>${S.tab==="admin"?"":langs}`}
   if(S.tab==="home")S.model?renderModel():renderList();
   else if(S.tab==="cart")renderCart();
+  else if(S.tab==="admin")renderAdmin();
   else renderProfile();
   const n=count();
   $("bar").style.display=n&&S.tab==="home"?"block":"none"; $("barText").textContent=t().items(n); $("barSum").textContent=eur(goods())+" →";
-  document.querySelectorAll(".tabbar button").forEach(b=>b.classList.toggle("on",b.dataset.tab===S.tab));
+  document.querySelectorAll(".tabbar button").forEach(b=>b.classList.toggle("on",b.dataset.tab===(S.tab==="admin"?"profile":S.tab)));
   $("tbCart").textContent=t().tabCart;$("tbProf").textContent=t().tabProf;
   const c=$("tbCnt");c.textContent=n;c.classList.toggle("on",n>0);
   syncBack();
@@ -495,10 +516,57 @@ function renderProfile(){
    ${TU?`<p class="vip">${t().vip(esc(name))}</p>`:`<div class="guest">${t().guestX}</div>`}
    <div class="loy"><div class="ring">${ringSvg(prog)}<span class="gft${prog>=9?" on":""}">🎁</span><div class="mid"><b>${Math.min(prog,10)}</b><small>${t().of}</small></div></div>
      <div><h3>${t().loyT}</h3>${S.meLoad&&!S.me?`<p>${t().loading}</p>`:prog>=9?`<p class="go">${t().gift}</p>`:`<p>${t().left(9-prog)}</p>`}</div></div>
+   ${me.admin?`<button class="admbtn" data-act="admin"><span>👑 Клієнти і шкала</span><small>тільки для адмінів →</small></button>`:""}
    <div class="stats"><div><b>${me.orders||0}</b><small>${t().sOrders}</small></div><div><b>${total}</b><small>${t().sLiq}</small></div><div><b>${me.friends||0}</b><small>${t().sFr}</small></div></div>
    ${link?`<div class="inv"><h3>🤝 ${t().invT}</h3><p>${t().invX2}</p><div class="lnk">${esc(link)}</div><div class="btns"><button data-act="share">${t().share}</button><button class="ghost" data-act="copy">${t().copy}</button></div></div>`:""}
    <p class="how">${t().how}</p>`;
 }
+/* ---- адмін-панель: хто скільки назбирав ---- */
+const A={list:null,at:"",load:false,err:"",sort:"close",q:""};
+function loadAdmin(){
+  if(A.load||!API||!tg||!tg.initData)return;
+  A.load=true;A.err="";
+  fetch(API+"?a=admin&init="+encodeURIComponent(tg.initData)+"&t="+Date.now()).then(r=>r.json()).then(j=>{
+    if(j&&j.ok){A.list=j.clients||[];A.at=j.at||""}else A.err=j&&j.error==="forbidden"?"Ця сторінка тільки для адмінів каналу.":"Не вдалося завантажити. Спробуйте ще раз.";
+  }).catch(()=>{A.err="Не вдалося завантажити. Спробуйте ще раз."}).finally(()=>{A.load=false;if(S.tab==="admin")renderAdmin()})}
+const dd=x=>x?new Date(x):null;
+function ago(d){if(!d)return"";const n=Math.floor((Date.now()-d)/864e5);return n<=0?"сьогодні":n===1?"вчора":n+" дн. тому"}
+const dfmt=d=>d?d.toLocaleDateString("uk-UA",{day:"2-digit",month:"2-digit",year:"2-digit"}):"—";
+const liqW=n=>n%10==1&&n%100!=11?"рідину":(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?"рідини":"рідин";
+function remind(c){const p=Math.min(c.prog,10);return p>=9?`Привіт! 🐒 У вас уже ${p} з 10 — наступна рідина для вас безкоштовно 🎁 Чекаємо на вас!`
+  :`Привіт! 🐒 У вас ${p} з 10. Залишилось придбати ще ${9-p} ${liqW(9-p)} — і 10-та буде безкоштовно 🎁`}
+function renderAdmin(){
+  const v=$("view");
+  if(!A.list){v.innerHTML=`<div class="adm"><p class="emp">${A.err||"Завантажую клієнтів…"}</p></div>`;if(!A.err)loadAdmin();return}
+  const L=A.list.map(c=>Object.assign({},c,{fd:dd(c.first),ld:dd(c.lastBuy),sd:dd(c.since)}));
+  const buyers=L.filter(c=>c.total>0||c.prog>0);
+  const ready=L.filter(c=>c.prog>=9).length,hot=L.filter(c=>c.prog>=7&&c.prog<9).length;
+  const idle=buyers.filter(c=>c.ld&&Date.now()-c.ld>30*864e5).length;
+  const q=A.q.trim().toLowerCase().replace(/^@/,"");
+  let X=q?L.filter(c=>(c.name+" "+c.un+" "+c.id).toLowerCase().includes(q)):(A.sort==="new"?L:buyers);
+  if(A.sort==="close")X.sort((a,b)=>b.prog-a.prog||(b.ld||0)-(a.ld||0));
+  else if(A.sort==="idle")X.sort((a,b)=>(a.ld||a.fd||a.sd||0)-(b.ld||b.fd||b.sd||0));
+  else X.sort((a,b)=>(b.sd||0)-(a.sd||0));
+  const seg=p=>Array.from({length:10},(_,i)=>`<i class="${i===9?"g ":""}${(i<9?i<Math.min(p,9):p>=9)?"on":""}"></i>`).join("");
+  const row=c=>{const p=Math.min(c.prog,10);return `<div class="acl${p>=9?" gift":p>=7?" hot":""}">
+    <div class="t"><b>${esc(c.name||"Без імені")}</b>${c.un?`<span class="u">@${esc(c.un)}</span>`:""}<span class="pp">${p} з 10</span></div>
+    <div class="sg">${seg(p)}</div>
+    <div class="l">${p>=9?`<span class="go">🎁 Наступна безкоштовно</span>`:`До подарунка: <b>${9-p}</b>`} · всього рідин: <b>${c.total}</b>${c.gifts?` · подарунків: <b>${c.gifts}</b>`:""}${c.pending?` · <span class="go">⏳ невидане замовлення</span>`:""}</div>
+    <div class="l">Перша: <b>${dfmt(c.fd)}</b> · Остання: <b>${dfmt(c.ld)}</b>${c.ld?` (${ago(c.ld)})`:""}</div>
+    ${c.ref||c.invited?`<div class="l">${c.ref?`Від: <b>${esc(c.ref)}</b>`:""}${c.ref&&c.invited?" · ":""}${c.invited?`Запросив: <b>${c.invited}</b>`:""}</div>`:""}
+    ${c.un?`<div class="bt"><button data-act="amsg" data-id="${esc(c.id)}">✉️ Написати з нагадуванням</button><button class="gh" data-act="acopy" data-id="${esc(c.id)}" title="Скопіювати текст">📋</button></div>`:`<div class="bt one"><button class="gh" data-act="acopy" data-id="${esc(c.id)}">📋 Скопіювати нагадування</button></div>`}
+    ${c.un?"":`<div class="l">Без ніка в Telegram — знайдіть його в чатах (ID ${esc(c.id)}).</div>`}</div>`};
+  v.innerHTML=`<div class="adm">
+    <div class="asum"><div><b>${buyers.length}</b><small>з покупками</small></div><div><b>${ready}</b><small>🎁 чекають подарунок</small></div><div><b>${hot}</b><small>🔥 7–8 з 10</small></div><div><b>${idle}</b><small>💤 30+ днів без покупок</small></div></div>
+    <div class="srt"><button data-as="close" class="${A.sort==="close"?"on":""}">Ближче до 🎁</button><button data-as="idle" class="${A.sort==="idle"?"on":""}">Давно не купували</button><button data-as="new" class="${A.sort==="new"?"on":""}">Нові</button></div>
+    <input id="aq" placeholder="Пошук: ім'я або @нік" value="${esc(A.q)}" autocomplete="off">
+    <div id="alist">${X.length?X.map(row).join(""):`<p class="emp">${q?"Нікого не знайдено":"Поки немає клієнтів з покупками"}</p>`}</div>
+    <p class="how">Оновлено: ${A.at?new Date(A.at).toLocaleString("uk-UA"):"—"}. «Написати» відкриває чат з клієнтом з уже вписаним нагадуванням — відкривайте панель з акаунта магазину, щоб писати від нього.</p></div>`;
+  const qi=$("aq");qi.oninput=()=>{A.q=qi.value;const pos=qi.selectionStart;renderAdmin();const n=$("aq");n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}};
+}
+function adminMsg(id,copyOnly){const c=(A.list||[]).find(x=>x.id===id);if(!c)return;const msg=remind(c);
+  if(!copyOnly&&c.un){const u="https://t.me/"+c.un+"?text="+encodeURIComponent(msg);if(tg&&tg.openTelegramLink)tg.openTelegramLink(u);else window.open(u,"_blank");return}
+  try{navigator.clipboard.writeText(msg).then(()=>toast("Текст скопійовано"),()=>toast(msg))}catch(e){toast(msg)}}
 function shareLink(){const link=(S.me&&S.me.inv)||"";if(!link)return;const u="https://t.me/share/url?url="+encodeURIComponent(link)+"&text="+encodeURIComponent(t().shareText);
   if(tg&&tg.initData&&tg.openTelegramLink)tg.openTelegramLink(u);else window.open(u,"_blank")}
 function copyLink(){const link=(S.me&&S.me.inv)||"";if(!link)return;
@@ -518,6 +586,10 @@ document.addEventListener("click",e=>{
   else if(b.dataset.act==="clear"){S.cart={};save();render()}
   else if(b.dataset.act==="share")shareLink();
   else if(b.dataset.act==="copy")copyLink();
+  else if(b.dataset.act==="admin"){S.tab="admin";A.list=null;render();scrollTo(0,0)}
+  else if(b.dataset.as){A.sort=b.dataset.as;renderAdmin()}
+  else if(b.dataset.act==="amsg")adminMsg(b.dataset.id,false);
+  else if(b.dataset.act==="acopy")adminMsg(b.dataset.id,true);
 });
 $("openCart").onclick=()=>goTab("cart");
 function startSplash(){
