@@ -150,10 +150,12 @@ const ERR={late:"Минула доба — цей запис уже не мож�
 async function doFix(id,to){if(S.fixBusy)return;const e=S.recent.find(x=>x[0]===id);if(!e)return;
   const n=e[4];const msg=to?`Поміняти?\n${full(e[3])} +${n} назад на склад\n${full(to)} −${n}`:`Повернути на склад?\n${full(e[3])} +${n}`;
   if(!(await ask(msg)))return;
-  S.fixBusy=true;
+  S.fixBusy=true;toast("<b>Зберігаю…</b>");
   try{const j=await api({a:"fix",id,to:to||""});
-    if(!j.ok){say(ERR[j.error]||"Не вдалося.");if(j.error==="id"||j.error==="late")await load(true);S.fixBusy=false;return}
-    closeSheet();await load(true);
+    if(!j.ok){$("toast").classList.remove("on");say(ERR[j.error]||"Не вдалося.");if(j.error==="id"||j.error==="late")await load(true);S.fixBusy=false;return}
+    const it=S.items,add=(f,d)=>{if(it[f]&&it[f][0]!==null)it[f][0]=Math.max(0,it[f][0]+d)};
+    add(e[3],n);if(to)add(to,-n);S.recent=j.recent||S.recent.filter(x=>x[0]!==id);
+    closeSheet();render();if(S.view==="fix")renderFix();load(true);
     toast(to?`<b>Поміняно</b><br><small>${esc(nm(e[3]))} → ${esc(nm(to))}</small>`:`<b>Повернуто: ${esc(nm(e[3]))} +${n}</b>`)}
   catch(x){say("Не вдалося. Перевір інтернет і спробуй ще раз.")}
   S.fixBusy=false;
