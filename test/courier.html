@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Що віддав? · Elf Bar Cartel</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="config.js"></script>
+<script src="../data.js"></script>
+<style>
+:root{--blue:#2AABEE;--blue2:#7cc8ff;--navy:#0f1a2c;--navyl:#1d3557;--bg:#0a0a0b;--card:#151517;--line:#2a2620;--text:#f3ecd8;--muted:#9c9585;--gold:#e2b84f;--gold2:#f5d77a;--ok:#5dcaa5}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:30px 14px 120px}
+.who{color:var(--muted);font-size:13px}
+h1{margin:0 0 12px;font-size:26px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.tabs button{border:1px solid var(--navyl);background:var(--navy);color:var(--blue2);border-radius:14px;padding:12px;font:inherit;font-size:15px;font-weight:800}
+.tabs button.on{background:linear-gradient(135deg,var(--gold2),#c99a2e);color:#1a1308;border-color:var(--gold2)}
+.search{display:block;width:100%;background:var(--navy);border:1px solid var(--navyl);border-radius:12px;padding:11px 12px;color:var(--text);font:inherit;margin-bottom:4px;outline:none}
+.search:focus{border-color:var(--blue)}
+.grp{color:var(--gold2);font-size:12px;font-weight:800;letter-spacing:.5px;margin:14px 2px 5px;text-transform:uppercase}
+.row{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 12px;margin-bottom:5px;transition:background .3s,border-color .3s}
+.row.hit{border-color:var(--blue);background:var(--navy)}
+.row .nm{flex:1;min-width:0}
+.row b{font-size:15px}
+.row small{display:block;color:var(--muted);font-size:12.5px}
+.tag{font-size:10.5px;font-weight:800;padding:2px 6px;border-radius:6px;margin-left:5px;vertical-align:1px}
+.tag.r{background:rgba(42,171,238,.16);color:var(--blue2)}
+.tag.l{background:rgba(255,138,122,.16);color:#ff9d8f}
+.m{width:52px;height:46px;border-radius:12px;background:var(--blue);color:#fff;border:0;font-size:28px;font-weight:700;line-height:1;flex:none;transition:transform .1s}
+.m:active{transform:scale(.92)}
+.m:disabled{opacity:.4}
+.empty{color:var(--muted);text-align:center;padding:40px 10px}
+.toast{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:536px;margin:0 auto;display:none;align-items:center;gap:10px;background:#0f3d31;border:1px solid #1D9E75;border-radius:14px;padding:10px 10px 10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.6);color:#bff0dd}
+.toast.on{display:flex}
+.toast .tx{flex:1}
+.toast button{background:#fff;color:#0f3d31;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:800}
+.err{background:rgba(255,138,122,.1);border:1px solid rgba(255,138,122,.4);color:#ffb3a8;border-radius:12px;padding:12px;margin-top:20px}
+.testbar{position:fixed;top:0;left:0;right:0;z-index:99;background:#b3261e;color:#fff;text-align:center;font:700 11px/1.6 system-ui;letter-spacing:.5px}
+</style>
+</head>
+<body>
+<div class="testbar">ТЕСТОВА ВЕРСІЯ</div>
+<div class="wrap">
+  <div class="who" id="who">Завантажую…</div>
+  <h1>Що віддав?</h1>
+  <div class="tabs"><button data-c="liquid" class="on">Рідини</button><button data-c="disposable">Одноразки</button></div>
+  <input class="search" id="q" placeholder="Пошук смаку" autocomplete="off">
+  <div id="list"></div>
+</div>
+<div class="toast" id="toast"><div class="tx" id="ttx"></div><button id="undo">Скасувати · <span id="sec">10</span> с</button></div>
+<script>
+const API=SHOP_CONFIG.API_URL;
+const tg=window.Telegram&&Telegram.WebApp;try{tg&&tg.ready();tg&&tg.expand()}catch(e){}
+const KEY=new URLSearchParams(location.hash.slice(1)).get("k")||"";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const S={cat:"liquid",q:"",items:{},busy:{},hit:null,last:null};
+function render(){
+  const q=S.q.trim().toLowerCase();
+  const cats=q?Object.keys(CATALOG):[S.cat];
+  let h="";
+  cats.forEach(c=>(CATALOG[c]||[]).forEach(m=>{
+    const fl=m.flavors.filter(f=>{const it=S.items[f.id];return it&&((it[0]||0)>0||(it[1]||0)>0)&&(!q||f.name.toLowerCase().includes(q)||m.name.toLowerCase().includes(q))});
+    if(!fl.length)return;
+    h+=`<div class="grp">${esc(m.name)}</div>`+fl.map(f=>{const it=S.items[f.id],n=it[0],r=it[1]||0;
+      return `<div class="row${S.hit===f.id?" hit":""}"><div class="nm"><b>${esc(f.name)}</b>${r?`<span class="tag r">відкладено ${r}</span>`:""}${n===1?`<span class="tag l">остання</span>`:""}<small>${n===null?"кількість ще не внесена":"лишилось "+n}</small></div><button class="m" data-f="${f.id}" ${S.busy[f.id]?"disabled":""} aria-label="Віддав одну">−</button></div>`}).join("");
+  }));
+  $("list").innerHTML=h||`<div class="empty">${q?"Нічого не знайдено":"Тут поки порожньо"}</div>`;
+}
+let timer=null;
+function toast(f,id){const fl=FL[f];S.last={id,f};$("ttx").innerHTML=`<b>${esc(fl?fl.name:f)} −1</b><br><small>лишилось ${S.items[f][0]===null?"—":S.items[f][0]}</small>`;
+  $("toast").classList.add("on");let s=10;$("sec").textContent=s;clearInterval(timer);
+  timer=setInterval(()=>{s--;$("sec").textContent=s;if(s<=0){clearInterval(timer);$("toast").classList.remove("on");S.last=null}},1000)}
+async function minus(f){
+  if(S.busy[f])return;S.busy[f]=1;
+  const it=S.items[f];const prev=it[0];if(prev!==null)it[0]=Math.max(0,prev-1);S.hit=f;render();
+  try{tg&&tg.HapticFeedback&&tg.HapticFeedback.impactOccurred("medium")}catch(e){}
+  try{const r=await fetch(API,{method:"POST",body:JSON.stringify({a:"minus",key:KEY,fid:f})});const j=await r.json();
+    if(!j.ok)throw 0;it[0]=j.qty;if(it[1]>0)it[1]--;toast(f,j.id)}
+  catch(e){it[0]=prev;alert("Не вдалося записати. Перевір інтернет і спробуй ще раз.")}
+  S.busy[f]=0;render();setTimeout(()=>{if(S.hit===f){S.hit=null;render()}},1200);
+}
+$("undo").onclick=async()=>{const l=S.last;if(!l)return;clearInterval(timer);$("toast").classList.remove("on");S.last=null;
+  try{const r=await fetch(API,{method:"POST",body:JSON.stringify({a:"undo",key:KEY,id:l.id})});const j=await r.json();
+    if(j.ok){S.items[l.f][0]=j.qty;render()}else alert(j.error==="late"?"Час на скасування минув. Напиши власнику.":"Не вдалося скасувати.")}catch(e){alert("Не вдалося скасувати.")}};
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.f)minus(b.dataset.f);
+  else if(b.dataset.c){S.cat=b.dataset.c;document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));render()}});
+$("q").oninput=e=>{S.q=e.target.value;render()};
+const FL={};for(const c in CATALOG)for(const m of CATALOG[c])for(const f of m.flavors)FL[f.id]=f;
+async function load(){
+  if(!KEY){$("who").textContent="";$("list").innerHTML=`<div class="err">Потрібне особисте посилання кур'єра. Попроси його у власника.</div>`;return}
+  try{const r=await fetch(API+"?a=courier&key="+encodeURIComponent(KEY)+"&t="+Date.now());const j=await r.json();
+    if(!j.ok)throw 0;S.items=j.items||{};$("who").textContent=j.who+" · "+j.name;render()}
+  catch(e){$("who").textContent="";$("list").innerHTML=`<div class="err">Посилання не підходить або немає зв'язку. Попроси нове посилання у власника.</div>`}
+}
+load();
+</script>
+</body>
+</html>
