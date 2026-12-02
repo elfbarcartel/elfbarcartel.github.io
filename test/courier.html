@@ -38,16 +38,40 @@ h1{margin:0 0 12px;font-size:26px}
 .toast button{background:#fff;color:#0f3d31;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:800}
 .err{background:rgba(255,138,122,.1);border:1px solid rgba(255,138,122,.4);color:#ffb3a8;border-radius:12px;padding:12px;margin-top:20px}
 .testbar{position:fixed;top:0;left:0;right:0;z-index:99;background:#b3261e;color:#fff;text-align:center;font:700 11px/1.6 system-ui;letter-spacing:.5px}
+.fixbtn{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:1px dashed var(--navyl);color:var(--blue2);border-radius:12px;padding:10px 12px;font:inherit;font-size:14px;font-weight:700;margin:0 0 10px}
+.fixbtn b{background:var(--navy);color:var(--gold2);border-radius:999px;padding:1px 8px;font-size:12px}
+.back{background:none;border:0;color:var(--blue2);font:inherit;font-weight:700;padding:4px 0;margin-bottom:6px}
+.hint{color:var(--muted);font-size:13px;margin:0 0 12px}
+.ev{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px}
+.ev .t{color:var(--muted);font-size:12px}
+.ev .acts{display:flex;gap:6px;margin-top:8px}
+.ev .acts button{flex:1;border-radius:10px;padding:10px;font:inherit;font-size:14px;font-weight:800;border:1px solid var(--navyl);background:var(--navy);color:#dff1ff}
+.ev .acts button.sw{background:linear-gradient(135deg,var(--gold2),#c99a2e);color:#1a1308;border:0}
+.tag.s{background:rgba(245,215,122,.14);color:var(--gold2)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;z-index:60}
+.sheet .in{width:100%;max-width:560px;margin:0 auto;max-height:86vh;display:flex;flex-direction:column;background:#111113;border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
+.sheet h3{margin:0 0 4px;font-size:18px;line-height:1.3}
+.sheet .sub{color:var(--muted);font-size:13px;margin-bottom:8px}
+.sheet .ls{overflow:auto;flex:1;margin:6px 0}
+.pick{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:5px;color:var(--text);font:inherit}
+.pick small{color:var(--muted);font-size:12px;display:block}
+.pick span:last-child{color:var(--muted);font-size:12.5px;white-space:nowrap}
+.sheet .close{background:none;border:0;color:var(--muted);font:inherit;font-weight:700;padding:10px}
+.toast.plain button{display:none}
 </style>
 </head>
 <body>
 <div class="testbar">ТЕСТОВА ВЕРСІЯ</div>
 <div class="wrap">
   <div class="who" id="who">Завантажую…</div>
-  <h1>Що віддав?</h1>
-  <div class="tabs"><button data-c="liquid" class="on">Рідини</button><button data-c="disposable">Одноразки</button></div>
-  <input class="search" id="q" placeholder="Пошук смаку" autocomplete="off">
-  <div id="list"></div>
+  <div id="main">
+    <h1>Що віддав?</h1>
+    <button class="fixbtn" id="fixOpen" data-fixopen="1"><span>↺ Помилився? Виправити</span><b id="fixN">0</b></button>
+    <div class="tabs"><button data-c="liquid" class="on">Рідини</button><button data-c="disposable">Одноразки</button></div>
+    <input class="search" id="q" placeholder="Пошук смаку" autocomplete="off">
+    <div id="list"></div>
+  </div>
+  <div id="fix" style="display:none"></div>
 </div>
 <div class="toast" id="toast"><div class="tx" id="ttx"></div><button id="undo">Скасувати · <span id="sec">10</span> с</button></div>
 <script>
@@ -56,8 +80,17 @@ const tg=window.Telegram&&Telegram.WebApp;try{tg&&tg.ready();tg&&tg.expand()}cat
 const KEY=new URLSearchParams(location.hash.slice(1)).get("k")||"";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const S={cat:"liquid",q:"",items:{},busy:{},hit:null,last:null};
+const FL={},FM={};for(const c in CATALOG)for(const m of CATALOG[c])for(const f of m.flavors){FL[f.id]=f;FM[f.id]=m}
+const nm=id=>FL[id]?FL[id].name:id;
+const full=id=>FM[id]?FM[id].name+" · "+nm(id):nm(id);
+const S={cat:"liquid",q:"",items:{},busy:{},hit:null,last:null,recent:[],hours:24,view:"main",fq:"",pickFor:null,fixBusy:false};
+const ask=m=>new Promise(r=>{try{if(tg&&tg.initData&&tg.showConfirm)return tg.showConfirm(m,r)}catch(e){}r(confirm(m))});
+const say=m=>{try{if(tg&&tg.initData&&tg.showAlert)return tg.showAlert(m)}catch(e){}alert(m)};
+async function api(body){const r=await fetch(API,{method:"POST",body:JSON.stringify(Object.assign({key:KEY},body))});return r.json()}
+
+/* ---- головний список: «−» ---- */
 function render(){
+  $("fixN").textContent=S.recent.length;
   const q=S.q.trim().toLowerCase();
   const cats=q?Object.keys(CATALOG):[S.cat];
   let h="";
@@ -70,31 +103,80 @@ function render(){
   $("list").innerHTML=h||`<div class="empty">${q?"Нічого не знайдено":"Тут поки порожньо"}</div>`;
 }
 let timer=null;
-function toast(f,id){const fl=FL[f];S.last={id,f};$("ttx").innerHTML=`<b>${esc(fl?fl.name:f)} −1</b><br><small>лишилось ${S.items[f][0]===null?"—":S.items[f][0]}</small>`;
-  $("toast").classList.add("on");let s=10;$("sec").textContent=s;clearInterval(timer);
-  timer=setInterval(()=>{s--;$("sec").textContent=s;if(s<=0){clearInterval(timer);$("toast").classList.remove("on");S.last=null}},1000)}
+function toast(html,undoId,f){const t=$("toast");$("ttx").innerHTML=html;t.classList.toggle("plain",!undoId);t.classList.add("on");clearInterval(timer);
+  if(undoId){S.last={id:undoId,f};let s=10;$("sec").textContent=s;timer=setInterval(()=>{s--;$("sec").textContent=s;if(s<=0){clearInterval(timer);t.classList.remove("on");S.last=null}},1000)}
+  else{S.last=null;timer=setInterval(()=>{clearInterval(timer);t.classList.remove("on")},2600)}}
 async function minus(f){
   if(S.busy[f])return;S.busy[f]=1;
   const it=S.items[f];const prev=it[0];if(prev!==null)it[0]=Math.max(0,prev-1);S.hit=f;render();
   try{tg&&tg.HapticFeedback&&tg.HapticFeedback.impactOccurred("medium")}catch(e){}
-  try{const r=await fetch(API,{method:"POST",body:JSON.stringify({a:"minus",key:KEY,fid:f})});const j=await r.json();
-    if(!j.ok)throw 0;it[0]=j.qty;if(it[1]>0)it[1]--;toast(f,j.id)}
-  catch(e){it[0]=prev;alert("Не вдалося записати. Перевір інтернет і спробуй ще раз.")}
+  try{const j=await api({a:"minus",fid:f});
+    if(!j.ok)throw 0;it[0]=j.qty;if(it[1]>0)it[1]--;S.recent.unshift([j.id,new Date().toISOString(),"minus",f,1]);
+    toast(`<b>${esc(nm(f))} −1</b><br><small>лишилось ${it[0]===null?"—":it[0]}</small>`,j.id,f)}
+  catch(e){it[0]=prev;say("Не вдалося записати. Перевір інтернет і спробуй ще раз.")}
   S.busy[f]=0;render();setTimeout(()=>{if(S.hit===f){S.hit=null;render()}},1200);
 }
 $("undo").onclick=async()=>{const l=S.last;if(!l)return;clearInterval(timer);$("toast").classList.remove("on");S.last=null;
-  try{const r=await fetch(API,{method:"POST",body:JSON.stringify({a:"undo",key:KEY,id:l.id})});const j=await r.json();
-    if(j.ok){S.items[l.f][0]=j.qty;render()}else alert(j.error==="late"?"Час на скасування минув. Напиши власнику.":"Не вдалося скасувати.")}catch(e){alert("Не вдалося скасувати.")}};
-document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
-  if(b.dataset.f)minus(b.dataset.f);
-  else if(b.dataset.c){S.cat=b.dataset.c;document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));render()}});
+  try{const j=await api({a:"undo",id:l.id});
+    if(j.ok){S.items[l.f][0]=j.qty;S.recent=S.recent.filter(x=>x[0]!==l.id);render()}
+    else say(j.error==="late"?"Час на швидке скасування минув. Скористайся «Виправити».":"Не вдалося скасувати.")}catch(e){say("Не вдалося скасувати.")}};
+
+/* ---- виправлення за добу ---- */
+function when(t){const d=new Date(t),n=new Date(),y=new Date(n.getTime()-864e5);const hm=d.toLocaleTimeString("uk-UA",{hour:"2-digit",minute:"2-digit"});
+  return d.toDateString()===n.toDateString()?"сьогодні "+hm:d.toDateString()===y.toDateString()?"вчора "+hm:d.toLocaleDateString("uk-UA")+" "+hm}
+function renderFix(){
+  const R=S.recent.slice(0,60);
+  $("fix").innerHTML=`<button class="back" data-back="1">← Назад</button><h1>Виправити</h1>
+   <p class="hint">Тут твої списання за останні ${S.hours} год. Натиснув не той смак — <b>поміняй</b> на той, що реально віддав. Натиснув «−» випадково — <b>поверни</b>.</p>
+   ${R.length?R.map(([id,t,act,f,n])=>`<div class="ev"><b>${esc(nm(f))}</b>${n>1?` <span class="tag r">×${n}</span>`:""}${act==="sold"?`<span class="tag s">видано по замовленню</span>`:act==="fix_out"?`<span class="tag s">після заміни</span>`:""}
+      <div class="t">${esc(FM[f]?FM[f].name:"")} · ${when(t)}</div>
+      <div class="acts"><button class="sw" data-swap="${id}">Поміняти смак</button>${act==="minus"?`<button data-ret="${id}">Повернути</button>`:""}</div></div>`).join("")
+     :`<div class="empty">За останню добу списань немає.</div>`}`;
+}
+function openFix(){S.view="fix";$("main").style.display="none";$("fix").style.display="";renderFix();scrollTo(0,0)}
+function closeFix(){S.view="main";$("fix").style.display="none";$("main").style.display="";render()}
+function closeSheet(){const s=$("sheet");if(s)s.remove();S.pickFor=null}
+function sheetList(){const e=S.pickFor;if(!e)return;const q=S.fq.trim().toLowerCase();
+  const L=Object.keys(S.items).filter(f=>f!==e[3]&&FL[f]&&(S.items[f][0]||0)>0&&(!q||full(f).toLowerCase().includes(q)))
+    .sort((a,b)=>(FM[a]===FM[e[3]]?0:1)-(FM[b]===FM[e[3]]?0:1)||full(a).localeCompare(full(b)));
+  $("sls").innerHTML=L.length?L.slice(0,80).map(f=>`<button class="pick" data-to="${f}"><span><b>${esc(nm(f))}</b><small>${esc(FM[f].name)}</small></span><span>лишилось ${S.items[f][0]}</span></button>`).join("")
+    :`<div class="empty">${q?"Нічого не знайдено":"На складі немає інших смаків"}.<br>Якщо віддав смак, якого тут немає, напиши власнику.</div>`}
+function openSwap(id){const e=S.recent.find(x=>x[0]===id);if(!e)return;S.pickFor=e;S.fq="";closeSheet();S.pickFor=e;
+  const d=document.createElement("div");d.className="sheet";d.id="sheet";
+  d.innerHTML=`<div class="in"><h3>Що ти віддав замість «${esc(nm(e[3]))}»${e[4]>1?" ×"+e[4]:""}?</h3><div class="sub">«${esc(nm(e[3]))}» повернеться на склад, а вибраний смак спишеться.</div>
+   <input class="search" id="fq" placeholder="Пошук смаку" autocomplete="off"><div class="ls" id="sls"></div><button class="close" data-close="1">Закрити</button></div>`;
+  document.body.appendChild(d);$("fq").oninput=ev=>{S.fq=ev.target.value;sheetList()};sheetList()}
+const ERR={late:"Минула доба — цей запис уже не можна змінити. Напиши власнику.",id:"Цей запис уже виправлено або його не знайдено.",to:"Цього смаку немає на твоєму складі.",same:"Це той самий смак.",noret:"Цей запис можна тільки поміняти, не повернути."};
+async function doFix(id,to){if(S.fixBusy)return;const e=S.recent.find(x=>x[0]===id);if(!e)return;
+  const n=e[4];const msg=to?`Поміняти?\n${full(e[3])} +${n} назад на склад\n${full(to)} −${n}`:`Повернути на склад?\n${full(e[3])} +${n}`;
+  if(!(await ask(msg)))return;
+  S.fixBusy=true;
+  try{const j=await api({a:"fix",id,to:to||""});
+    if(!j.ok){say(ERR[j.error]||"Не вдалося.");if(j.error==="id"||j.error==="late")await load(true);S.fixBusy=false;return}
+    closeSheet();await load(true);
+    toast(to?`<b>Поміняно</b><br><small>${esc(nm(e[3]))} → ${esc(nm(to))}</small>`:`<b>Повернуто: ${esc(nm(e[3]))} +${n}</b>`)}
+  catch(x){say("Не вдалося. Перевір інтернет і спробуй ще раз.")}
+  S.fixBusy=false;
+}
+
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.f)minus(d.f);
+  else if(d.c){S.cat=d.c;document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));render()}
+  else if(d.fixopen)openFix();
+  else if(d.back)closeFix();
+  else if(d.swap)openSwap(+d.swap);
+  else if(d.ret)doFix(+d.ret,"");
+  else if(d.to&&S.pickFor)doFix(S.pickFor[0],d.to);
+  else if(d.close)closeSheet();
+});
+document.addEventListener("click",e=>{if(e.target.id==="sheet")closeSheet()});
 $("q").oninput=e=>{S.q=e.target.value;render()};
-const FL={};for(const c in CATALOG)for(const m of CATALOG[c])for(const f of m.flavors)FL[f.id]=f;
-async function load(){
-  if(!KEY){$("who").textContent="";$("list").innerHTML=`<div class="err">Потрібне особисте посилання кур'єра. Попроси його у власника.</div>`;return}
+async function load(keepView){
+  if(!KEY){$("who").textContent="";$("main").innerHTML=`<div class="err">Потрібне особисте посилання кур'єра. Попроси його у власника.</div>`;return}
   try{const r=await fetch(API+"?a=courier&key="+encodeURIComponent(KEY)+"&t="+Date.now());const j=await r.json();
-    if(!j.ok)throw 0;S.items=j.items||{};$("who").textContent=j.who+" · "+j.name;render()}
-  catch(e){$("who").textContent="";$("list").innerHTML=`<div class="err">Посилання не підходить або немає зв'язку. Попроси нове посилання у власника.</div>`}
+    if(!j.ok)throw 0;S.items=j.items||{};S.recent=j.recent||[];S.hours=j.fixHours||24;$("who").textContent=j.who+" · "+j.name;
+    render();if(S.view==="fix")renderFix()}
+  catch(e){if(keepView){say("Немає зв'язку. Онови сторінку.");return}$("who").textContent="";$("main").innerHTML=`<div class="err">Посилання не підходить або немає зв'язку. Попроси нове посилання у власника.</div>`}
 }
 load();
 </script>
