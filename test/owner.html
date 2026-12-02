@@ -87,7 +87,8 @@ const eur=v=>(Math.round(v*100)/100).toFixed(2).replace(".",",").replace(/\B(?=(
 const PTS=["haid","tf","kirch"],PTN={haid:"Haid",tf:"TF",kirch:"Kirchzarten"},WHO={haid:"Ти",tf:"Саша",kirch:"Міша"};
 const FL={},MODEL={},CAT={};for(const c in CATALOG)for(const m of CATALOG[c]){MODEL[m.id]=m;CAT[m.id]=c;for(const f of m.flavors)FL[f.id]={...f,mid:m.id}}
 const PR=window.PRICES||{};
-const ACT={recv:"Поставка",minus:"Віддав (−1)",sold:"Видано по замовленню",promo:"Акція",self:"Собі за закупкою",count:"Перерахунок",move_out:"Передано",move_in:"Отримано",point_on:"Точку ввімкнено",point_off:"Точку вимкнено",undo:"Повернуто"};
+const ACT={recv:"Поставка",minus:"Віддав (−1)",sold:"Видано по замовленню",promo:"Акція",self:"Собі за закупкою",count:"Перерахунок",move_out:"Передано",move_in:"Отримано",point_on:"Точку ввімкнено",point_off:"Точку вимкнено",undo:"Повернуто власником",fix_in:"Виправлення: повернув на склад",fix_out:"Виправлення: списав замість",ret:"Повернув своє «−»"};
+const tx=s=>String(s==null?"":s).replace(/[a-z0-9][a-z0-9.-]*__[a-z0-9.-]+/g,id=>FL[id]?MODEL[FL[id].mid].name+" · "+FL[id].name:id);
 const S={tab:"home",d:null,sel:[],op:"recv",pt:"tf",from:"haid",mid:null,vals:{},open:{},busy:false};
 function q(o){return Object.assign(o,{okey:OKEY,init:INIT})}
 function qty(pt,fid){const x=S.d&&S.d.stock[pt]&&S.d.stock[pt][fid];return x?x[0]:null}
@@ -171,7 +172,7 @@ function rLog(){
   const L=S.d.log;
   $("view").innerHTML=`<h1>Журнал</h1><div class="note" style="margin-bottom:8px">Кожна зміна: хто, коли, що, було → стало. ↶ повертає як було.</div>
    ${L.length?L.map(r=>{const [row,tm,who,pt,act,fid,delta,before,after,note,undo]=r;const d=new Date(tm);const f=FL[fid];
-     return `<div class="ev${undo?" done":""}"><span class="tm">${d.toLocaleDateString("uk-UA",{day:"2-digit",month:"2-digit"})} ${d.toLocaleTimeString("uk-UA",{hour:"2-digit",minute:"2-digit"})}</span><div class="tx"><b>${esc(who)}</b> · ${esc(ACT[act]||act)} · ${esc(PTN[pt]||pt)}${f?`<br><small>${esc(MODEL[f.mid].name)} · ${esc(f.name)}${before!==""||after!==""?` · ${before===""?"—":before} → ${after===""?"—":after}`:""}${note?` · ${esc(note)}`:""}</small>`:""}${undo?`<br><small>${esc(undo)}</small>`:""}</div>${fid&&!undo&&act!=="undo"?`<button class="u" data-undo="${row}" aria-label="Повернути">↶</button>`:""}</div>`}).join(""):`<div class="card mut">Поки порожньо.</div>`}`;
+     return `<div class="ev${undo?" done":""}"><span class="tm">${d.toLocaleDateString("uk-UA",{day:"2-digit",month:"2-digit"})} ${d.toLocaleTimeString("uk-UA",{hour:"2-digit",minute:"2-digit"})}</span><div class="tx"><b>${esc(who)}</b> · ${esc(ACT[act]||act)} · ${esc(PTN[pt]||pt)}${f?`<br><small>${esc(MODEL[f.mid].name)} · ${esc(f.name)}${before!==""||after!==""?` · ${before===""?"—":before} → ${after===""?"—":after}`:""}${note?` · ${esc(tx(note))}`:""}</small>`:""}${undo?`<br><small>${esc(tx(undo))}</small>`:""}</div>${fid&&!undo&&act!=="undo"?`<button class="u" data-undo="${row}" aria-label="Повернути">↶</button>`:""}</div>`}).join(""):`<div class="card mut">Поки порожньо.</div>`}`;
 }
 document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
   if(d.tab){S.tab=d.tab;render();scrollTo(0,0)}
