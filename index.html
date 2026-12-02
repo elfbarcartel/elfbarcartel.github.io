@@ -618,7 +618,7 @@ function startSplash(){
 })();
 render();
 loadMe();
-Avail.load().then(off=>{S.off=off;for(const id of Object.keys(S.cart))if(off.has(id))delete S.cart[id];save();render()});
+Avail.load().then(off=>{S.off=off;for(const c in CATALOG)for(const m of CATALOG[c]){MODEL[m.id]=m;CAT_OF[m.id]=c;for(const f of m.flavors)FL[f.id]={...f,model:m.name,mid:m.id}}for(const id of Object.keys(S.cart))if(off.has(id)||(Avail.ok&&!FL[id]))delete S.cart[id];save();render()});
 </script>
 </body>
 </html>

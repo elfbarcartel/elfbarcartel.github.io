@@ -7,6 +7,7 @@ window.SHOP_CONFIG = {
 };
 
 window.Avail = {
+  ok: false,
   async load() {
     const api = SHOP_CONFIG.API_URL;
     if (!api) {
@@ -15,8 +16,41 @@ window.Avail = {
     try {
       const r = await fetch(api + "?t=" + Date.now());
       const j = await r.json();
+      Avail.merge(j.add);
+      Avail.ok = true;
       return new Set(j.off || []);
     } catch (e) { return new Set(); }
+  },
+  // Нові моделі й смаки, додані з міні-застосунку «Наявність», дописуються в каталог і ціни
+  merge(add) {
+    if (!add || !window.CATALOG) return;
+    const P = window.PRICES || (window.PRICES = {});
+    for (const c in CATALOG) {
+      CATALOG[c] = CATALOG[c].filter(m => !m.x);
+      for (const m of CATALOG[c]) m.flavors = m.flavors.filter(f => !f.x);
+    }
+    for (const k in P) if (P[k] && P[k].x) delete P[k];
+    const byId = {};
+    for (const c in CATALOG) for (const m of CATALOG[c]) byId[m.id] = m;
+    for (const m of add.models || []) {
+      if (byId[m.id] || !CATALOG[m.cat]) continue;
+      const mm = { id: m.id, name: m.name, brand: m.brand || "", img: m.img || "", blend: false, flavors: [], x: 1 };
+      CATALOG[m.cat].push(mm); byId[m.id] = mm;
+      if (!P[m.id]) {
+        const pr = { x: 1 };
+        if (m.p) pr.p = m.p;
+        if (m.o && m.p && m.o > m.p) pr.o = m.o;
+        if (m.puffs) pr.puffs = m.puffs;
+        if (m.ml) pr.ml = m.ml;
+        if (m.nic) pr.nic = m.nic;
+        P[m.id] = pr;
+      }
+    }
+    for (const f of add.flavors || []) {
+      const m = byId[f.mid];
+      if (!m || m.flavors.some(z => z.id === f.id)) continue;
+      m.flavors.push({ id: f.id, name: f.name, x: 1 });
+    }
   },
   async set(id, on, key) {
     const api = SHOP_CONFIG.API_URL;
@@ -29,5 +63,14 @@ window.Avail = {
     }
     const r = await fetch(api, { method: "POST", body: JSON.stringify({ key, id, on }) });
     return r.json();
+  },
+  // додати смаки (і, за потреби, нову модель); del — прибрати доданий смак
+  async send(payload, key) {
+    const api = SHOP_CONFIG.API_URL;
+    if (!api) return { ok: false, error: "demo" };
+    const r = await fetch(api, { method: "POST", body: JSON.stringify(Object.assign({ key }, payload)) });
+    const j = await r.json();
+    if (j && j.ok && j.add) Avail.merge(j.add);
+    return j;
   }
 };

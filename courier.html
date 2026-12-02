@@ -8,68 +8,244 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="config.js"></script>
 <script src="data.js"></script>
+<script src="prices.js"></script>
 <style>
-:root{--bg:#0a0a0b;--card:#151517;--line:#2a2620;--text:#f3ecd8;--muted:#9c9585;--gold:#e2b84f}
+:root{--bg:#0a0a0b;--card:#151517;--line:#2a2620;--text:#f3ecd8;--muted:#9c9585;--gold:#e2b84f;--green:#1D9E75}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-.wrap{max-width:560px;margin:0 auto;padding:14px 14px 60px}
+.wrap{max-width:560px;margin:0 auto;padding:14px 14px 120px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
 h1{font-size:19px;margin:4px 0 2px}
 .sub{color:var(--muted);font-size:13px;margin-bottom:12px}
-input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;color:var(--text);font:inherit;outline:0;margin-bottom:12px}
-.tabs{display:flex;gap:8px;margin-bottom:12px}
-.tabs button{padding:8px 14px;border-radius:20px;background:var(--card);color:var(--muted);border:0;font:inherit}
-.tabs button.on{background:var(--gold);color:#000;font-weight:600}
+input,textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;color:var(--text);font:inherit;outline:0;margin-bottom:12px}
+input:focus,textarea:focus{border-color:var(--gold)}
+textarea{min-height:120px;resize:vertical}
+.tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button,.chip{padding:8px 14px;border-radius:20px;background:var(--card);color:var(--muted);border:1px solid transparent;font:inherit;cursor:pointer}
+.tabs button.on,.chip.on{background:var(--gold);color:#000;font-weight:600}
+.chip.new{border:1px dashed var(--gold);color:var(--gold);background:transparent}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.addbtn{flex:none;padding:9px 14px;border-radius:20px;border:0;background:var(--gold);color:#000;font:inherit;font-weight:700;cursor:pointer}
 .m{color:var(--gold);font-size:13px;font-weight:600;margin:16px 0 6px;text-transform:uppercase;letter-spacing:.4px}
 .row{display:flex;justify-content:space-between;align-items:center;background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:6px;gap:10px}
+.row span{flex:1}
 .row.off span{color:var(--muted);text-decoration:line-through}
-.sw{position:relative;width:48px;height:28px;flex:none;border:0;border-radius:14px;background:#1D9E75;cursor:pointer;transition:background .15s}
+.sw{position:relative;width:48px;height:28px;flex:none;border:0;border-radius:14px;background:var(--green);cursor:pointer;transition:background .15s}
 .sw::after{content:"";position:absolute;top:3px;left:23px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}
 .sw.no{background:#444441}.sw.no::after{left:3px}
 .sw:disabled{opacity:.5}
-.st{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);padding:9px 14px;border-radius:10px;font-size:13px;background:#0f3d31;color:#bff0dd;opacity:0;transition:opacity .2s}
+.del{flex:none;border:0;background:transparent;color:var(--muted);font:inherit;font-size:16px;padding:4px 6px;border-radius:8px;cursor:pointer}
+.del.arm{background:#501313;color:#f7c1c1;font-size:13px;font-weight:600;padding:6px 10px}
+.st{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));z-index:5;transform:translateX(-50%);padding:9px 14px;border-radius:10px;font-size:13px;background:#0f3d31;color:#bff0dd;opacity:0;transition:opacity .2s;pointer-events:none;max-width:92vw;text-align:center}
 .st.on{opacity:1}.st.bad{background:#501313;color:#f7c1c1}
 .lock{text-align:center;color:var(--muted);padding:60px 20px}
+.back{border:0;background:transparent;color:var(--gold);font:inherit;font-weight:600;padding:6px 0;cursor:pointer}
+.lbl{font-size:13px;color:var(--muted);margin:2px 0 6px}
+.step{font-size:12px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin:18px 0 8px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 12px 2px;margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.have{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 14px}
+.have i{font-style:normal;font-size:12px;padding:4px 9px;border-radius:12px;background:#1d1c1a;color:var(--muted)}
+.have i.off{text-decoration:line-through;opacity:.6}
+.pv{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 12px}
+.pv i{font-style:normal;font-size:13px;padding:5px 10px;border-radius:12px}
+.pv .n{border:1px solid var(--gold);color:var(--gold)}
+.pv .r{border:1px solid var(--green);color:#7fe0bd}
+.pv .e{background:#1d1c1a;color:var(--muted);text-decoration:line-through}
+.name{background:#1b1912;border:1px solid #3a3220;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+.name b{color:var(--gold)}
+.go{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
+.go button{display:block;width:100%;max-width:532px;margin:0 auto;padding:14px;border-radius:14px;border:0;background:var(--gold);color:#000;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+.go button:disabled{background:#3a3628;color:#8a826d}
+.done{background:#0f3d31;color:#bff0dd;border-radius:12px;padding:10px 12px;margin-bottom:14px;font-size:14px}
+.hint{font-size:12px;color:var(--muted);margin:-6px 0 12px}
 </style>
 </head>
 <body>
 <div class="wrap" id="app"></div>
+<div class="go" id="go" hidden><button id="goBtn" disabled>Додати в магазин</button></div>
 <div class="st" id="st"></div>
 <script>
 const key=new URLSearchParams(location.search).get("k")||new URLSearchParams(location.hash.slice(1)).get("k")||"";
-try{const tg=window.Telegram&&Telegram.WebApp;if(tg){tg.ready();tg.expand();tg.setHeaderColor&&tg.setHeaderColor("#0a0a0b");tg.setBackgroundColor&&tg.setBackgroundColor("#0a0a0b")}}catch(e){}
+const tg=window.Telegram&&Telegram.WebApp;
+try{if(tg){tg.ready();tg.expand();tg.setHeaderColor&&tg.setHeaderColor("#0a0a0b");tg.setBackgroundColor&&tg.setBackgroundColor("#0a0a0b")}}catch(e){}
 const app=document.getElementById("app");
 const CN={disposable:"Одноразки",liquid:"Рідини"};
-let off=new Set(),cat="disposable",q="";
-let tm;function msg(s,bad){const e=document.getElementById("st");e.textContent=s;e.className="st on"+(bad?" bad":"");clearTimeout(tm);tm=setTimeout(()=>e.className="st",1800)}
+const PR=()=>window.PRICES||{};
+let off=new Set(),cat="disposable",q="",view="list",arm=null,armT;
+let tm;function msg(s,bad){const e=document.getElementById("st");e.textContent=s;e.className="st on"+(bad?" bad":"");clearTimeout(tm);tm=setTimeout(()=>e.className="st",2600)}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-function draw(){
+const slug=s=>String(s||"").toLowerCase().replace(/[^a-z0-9а-яіїєґ]+/g,"-").replace(/^-+|-+$/g,"");
+const allModels=()=>Object.keys(CATALOG).flatMap(c=>CATALOG[c]);
+const byId=id=>allModels().find(m=>m.id===id);
+const brandOf=m=>m.brand||(/^elf\s?bar\b/i.test(m.name)?"Elf Bar":m.name.split(" ")[0]);
+function haptic(t){try{tg&&tg.HapticFeedback&&tg.HapticFeedback.notificationOccurred(t)}catch(e){}}
+function backBtn(on){try{if(!tg||!tg.BackButton)return;on?tg.BackButton.show():tg.BackButton.hide()}catch(e){}}
+
+/* ---------- список: увімкнути / вимкнути ---------- */
+function drawList(){
+  view="list";backBtn(false);document.getElementById("go").hidden=true;
   const ql=q.trim().toLowerCase();
   const cats=ql?Object.keys(CATALOG):[cat];
-  let html=`<h1>Наявність смаків</h1><div class="sub">Вимкни смак, якого немає. Клієнти одразу перестануть його бачити.${SHOP_CONFIG.API_URL?"":" (демо: зберігається тільки на цьому телефоні)"}</div>
+  let html=`<div class="top"><h1>Наявність смаків</h1>${SHOP_CONFIG.API_URL?`<button class="addbtn" data-add="1">＋ Додати</button>`:""}</div>
+  <div class="sub">Вимкни смак, якого немає. Клієнти одразу перестануть його бачити. Нова модель або смак — кнопка «Додати».${SHOP_CONFIG.API_URL?"":" (демо: зберігається тільки на цьому телефоні)"}</div>
   <input id="q" placeholder="Пошук смаку або моделі" value="${esc(q)}">
-  ${ql?"":`<div class="tabs">${Object.keys(CATALOG).map(c=>`<button class="${c===cat?"on":""}" data-c="${c}">${CN[c]}</button>`).join("")}</div>`}`;
+  ${ql?"":`<div class="tabs">${Object.keys(CATALOG).map(c=>`<button class="${c===cat?"on":""}" data-c="${c}">${CN[c]||c}</button>`).join("")}</div>`}`;
   let any=false;
   for(const c of cats)for(const m of CATALOG[c]){
     const fl=m.flavors.filter(f=>!ql||f.name.toLowerCase().includes(ql)||m.name.toLowerCase().includes(ql));
     if(!fl.length)continue; any=true;
-    html+=`<div class="m">${esc(m.name)}</div>`+fl.map(f=>{const on=!off.has(f.id);return `<div class="row ${on?"":"off"}"><span>${esc(f.name)}</span><button class="sw ${on?"":"no"}" data-f="${f.id}" aria-label="${on?"вимкнути":"увімкнути"}"></button></div>`}).join("");
+    html+=`<div class="m">${esc(m.name)}</div>`+fl.map(f=>{const on=!off.has(f.id);return `<div class="row ${on?"":"off"}"><span>${esc(f.name)}</span>${f.x?`<button class="del ${arm===f.id?"arm":""}" data-del="${f.id}" aria-label="видалити">${arm===f.id?"Видалити?":"🗑"}</button>`:""}<button class="sw ${on?"":"no"}" data-f="${f.id}" aria-label="${on?"вимкнути":"увімкнути"}"></button></div>`}).join("");
   }
   if(!any)html+=`<div class="lock">Нічого не знайдено</div>`;
   app.innerHTML=html;
-  const i=document.getElementById("q");i.oninput=e=>{q=e.target.value;const p=e.target.selectionStart;draw();const n=document.getElementById("q");n.focus();n.setSelectionRange(p,p)};
+  const i=document.getElementById("q");i.oninput=e=>{q=e.target.value;const p=e.target.selectionStart;drawList();const n=document.getElementById("q");n.focus();n.setSelectionRange(p,p)};
 }
+
+/* ---------- додавання ---------- */
+const F={cat:"disposable",brand:null,mid:null,newBrand:"",m:{name:"",puffs:"",ml:"30",nic:"",p:"",o:"",img:""},text:"",done:""};
+function brands(c){const b=[];for(const m of CATALOG[c]||[]){const x=brandOf(m);if(!b.includes(x))b.push(x)}return b}
+function nic(v){v=String(v||"").trim().replace(".",",");return v?(/%$/.test(v)?v:v+"%"):""}
+function newName(){
+  const b=(F.brand==="+"?F.newBrand:F.brand||"").trim(),m=F.m.name.trim();
+  if(F.cat==="liquid")return [b,m,(String(F.m.ml).trim()||"30")+" ml",nic(F.m.nic)].filter(Boolean).join(" ").replace(/\s+/g," ");
+  return [b,m].filter(Boolean).join(" ").replace(/\s+/g," ");
+}
+const isNew=()=>F.brand==="+"||F.mid==="+";
+function parse(text){
+  let L=String(text||"").split(/[\n,;]+/).map(s=>s.replace(/^[\s•·\-–—*✅☑️▪️🔹]+/u,"").replace(/\s+/g," ").trim()).filter(Boolean);
+  const tail=/(?:\s+[x×*]?\s*|\s*[×*]\s*)\d{1,3}\s*(?:шт\.?|pcs)?$/i;
+  if(L.length&&L.every(s=>tail.test(s)&&s.replace(tail,"").trim()))L=L.map(s=>s.replace(tail,"").trim());   // список з кількістю: «Mango Ice 5»
+  L=L.map(s=>s===s.toUpperCase()&&/[A-ZА-ЯІЇЄҐ]{2}/.test(s)?s.toLowerCase().replace(/(^|[\s\-/(&])(\p{L})/gu,(a,p,c)=>p+c.toUpperCase()):s);
+  const seen=new Set(),out=[];
+  for(const s of L){const k=slug(s);if(!k||seen.has(k))continue;seen.add(k);out.push(s.slice(0,60))}
+  return out;
+}
+function plan(){
+  const names=parse(F.text);
+  const m=!isNew()&&F.mid?byId(F.mid):(isNew()?byId(slug(newName())):null);
+  const mid=m?m.id:slug(newName());
+  const res={add:[],on:[],have:[],m,mid};
+  for(const n of names){
+    const id=mid+"__"+slug(n);const ex=m&&m.flavors.find(f=>f.id===id);
+    if(!ex)res.add.push(n);else if(off.has(id))res.on.push(ex);else res.have.push(ex);
+  }
+  return res;
+}
+function valid(){
+  if(!F.brand)return "Вибери фірму";
+  if(F.brand==="+"&&!F.newBrand.trim())return "Впиши назву фірми";
+  if(!isNew()&&!F.mid)return "Вибери модель";
+  if(isNew()){
+    if(F.cat==="disposable"&&!F.m.name.trim())return "Впиши модель";
+    if(!(parseFloat(String(F.m.p).replace(",","."))>0))return "Впиши ціну";
+  }
+  const p=plan();
+  if(!p.add.length&&!p.on.length)return parse(F.text).length?"Ці смаки вже є":"Впиши смаки";
+  return "";
+}
+function drawAdd(){
+  view="add";arm=null;backBtn(true);document.getElementById("go").hidden=false;
+  const c=F.cat,bs=brands(c);
+  const models=F.brand&&F.brand!=="+"?CATALOG[c].filter(m=>brandOf(m)===F.brand):[];
+  let h=`<button class="back" data-back="1">‹ Назад до наявності</button>
+  <h1>Додати в магазин</h1><div class="sub">Нові смаки одразу з'являться в магазині й у списку наявності.</div>
+  ${F.done?`<div class="done">${F.done}</div>`:""}
+  <div class="step">1 · Що це</div>
+  <div class="chips">${Object.keys(CATALOG).map(k=>`<button class="chip ${k===c?"on":""}" data-fc="${k}">${CN[k]||k}</button>`).join("")}</div>
+  <div class="step">2 · Фірма</div>
+  <div class="chips">${bs.map(b=>`<button class="chip ${b===F.brand?"on":""}" data-fb="${esc(b)}">${esc(b)}</button>`).join("")}<button class="chip new ${F.brand==="+"?"on":""}" data-fb="+">＋ Нова фірма</button></div>
+  ${F.brand==="+"?`<input id="nb" placeholder="Назва фірми, напр. Vozol" value="${esc(F.newBrand)}" autocomplete="off">`:""}`;
+  if(F.brand){
+    h+=`<div class="step">3 · Модель</div>`;
+    if(F.brand!=="+")h+=`<div class="chips">${models.map(m=>`<button class="chip ${m.id===F.mid?"on":""}" data-fm="${m.id}">${esc(m.name)}</button>`).join("")}<button class="chip new ${F.mid==="+"?"on":""}" data-fm="+">＋ Нова модель</button></div>`;
+    if(isNew()){
+      const liq=c==="liquid";
+      h+=`<div class="box">
+      <div class="lbl">${liq?"Лінійка (необов'язково), напр. Lux, Black":"Модель, напр. BC5000, Trio 40K"}</div>
+      <input id="mn" value="${esc(F.m.name)}" autocomplete="off" placeholder="${liq?"Lux":"BC5000"}">
+      ${liq?`<div class="grid2"><div><div class="lbl">Об'єм, мл</div><input id="mml" inputmode="numeric" value="${esc(F.m.ml)}"></div><div><div class="lbl">Міцність</div><input id="mnic" inputmode="decimal" placeholder="5%" value="${esc(F.m.nic)}"></div></div>`
+           :`<div class="lbl">Кількість тяг (необов'язково)</div><input id="mpf" inputmode="numeric" placeholder="5000" value="${esc(F.m.puffs)}">`}
+      <div class="grid2"><div><div class="lbl">Ціна, €</div><input id="mp" inputmode="decimal" placeholder="15" value="${esc(F.m.p)}"></div><div><div class="lbl">Стара ціна, € (знижка)</div><input id="mo" inputmode="decimal" placeholder="—" value="${esc(F.m.o)}"></div></div>
+      <div class="lbl">Фото — посилання на картинку (необов'язково)</div><input id="mimg" inputmode="url" placeholder="https://…" value="${esc(F.m.img)}" autocomplete="off">
+      </div><div class="name" id="nm"></div>`;
+    }
+  }
+  const sel=!isNew()&&F.mid?byId(F.mid):null;
+  if(sel||isNew()){
+    h+=`<div class="step">4 · Смаки</div>`;
+    if(sel)h+=`<div class="lbl">Вже є (${sel.flavors.length}):</div><div class="have">${sel.flavors.map(f=>`<i class="${off.has(f.id)?"off":""}">${esc(f.name)}</i>`).join("")||"<i>поки немає</i>"}</div>`;
+    h+=`<textarea id="ft" placeholder="Кожен смак з нового рядка або через кому:&#10;Mango Ice&#10;Blue Razz Lemonade">${esc(F.text)}</textarea>
+    <div class="hint">Можна вставити список від постачальника — кількість у кінці рядка і ВЕЛИКІ ЛІТЕРИ я приберу сам.</div>
+    <div class="pv" id="pv"></div>`;
+  }
+  app.innerHTML=h;
+  const bind=(id,fn)=>{const e=document.getElementById(id);if(e)e.oninput=ev=>{fn(ev.target.value);upd()}};
+  bind("nb",v=>F.newBrand=v);bind("ft",v=>F.text=v);
+  bind("mn",v=>{F.m.name=v;const pf=document.getElementById("mpf");const k=v.match(/(\d+(?:[.,]\d+)?)\s*k\b/i),d=v.match(/\b(\d{4,5})\b/);if(pf&&!pf.dataset.t){const x=k?Math.round(parseFloat(k[1].replace(",","."))*1000):d?+d[1]:"";pf.value=x||"";F.m.puffs=pf.value}});
+  bind("mpf",v=>{F.m.puffs=v;document.getElementById("mpf").dataset.t=v?"1":""});
+  bind("mml",v=>F.m.ml=v);bind("mnic",v=>F.m.nic=v);bind("mp",v=>F.m.p=v);bind("mo",v=>F.m.o=v);bind("mimg",v=>F.m.img=v);
+  upd();
+}
+function upd(){
+  const nm=document.getElementById("nm");
+  if(nm){const n=newName(),ex=byId(slug(n)),p=parseFloat(String(F.m.p).replace(",","."));
+    nm.innerHTML=n?`У магазині буде: <b>${esc(n)}</b>${p>0?" · "+String(p).replace(".",",")+" €":""}${ex?`<br><span style="color:var(--muted)">Така модель уже є — смаки додадуться до неї.</span>`:""}`:"Назва моделі з'явиться тут"}
+  const pv=document.getElementById("pv");
+  if(pv){const p=plan();pv.innerHTML=p.add.map(n=>`<i class="n">＋ ${esc(n)}</i>`).join("")+p.on.map(f=>`<i class="r">↺ ${esc(f.name)} — увімкнеться</i>`).join("")+p.have.map(f=>`<i class="e">${esc(f.name)} — вже є</i>`).join("")}
+  const b=document.getElementById("goBtn"),err=valid();
+  b.disabled=!!err;
+  if(err)b.textContent=err;
+  else{const p=plan(),n=p.add.length+p.on.length;b.textContent="Додати в магазин · "+n+" "+(n%10==1&&n%100!=11?"смак":(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?"смаки":"смаків")}
+}
+let busy=false;
+async function submit(){
+  if(busy||valid())return;
+  const p=plan(),m=p.m;
+  const body={a:"add",cat:F.cat,flavors:p.add,on:p.on.map(f=>f.id)};
+  if(m){body.mid=m.id;body.known=m.flavors.map(f=>f.id);body.cat=Object.keys(CATALOG).find(c=>CATALOG[c].includes(m))||F.cat}
+  else body.model={name:newName(),brand:(F.brand==="+"?F.newBrand:F.brand).trim(),puffs:F.cat==="disposable"?F.m.puffs:"",ml:F.cat==="liquid"?(F.m.ml||"30"):"",nic:F.cat==="liquid"?nic(F.m.nic):"",p:F.m.p,o:F.m.o,img:F.m.img.trim()};
+  busy=true;const b=document.getElementById("goBtn");b.disabled=true;b.textContent="Зберігаю…";
+  try{
+    const r=await Avail.send(body,key);
+    if(!r||!r.ok)throw new Error(r&&r.error||"err");
+    off=new Set(r.off||[]);
+    const mm=byId(r.mid)||m,names=p.add.concat(p.on.map(f=>f.name));
+    F.done=`✅ <b>${esc(mm?mm.name:newName())}</b>: ${names.map(esc).join(", ")}. Клієнти вже бачать у магазині.`;
+    if(mm){F.brand=brandOf(mm);F.mid=mm.id;F.cat=Object.keys(CATALOG).find(c=>CATALOG[c].includes(mm))||F.cat}
+    F.text="";F.newBrand="";F.m={name:"",puffs:"",ml:"30",nic:"",p:"",o:"",img:""};
+    haptic("success");msg("Додано: "+names.length);drawAdd();scrollTo(0,0);
+  }catch(err){haptic("error");msg(String(err.message)==="bad key"?"Неправильне посилання кур'єра":"Не збереглось, перевір інтернет",true);busy=false;upd()}
+  busy=false;
+}
+document.getElementById("goBtn").onclick=submit;
+try{tg&&tg.BackButton&&tg.BackButton.onClick(()=>{if(view==="add")drawList()})}catch(e){}
+
 document.addEventListener("click",async e=>{
-  const b=e.target.closest("button");if(!b)return;
-  if(b.dataset.c){cat=b.dataset.c;draw();return}
+  const b=e.target.closest("button");if(!b||b.id==="goBtn")return;
+  if(b.dataset.c){cat=b.dataset.c;drawList();return}
+  if(b.dataset.add){F.done="";F.cat=cat;F.brand=null;F.mid=null;drawAdd();scrollTo(0,0);return}
+  if(b.dataset.back){drawList();return}
+  if(b.dataset.fc){if(F.cat!==b.dataset.fc){F.cat=b.dataset.fc;F.brand=null;F.mid=null}F.done="";drawAdd();return}
+  if(b.dataset.fb){F.brand=b.dataset.fb;F.mid=F.brand==="+"?"+":null;F.done="";drawAdd();if(F.brand==="+"){const i=document.getElementById("nb");i&&i.focus()}return}
+  if(b.dataset.fm){F.mid=b.dataset.fm;F.done="";drawAdd();const i=document.getElementById(F.mid==="+"?"mn":"ft");i&&i.focus();return}
+  if(b.dataset.del){
+    const id=b.dataset.del;
+    if(arm!==id){arm=id;clearTimeout(armT);armT=setTimeout(()=>{if(arm===id){arm=null;if(view==="list")drawList()}},4000);drawList();return}
+    arm=null;b.disabled=true;
+    try{const r=await Avail.send({a:"del",id},key);if(!r||!r.ok)throw new Error(r&&r.error||"err");off=new Set(r.off||[]);drawList();msg("Смак видалено з магазину")}
+    catch(err){msg(String(err.message)==="bad key"?"Неправильне посилання кур'єра":"Не вдалося видалити",true);drawList()}
+    return;
+  }
   if(b.dataset.f){
     const id=b.dataset.f,on=off.has(id);
     b.disabled=true;
-    try{const r=await Avail.set(id,on,key);if(!r||!r.ok)throw new Error(r&&r.error||"err");on?off.delete(id):off.add(id);draw();msg(on?"Увімкнено — клієнти бачать":"Вимкнено — у магазині сховано")}
+    try{const r=await Avail.set(id,on,key);if(!r||!r.ok)throw new Error(r&&r.error||"err");on?off.delete(id):off.add(id);drawList();msg(on?"Увімкнено — клієнти бачать":"Вимкнено — у магазині сховано")}
     catch(err){b.disabled=false;msg(String(err.message)==="bad key"?"Неправильне посилання кур'єра":"Не збереглось, перевір інтернет",true)}
   }
 });
 if(SHOP_CONFIG.API_URL&&!key){app.innerHTML='<div class="lock">Потрібне посилання кур\'єра з ключем.</div>'}
-else{app.innerHTML='<div class="lock">Завантаження…</div>';Avail.load().then(o=>{off=o;draw()})}
+else{app.innerHTML='<div class="lock">Завантаження…</div>';Avail.load().then(o=>{off=o;drawList()})}
 </script>
 </body>
 </html>
