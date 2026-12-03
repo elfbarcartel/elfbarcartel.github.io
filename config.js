@@ -17,6 +17,7 @@ window.Avail = {
       const r = await fetch(api + "?t=" + Date.now());
       const j = await r.json();
       Avail.merge(j.add);
+      Avail.stock = j.stock || null;
       Avail.ok = true;
       return new Set(j.off || []);
     } catch (e) { return new Set(); }
