@@ -228,6 +228,39 @@ header.small .langs{position:static;flex-direction:row;margin-left:auto}
 @keyframes spPulse{0%,100%{transform:scale(.92);opacity:.75}50%{transform:scale(1.06);opacity:1}}
 @keyframes spLoad{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes spFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.ptf{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.ptf>span{color:var(--muted);font-size:13px;margin-right:2px}
+.ptf button{border:1px solid var(--navyl);background:var(--navy);color:var(--blue2);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;font-weight:700}
+.ptf button.on{border-color:var(--gold);background:#1d1910;color:var(--gold2)}
+.pts{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
+.pts span{font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:6px}
+.pts .on{background:rgba(93,202,165,.15);color:var(--ok)}
+.pts .off{background:var(--card2);color:var(--muted);text-decoration:line-through}
+.pts .last{background:rgba(255,138,122,.16);color:#ff9d8f;text-decoration:none}
+.last1{display:inline-block;font-style:normal;margin-left:6px;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;background:rgba(255,138,122,.16);color:#ff9d8f;vertical-align:1px}
+.fl .fn{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.fl.dim{opacity:.55}
+.fl .fn small{color:var(--muted);font-size:12px}
+.notsel{color:var(--muted);font-size:11.5px;font-weight:700;margin-top:3px}
+.cov{border-radius:12px;padding:10px 12px;margin:4px 0 10px;font-size:13.5px;font-weight:700;background:rgba(93,202,165,.1);border:1px solid rgba(93,202,165,.45);color:#7fe0bf}
+.cov.w{background:rgba(240,184,106,.1);border-color:rgba(240,184,106,.45);color:#f0b86a}
+.opts button.pt{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left}
+.opts button.pt small{font-size:12px;font-weight:700}
+.opts small.g{color:#7fe0bf}.opts small.w{color:#f0b86a}
+.opts button.part:not(.on){opacity:.8}
+.rec{font-style:normal;margin-left:8px;background:linear-gradient(135deg,var(--gold2),#c99a2e);color:#1a1308;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:7px}
+.wsheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;z-index:60}
+.wsheet .in{width:100%;max-width:560px;margin:0 auto;background:#111113;border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:18px 16px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.wsheet h3{margin:0;font-size:19px;line-height:1.25}
+.wsheet p{margin:0;color:var(--muted);font-size:13.5px}
+.wsheet .ml{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 12px;font-size:13.5px}
+.wsheet .ml div{display:flex;justify-content:space-between;gap:8px;padding:4px 0}
+.wsheet .ml em{font-style:normal;color:#7fe0bf;font-weight:700;white-space:nowrap}
+.wsheet button{border-radius:14px;padding:14px;font:inherit;font-weight:700;border:0}
+.wsheet .b1{background:linear-gradient(135deg,var(--gold2),#c99a2e);color:#1a1308}
+.wsheet .b2{background:var(--navy);border:1px solid var(--navyl);color:#dff1ff}
+.wsheet .b3{background:none;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -308,8 +341,13 @@ Object.assign(T.ru,{tabCart:"Корзина",tabProf:"Профиль",profile:"�
   share:"Поделиться",copy:"Копировать",copied:"Ссылка скопирована",shareText:"Приглашаю тебя в Elf Bar Cartel 🐒 Подай заявку по ссылке:",
   how:"<b>Как это работает:</b> заказываешь в магазине → забираешь, и мы отмечаем твои жидкости → каждая 10-я бесплатно.",
   guestX:"Открой магазин в Telegram через нашего бота, и здесь появятся твои баллы и скидки.",loading:"Загружаю…",msgGift:"🎁 У меня есть бесплатная жидкость",ageNote:"Продолжая пользоваться магазином, ты автоматически подтверждаешь, что тебе исполнился 21 год.",dnT:"Произошла ошибка",dnX:"Не удалось открыть страницу. Попробуйте позже.",invX2:"Отправь другу свою личную ссылку. Он подаст заявку в наш канал, мы её одобрим, а когда друг сделает первый заказ, тебе +1 на шкалу."});
+
+Object.assign(T.uk,{pickAt:"Де забрати:",allPts:"Усі",lastChip:"остання",last1:"Залишилась 1 шт",flHits:"Смаки",notSel:"немає на вибраних точках",covAll:n=>"Є все · "+n+" з "+n,covSome:(h,n)=>h+" з "+n,miss:"немає",rec:"Рекомендуємо",cartAll:p=>"Усе з кошика є на "+p+".",cartMost:(p,h,n)=>"Найбільше є на "+p+" ("+h+" з "+n+").",warnT:p=>"На "+p+" може не бути частини смаків",warnX:"Якщо все одно хочеш забрати тут, кур'єр напише тобі в чат і запропонує заміну.",goBest:p=>"Забрати на "+p+", там є все",keep:p=>"Все одно забрати на "+p,back2:"Назад",msgSwap:"Може знадобитися заміна",isAt:"є на",nowhere:"ніде немає"});
+Object.assign(T.de,{pickAt:"Abholort:",allPts:"Alle",lastChip:"letztes",last1:"Nur noch 1 Stück",flHits:"Sorten",notSel:"an den gewählten Orten nicht da",covAll:n=>"Alles da · "+n+" von "+n,covSome:(h,n)=>h+" von "+n,miss:"fehlt",rec:"Empfohlen",cartAll:p=>"Alles aus dem Warenkorb gibt es in "+p+".",cartMost:(p,h,n)=>"Das meiste gibt es in "+p+" ("+h+" von "+n+").",warnT:p=>"In "+p+" fehlen vielleicht einige Sorten",warnX:"Wenn du trotzdem hier abholen willst, schreibt dir der Kurier im Chat und schlägt Ersatz vor.",goBest:p=>"In "+p+" abholen, dort ist alles da",keep:p=>"Trotzdem in "+p+" abholen",back2:"Zurück",msgSwap:"Evtl. Ersatz nötig",isAt:"da in",nowhere:"nirgends"});
+Object.assign(T.ru,{pickAt:"Где забрать:",allPts:"Все",lastChip:"последняя",last1:"Осталась 1 шт",flHits:"Вкусы",notSel:"нет на выбранных точках",covAll:n=>"Есть всё · "+n+" из "+n,covSome:(h,n)=>h+" из "+n,miss:"нет",rec:"Рекомендуем",cartAll:p=>"Всё из корзины есть на "+p+".",cartMost:(p,h,n)=>"Больше всего есть на "+p+" ("+h+" из "+n+").",warnT:p=>"На "+p+" может не быть части вкусов",warnX:"Если всё равно хочешь забрать здесь, курьер напишет тебе в чат и предложит замену.",goBest:p=>"Забрать на "+p+", там есть всё",keep:p=>"Всё равно забрать на "+p,back2:"Назад",msgSwap:"Может понадобиться замена",isAt:"есть на",nowhere:"нигде нет"});
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const S={lang:store.get("lang","uk"),tab:"home",cat:"all",model:null,q:"",cart:store.get("cart",{}),pick:store.get("pick",null),addr:store.get("addr",""),step:1,err:"",off:new Set(),me:null,meLoad:false};
+S.pts=store.get("pts",[]);
 const tg=window.Telegram&&Telegram.WebApp; if(tg&&tg.initData!==undefined){try{tg.ready();tg.expand();tg.setHeaderColor&&tg.setHeaderColor("#0a0a0b");tg.setBackgroundColor&&tg.setBackgroundColor("#0a0a0b")}catch(e){}}
 const LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const DEMO=LOCAL&&/[?&]demo\b/.test(location.search);
@@ -344,7 +382,7 @@ const grp=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,S.lang==="de"?".":" ");
 const disc=x=>x.o&&x.p!=null&&x.o>x.p?Math.round((1-x.p/x.o)*100):0;
 const dname=m=>m.name.replace(/\s*30\s*ml\b/i,"").trim();
 const sub=m=>{const x=px(m.id);return x.puffs?grp(x.puffs)+" "+t().puffs:x.ml?x.ml+" "+t().ml:t().flavors(avail(m).length)};
-const avail=m=>m.flavors.filter(f=>!S.off.has(f.id));
+const avail=m=>m.flavors.filter(f=>inSel(f.id));
 const ini=n=>n.split(" ").slice(0,2).map(w=>w[0]).join("").toUpperCase();
 const pic=m=>`<div class="pic">${m.img?`<img loading="lazy" class="${m.blend?"blend":""}" src="${m.img}" alt="" onerror="this.outerHTML='<span class=ini>${esc(ini(m.name))}</span>'">`:`<span class="ini">${esc(ini(m.name))}</span>`}</div>`;
 function save(){store.set("cart",S.cart);store.set("pick",S.pick)}
@@ -388,8 +426,11 @@ function renderList(){
   let models;
   if(q){models=Object.values(CATALOG).flat().filter(m=>avail(m).length&&(m.name.toLowerCase().includes(q)||avail(m).some(f=>f.name.toLowerCase().includes(q))))}
   else models=(S.cat==="all"?Object.values(CATALOG).flat():CATALOG[S.cat]).filter(m=>avail(m).length);
+  const fq=q&&counted()?Object.values(CATALOG).flat().flatMap(m=>m.flavors.filter(f=>anyPt(f.id)&&f.name.toLowerCase().includes(q)).map(f=>({f,m}))).sort((a,b)=>inSel(b.f.id)-inSel(a.f.id)).slice(0,30):[];
   $("view").innerHTML=`
    <div class="search"><span style="color:var(--muted)">&#9906;</span><input id="q" placeholder="${esc(t().search)}" value="${esc(S.q)}"></div>
+   ${ptFilter()}
+   ${fq.length?`<div class="lbl">${t().flHits}</div>${fq.map(({f,m})=>{const n=S.cart[f.id]||0,dim=!inSel(f.id);return `<div class="fl${dim?" dim":""}"><span class="fn"><b>${esc(f.name)}${lastOne(f.id)?`<em class="last1">${t().last1}</em>`:""}</b><small>${esc(dname(m))}</small>${chips(f.id)}${dim?`<span class="notsel">${t().notSel}</span>`:""}</span>${n?`<div class="qty"><button data-d="${f.id}" aria-label="-">&minus;</button><b>${n}</b><button data-a="${f.id}" aria-label="+">+</button></div>`:`<button class="plus" data-a="${f.id}" aria-label="+">+</button>`}</div>`}).join("")}`:""}
    ${q?"":`<div class="tabs">${["all",...Object.keys(CATALOG)].map(c=>`<button class="${c===S.cat?"on":""}" data-c="${c}">${t().cats[c]}</button>`).join("")}</div>`}
    ${models.length?`<div class="grid">${models.map(m=>card(m)).join("")}</div>`:`<div class="empty">${q?t().noFound:t().emptyCat}</div>`}`;
   const inp=$("q"); inp.oninput=e=>{S.q=e.target.value;const pos=e.target.selectionStart;renderList();const n=$("q");n.focus();n.setSelectionRange(pos,pos)};
@@ -405,13 +446,51 @@ function renderModel(){
    <div class="backbar"><button class="back" id="back"><i>&larr;</i>${t().back}</button></div>
    ${mhead(m)}
    <div class="lbl">${t().choose}</div>
-   ${list.map((f,i)=>{const n=S.cart[f.id]||0;return `<div class="fl ${n?"sel":""} ${JUST===f.id?"just":""} ${ENTER?"enter":""}" style="animation-delay:${Math.min(i,10)*.03}s"><span>${esc(f.name)}</span>${n?`<div class="qty"><button data-d="${f.id}" aria-label="-">&minus;</button><b class="${JUST===f.id?"just":""}">${n}</b><button data-a="${f.id}" aria-label="+">+</button></div>`:`<button class="plus" data-a="${f.id}" aria-label="+">+</button>`}</div>`}).join("")}
+   ${list.concat(counted()?m.flavors.filter(f=>!inSel(f.id)&&anyPt(f.id)):[]).map((f,i)=>{const n=S.cart[f.id]||0,dim=!inSel(f.id);return `<div class="fl ${n?"sel":""} ${dim?"dim":""} ${JUST===f.id?"just":""} ${ENTER?"enter":""}" style="animation-delay:${Math.min(i,10)*.03}s"><span class="fn"><span>${esc(f.name)}${lastOne(f.id)?`<em class="last1">${t().last1}</em>`:""}</span>${chips(f.id)}${dim?`<span class="notsel">${t().notSel}</span>`:""}</span>${n?`<div class="qty"><button data-d="${f.id}" aria-label="-">&minus;</button><b class="${JUST===f.id?"just":""}">${n}</b><button data-a="${f.id}" aria-label="+">+</button></div>`:`<button class="plus" data-a="${f.id}" aria-label="+">+</button>`}</div>`}).join("")}
    ${list.length?"":`<div class="empty">${t().emptyCat}</div>`}`;
   $("back").onclick=goBack;
 }
 let tt;function toast(s){const e=$("toast");e.textContent=s;e.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("on"),1400)}
 let JUST=null,ENTER=false;function add(id){const was=S.cart[id]||0;S.cart[id]=was+1;save();if(!was)toast(t().added(FL[id].name));try{tg&&tg.HapticFeedback&&tg.HapticFeedback.impactOccurred("light")}catch(e){}JUST=id;render();JUST=null;const bar=$("bar");bar.classList.remove("just");void bar.offsetWidth;bar.classList.add("just")}
 function dec(id){if(!S.cart[id])return;S.cart[id]--;if(!S.cart[id])delete S.cart[id];save();render()}
+
+
+/* ---- точки самовивозу й наявність по складах ---- */
+const PTS=["haid","tf","kirch"];
+const PTN={haid:"Haid",tf:"TF",kirch:"Kirchzarten"};
+const PTF={haid:"Haid",tf:"Technische Fakultät",kirch:"Kirchzarten"};
+const ST=()=>window.Avail&&Avail.stock;
+const counted=()=>!!(ST()&&ST().counted);
+const ptOn=p=>!ST()||!ST().pts||!ST().pts[p]||ST().pts[p].on!==false;
+const PON=()=>PTS.filter(ptOn);
+function SEL(){const on=PON(),s=(S.pts||[]).filter(p=>on.includes(p));return s.length?s:on}
+const AV=id=>{const s=ST();return s&&s.av&&s.av[id]?s.av[id]:[0,0,0]};
+const avAt=(id,p)=>AV(id)[PTS.indexOf(p)]||0;
+const inSel=id=>!counted()?!S.off.has(id):SEL().some(p=>avAt(id,p)>0);
+const anyPt=id=>!counted()?!S.off.has(id):PON().some(p=>avAt(id,p)>0);
+function lastOne(id){if(!counted())return false;const v=SEL().map(p=>avAt(id,p));return v.filter(x=>x>0).length===1&&v.includes(1)}
+function chips(id){if(!counted())return"";return `<div class="pts">${PON().map(p=>{const v=avAt(id,p);return `<span class="${v?"on":"off"}${v===1?" last":""}">${PTN[p]}${v===1?" · "+t().lastChip:""}</span>`}).join("")}</div>`}
+function ptFilter(){if(!counted()||PON().length<2)return"";const s=(S.pts||[]).filter(p=>PON().includes(p));
+  return `<div class="ptf"><span>${t().pickAt}</span>${PON().map(p=>`<button class="${s.includes(p)?"on":""}" data-pt="${p}">${PTN[p]}</button>`).join("")}<button class="${s.length?"":"on"}" data-pt="all">${t().allPts}</button></div>`}
+function togglePt(p){const on=PON();let s=(S.pts||[]).filter(x=>on.includes(x));
+  if(p==="all")s=[];else if(!s.length)s=[p];else s=s.includes(p)?s.filter(x=>x!==p):s.concat(p);
+  if(s.length===on.length)s=[];S.pts=s;store.set("pts",s);render()}
+function cover(p){const L=lines(),miss=L.filter(l=>avAt(l.id,p)<1||(avAt(l.id,p)===1&&l.n>1));return {have:L.length-miss.length,all:L.length,miss}}
+function bestPt(){let b=null,bv=-1;PON().forEach(p=>{const c=cover(p);if(c.have>bv){b=p;bv=c.have}});return b}
+function covBanner(){if(!counted()||!lines().length)return"";const full=PON().filter(p=>{const c=cover(p);return c.have===c.all});
+  if(full.length)return `<div class="cov">${esc(t().cartAll(full.map(p=>PTF[p]).join(", ")))}</div>`;
+  const b=bestPt();if(!b)return"";const c=cover(b);return `<div class="cov w">${esc(t().cartMost(PTF[b],c.have,c.all))}</div>`}
+function optBtn(k){if(!PTS.includes(k)||!counted())return `<button class="${S.pick===k?"on":""}${k==="chat"||(k==="del"&&counted())?" wide":""}" data-p="${k}">${t().opts[k]}</button>`;
+  const c=cover(k),ok=c.have===c.all,rec=ok&&k===bestPt();
+  return `<button class="wide pt${S.pick===k?" on":""}${ok?"":" part"}" data-p="${k}"><span>${t().opts[k]}${rec?`<i class="rec">${t().rec}</i>`:""}</span><small class="${ok?"g":"w"}">${ok?t().covAll(c.all):t().covSome(c.have,c.all)+" · "+t().miss+": "+c.miss.map(l=>`<s>${esc(l.f.name)}</s>`).join(", ")}</small></button>`}
+function pickPt(p){if(PTS.includes(p)&&counted()){const c=cover(p);if(c.have<c.all){showWarn(p);return}}S.pick=p;save();S.err="";render()}
+function closeWarn(){const w=$("wsheet");if(w)w.remove()}
+function showWarn(p){closeWarn();const c=cover(p),b=bestPt(),bc=b?cover(b):null,full=b&&b!==p&&bc.have===bc.all;
+  const where=id=>{const at=PON().filter(q=>q!==p&&avAt(id,q)>0).map(q=>PTN[q]);return at.length?t().isAt+" "+at.join(", "):t().nowhere};
+  const d=document.createElement("div");d.className="wsheet";d.id="wsheet";
+  d.innerHTML=`<div class="in"><h3>${esc(t().warnT(PTF[p]))}</h3><div class="ml">${c.miss.map(l=>`<div><span><s>${esc(dname(l.m))} · ${esc(l.f.name)}</s></span><em>${esc(where(l.id))}</em></div>`).join("")}</div><p>${esc(t().warnX)}</p>
+   ${full?`<button class="b1" data-wk="${b}">${esc(t().goBest(PTF[b]))}</button>`:""}<button class="b2" data-wk="${p}">${esc(t().keep(PTF[p]))}</button><button class="b3" data-wx="1">${esc(t().back2)}</button></div>`;
+  document.body.appendChild(d)}
 
 /* ---- cart ---- */
 function lines(){return Object.keys(S.cart).filter(id=>FL[id]).map(id=>{const f=FL[id],m=MODEL[f.mid],p=px(m.id).p,n=S.cart[id];return {id,f,m,n,p,sum:p!=null?p*n:null}})}
@@ -427,13 +506,14 @@ function renderCart(){
   if(!L.length){S.step=1;b.innerHTML=`<div class="cartempty">${t().emptyCart}<br><button class="next" data-tab="home">${t().goShop} →</button></div>`;return}
   if(S.step===1){
     b.innerHTML=`<div class="step">${t().stepOf(1,2)}</div>`+
-      L.map(l=>{const x=px(l.m.id);return `<div class="ci">${pic(l.m)}<div class="info"><b>${esc(dname(l.m))}</b><small>${esc(l.f.name)}${x.ml?" · "+x.ml+" "+t().ml:""}</small><div class="lp">${l.sum!=null?eur(l.sum):"—"}${l.n>1&&l.p!=null?` <small>${l.n} × ${eur(l.p)}</small>`:""}</div></div><div class="qty"><button data-d="${l.id}" aria-label="-">&minus;</button><b>${l.n}</b><button data-a="${l.id}" aria-label="+">+</button></div></div>`}).join("")+
-      sumBox(false)+
+      L.map(l=>{const x=px(l.m.id);return `<div class="ci">${pic(l.m)}<div class="info"><b>${esc(dname(l.m))}</b><small>${esc(l.f.name)}${x.ml?" · "+x.ml+" "+t().ml:""}</small>${chips(l.id)}<div class="lp">${l.sum!=null?eur(l.sum):"—"}${l.n>1&&l.p!=null?` <small>${l.n} × ${eur(l.p)}</small>`:""}</div></div><div class="qty"><button data-d="${l.id}" aria-label="-">&minus;</button><b>${l.n}</b><button data-a="${l.id}" aria-label="+">+</button></div></div>`}).join("")+
+      covBanner()+sumBox(false)+
       `<button class="next" data-go="2">${t().checkout} →</button><button class="clear" data-act="clear">${t().clear}</button>`;
   }else{
+    if(PTS.includes(S.pick)&&!ptOn(S.pick)){S.pick=null;save()}
     b.innerHTML=`<div class="step">${t().stepOf(2,2)}</div><button class="back" data-go="1" style="margin-bottom:14px"><i>&larr;</i>${t().toCart}</button>
       <div class="lbl" style="margin-top:4px">${t().pick}</div>
-      <div class="opts">${["haid","tf","kirch","del","chat"].map(k=>`<button class="${S.pick===k?"on":""}${k==="chat"?" wide":""}" data-p="${k}">${t().opts[k]}</button>`).join("")}</div>
+      <div class="opts">${[...PON(),"del","chat"].map(optBtn).join("")}</div>
       ${S.pick==="del"?`<input class="addr" id="addr" autocomplete="street-address" placeholder="${esc(t().addr)}" value="${esc(S.addr)}">`:""}
       <div class="err">${esc(S.err)}</div>
       ${sumBox(true)}
@@ -448,6 +528,7 @@ function order(){
   if(!S.pick){S.err=t().needPick;renderCart();return}
   const g=goods(),out=[t().msgHi,...L.map(l=>`• ${l.m.name} — ${l.f.name} ×${l.n}${l.sum!=null?" — "+eur(l.sum):""}`),"",t().msgPick[S.pick]];
   if(S.pick==="del"&&S.addr.trim())out.push(t().msgAddr+": "+S.addr.trim());
+  if(PTS.includes(S.pick)&&counted()){const c=cover(S.pick);if(c.miss.length)out.push(t().msgSwap+": "+c.miss.map(l=>l.m.name+" "+l.f.name).join(", "))}
   out.push("",t().msgGoods+": "+eur(g));
   if(S.pick==="del")out.push(t().delivery+": "+eur(FEE));
   out.push(t().total+": "+eur(g+fee()));
@@ -458,7 +539,7 @@ function order(){
 }
 function logOrder(L,g){
   if(!API||!tg||!tg.initData)return;
-  try{fetch(API,{method:"POST",keepalive:true,body:JSON.stringify({a:"order",init:tg.initData,liq:liquids(),sum:Math.round((g+fee())*100)/100,pick:S.pick,items:L.map(l=>[l.m.name,l.f.name,l.n])})}).catch(()=>{})}catch(e){}
+  try{fetch(API,{method:"POST",keepalive:true,body:JSON.stringify({a:"order",init:tg.initData,fids:L.map(l=>[l.id,l.n]),liq:liquids(),sum:Math.round((g+fee())*100)/100,pick:S.pick,items:L.map(l=>[l.m.name,l.f.name,l.n])})}).catch(()=>{})}catch(e){}
 }
 
 /* ---- profile ---- */
@@ -517,7 +598,7 @@ function renderProfile(){
    <div class="loy"><div class="ring">${ringSvg(prog)}<span class="gft${prog>=9?" on":""}">🎁</span><div class="mid"><b>${Math.min(prog,10)}</b><small>${t().of}</small></div></div>
      <div><h3>${t().loyT}</h3>${S.meLoad&&!S.me?`<p>${t().loading}</p>`:prog>=9?`<p class="go">${t().gift}</p>`:`<p>${t().left(9-prog)}</p>`}</div></div>
    ${me.admin?`<button class="admbtn" data-act="admin"><span>👑 Клієнти і шкала</span><small>тільки для адмінів →</small></button>`:""}
-   ${me.owner?`<button class="admbtn" data-act="goods"><span>📦 Товари і наявність</span><small>тільки для тебе →</small></button>`:""}
+   ${me.owner?`<button class="admbtn" data-act="goods"><span>📦 Товари і наявність</span><small>тільки для тебе →</small></button><button class="admbtn" data-act="stock"><span>📊 Склад по точках</span><small>тільки для тебе →</small></button>`:""}
    <div class="stats"><div><b>${me.orders||0}</b><small>${t().sOrders}</small></div><div><b>${total}</b><small>${t().sLiq}</small></div><div><b>${me.friends||0}</b><small>${t().sFr}</small></div></div>
    ${link?`<div class="inv"><h3>🤝 ${t().invT}</h3><p>${t().invX2}</p><div class="lnk">${esc(link)}</div><div class="btns"><button data-act="share">${t().share}</button><button class="ghost" data-act="copy">${t().copy}</button></div></div>`:""}
    <p class="how">${t().how}</p>`;
@@ -575,19 +656,23 @@ function copyLink(){const link=(S.me&&S.me.inv)||"";if(!link)return;
 
 document.addEventListener("click",e=>{
   const b=e.target.closest("button"); if(!b)return;
+  if(b.dataset.pt){togglePt(b.dataset.pt);return}
+  if(b.dataset.wk){closeWarn();S.pick=b.dataset.wk;save();S.err="";render();return}
+  if(b.dataset.wx){closeWarn();return}
   if(b.dataset.l){S.lang=b.dataset.l;store.set("lang",S.lang);render()}
   else if(b.dataset.tab){goTab(b.dataset.tab)}
   else if(b.dataset.c){S.cat=b.dataset.c;render()}
   else if(b.dataset.m){S.listY=scrollY;S.model=b.dataset.m;ENTER=true;render();ENTER=false;scrollTo(0,0)}
   else if(b.dataset.a)add(b.dataset.a);
   else if(b.dataset.d)dec(b.dataset.d);
-  else if(b.dataset.p){S.pick=b.dataset.p;save();S.err="";render()}
+  else if(b.dataset.p){pickPt(b.dataset.p)}
   else if(b.dataset.go){S.step=+b.dataset.go;S.err="";render();scrollTo(0,0)}
   else if(b.dataset.act==="order")order();
   else if(b.dataset.act==="clear"){S.cart={};save();render()}
   else if(b.dataset.act==="share")shareLink();
   else if(b.dataset.act==="copy")copyLink();
   else if(b.dataset.act==="admin"){S.tab="admin";A.list=null;render();scrollTo(0,0)}
+  else if(b.dataset.act==="stock"){try{sessionStorage.setItem("own_init",(tg&&tg.initData)||"")}catch(e){}location.href="owner.html"}
   else if(b.dataset.act==="goods"){try{sessionStorage.setItem("own_init",(tg&&tg.initData)||"")}catch(e){}location.href="courier.html?own=1"}
   else if(b.dataset.as){A.sort=b.dataset.as;renderAdmin()}
   else if(b.dataset.act==="amsg")adminMsg(b.dataset.id,false);
