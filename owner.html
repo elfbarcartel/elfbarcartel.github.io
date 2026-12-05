@@ -77,6 +77,10 @@ tr.fl td:first-child{padding-left:16px}
 .bk .br .g{color:var(--ok);font-weight:800}
 .bk .bad{background:rgba(255,138,122,.08);border:1px solid rgba(255,138,122,.35);color:#ffb3a8;border-radius:12px;padding:8px 10px;font-size:13px;margin-top:8px}
 .bk .bad div{padding:2px 0}
+.bk .warn{background:rgba(240,184,106,.08);border:1px solid rgba(240,184,106,.4);color:#f0c88a;border-radius:12px;padding:8px 10px;font-size:13px;margin-top:8px}
+.bk .warn div{padding:4px 0}.bk .warn select{margin-top:4px;padding:8px}
+.bk .nw{background:rgba(42,171,238,.08);border:1px solid rgba(42,171,238,.4);color:#bfe4ff;border-radius:12px;padding:8px 10px;font-size:13px;margin-top:8px}
+.bk .nw .m{color:var(--gold2);font-weight:800;margin-top:6px}.bk .nw small{color:var(--muted)}
 .master{display:flex;align-items:center;gap:10px;background:#141a12;border:1px solid #2f4a26;border-radius:14px;padding:12px}
 .master.off{background:var(--card);border-color:var(--line)}
 .master .nm{flex:1}.master small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
@@ -95,9 +99,11 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const eur=v=>(Math.round(v*100)/100).toFixed(2).replace(".",",").replace(/\B(?=(\d{3})+(?!\d))/g," ")+" €";
 const PTS=["haid","tf","kirch"],PTN={haid:"Haid",tf:"TF",kirch:"Kirchzarten"},WHO={haid:"Ти",tf:"Саша",kirch:"Міша"};
-const FL={},MODEL={},CAT={};for(const c in CATALOG)for(const m of CATALOG[c]){MODEL[m.id]=m;CAT[m.id]=c;for(const f of m.flavors)FL[f.id]={...f,mid:m.id}}
+const FL={},MODEL={},CAT={};
+function buildMaps(){[FL,MODEL,CAT].forEach(o=>{for(const k in o)delete o[k]});for(const c in CATALOG)for(const m of CATALOG[c]){MODEL[m.id]=m;CAT[m.id]=c;for(const f of m.flavors)FL[f.id]={...f,mid:m.id}}try{buildMods()}catch(e){}}
+buildMaps();
 const PR=window.PRICES||{};
-const ACT={recv:"Поставка",minus:"Віддав (−1)",sold:"Видано по замовленню",promo:"Акція",self:"Собі за закупкою",count:"Перерахунок",move_out:"Передано",move_in:"Отримано",point_on:"Точку ввімкнено",point_off:"Точку вимкнено",show_on:"Наявність у магазині: увімкнено",show_off:"Наявність у магазині: вимкнено",undo:"Повернуто власником",fix_in:"Виправлення: повернув на склад",fix_out:"Виправлення: списав замість",ret:"Повернув своє «−»"};
+const ACT={recv:"Поставка",minus:"Віддав (−1)",sold:"Видано по замовленню",promo:"Акція",self:"Собі за закупкою",count:"Перерахунок",move_out:"Передано",move_in:"Отримано",point_on:"Точку ввімкнено",point_off:"Точку вимкнено",show_on:"Наявність у магазині: увімкнено",credit:"Покупка з чату",show_off:"Наявність у магазині: вимкнено",undo:"Повернуто власником",fix_in:"Виправлення: повернув на склад",fix_out:"Виправлення: списав замість",ret:"Повернув своє «−»"};
 const tx=s=>String(s==null?"":s).replace(/[a-z0-9][a-z0-9.-]*__[a-z0-9.-]+/g,id=>FL[id]?MODEL[FL[id].mid].name+" · "+FL[id].name:id);
 const S={tab:"home",d:null,sel:[],op:"recv",pt:"tf",from:"haid",mid:null,vals:{},open:{},busy:false,bulkText:"",bulk:null};
 function q(o){return Object.assign(o,{okey:OKEY,init:INIT})}
@@ -105,7 +111,9 @@ function qty(pt,fid){const x=S.d&&S.d.stock[pt]&&S.d.stock[pt][fid];return x?x[0
 function sel(){return S.sel.length?S.sel:PTS}
 const ask=m=>new Promise(r=>{try{if(tg&&tg.initData&&tg.showConfirm)return tg.showConfirm(m,r)}catch(e){}r(confirm(m))});
 function toast(s){const e=$("toast");e.textContent=s;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2200)}
+let ADDED=false;
 async function load(){
+  if(!ADDED){ADDED=true;try{await Avail.load();buildMaps()}catch(e){}}
   try{const r=await fetch(API+"?a=owner&okey="+encodeURIComponent(OKEY)+"&init="+encodeURIComponent(INIT)+"&t="+Date.now());const j=await r.json();
     if(!j.ok)throw j.error||"err";S.d=j;render()}
   catch(e){$("view").innerHTML=`<h1>Керування</h1><div class="err">${e==="owner"?"Ця сторінка тільки для власника. Відкрий її з особистого посилання.":"Немає зв'язку з таблицею. Спробуй ще раз."}</div>`}
@@ -130,6 +138,10 @@ function rHome(){
    <div class="card"><div class="line"><span class="big">${t.n} шт</span><span></span></div><div class="line"><span>За цінами магазину</span><b>${eur(t.v)}</b></div>
     <div class="note">Частину кур'єрів, закупку і прибуток рахує твоя таблиця «Elfbar · розрахунок».</div></div>
    ${S.d.late.length?`<div class="sec">Чекає на тебе</div>${S.d.late.map(r=>`<div class="card" style="margin-bottom:6px"><b>Замовлення №${r[0]-1} відкладене понад добу</b><div class="mut" style="font-size:13px">${WHO[r[1]]} · ${esc(FL[r[2]]?FL[r[2]].name:r[2])} ×${r[3]}</div><div style="display:flex;gap:6px;margin-top:8px"><button class="navy" data-res="${r[0]}" data-use="1">Видано</button><button class="navy" data-res="${r[0]}">Зняти резерв</button></div></div>`).join("")}`:""}
+   <div class="sec">Покупка з чату</div>
+   <div class="card"><div style="display:flex;gap:6px"><input type="text" id="cnick" placeholder="@нік клієнта" autocomplete="off" autocapitalize="off"><input type="number" id="cn" min="1" max="30" value="1" inputmode="numeric" style="width:76px;text-align:center"></div>
+    <button class="gold" data-act="credit">Зарахувати рідини в бонуси</button>
+    <div class="note">${S.d.bc?"Бот бачить чати магазину: у чаті з клієнтом можна просто написати «+2» або «Видано».":"⚠️ Бот не підключений до бізнес-акаунта магазину, тому покупки з чату самі не рахуються. Підключи: Telegram → Налаштування → Telegram Business → Чат-боти → @ElfBarCartelBot."}</div></div>
    <div class="sec">Посилання для кур'єрів</div>
    <div class="card">${PTS.map(p=>`<div class="link"><b style="width:56px">${WHO[p]}</b><code>${esc(base+S.d.keys[p])}</code><button class="navy" data-copy="${esc(base+S.d.keys[p])}">Копіювати</button></div>`).join("")}</div>
    <div class="note">Кожен кур'єр бачить тільки свій склад і може тільки віднімати або виправити своє списання за добу.</div>
@@ -181,45 +193,81 @@ async function save(){
   S.busy=false;render();
 }
 /* ---- весь список одразу: «2000 — 30 шт», під ним смаки з кількістю ---- */
-const nz=x=>String(x).toLowerCase().replace(/ё/g,"е").replace(/(\d),(\d)/g,"$1.$2").replace(/[^a-zа-яіїєґ0-9.%]+/gi," ").trim();
+const nz=x=>String(x).toLowerCase().replace(/ё/g,"е").replace(/&/g," and ").replace(/(\d),(\d)/g,"$1.$2").replace(/(\D)\.|\.(\D)/g,"$1 $2").replace(/[^a-zа-яіїєґ0-9.%]+/gi," ").trim();
+const kNum=t=>/^\d{4,}$/.test(t)&&+t%1000===0?(+t/1000)+"k":t;
 const GEN=new Set(["ml","мл","30","шт","штук","pcs"]);
-const toks=x=>nz(x).split(" ").map(t=>t.replace(/(ml|мл)$/,"")).filter(t=>t&&!GEN.has(t));
-const MODS=[...(CATALOG.disposable||[]),...(CATALOG.liquid||[])].map(m=>({m,t:toks(m.name)}));
+const toks=x=>nz(x).split(" ").map(t=>kNum(t.replace(/(ml|мл)$/,""))).filter(t=>t&&!GEN.has(t));
+let MODS=[];function buildMods(){MODS=[...(CATALOG.disposable||[]),...(CATALOG.liquid||[])].map(m=>({m,t:toks(m.name),j:toks(m.name).join("")}))}buildMods();
 function modelsFor(name){const t=toks(name);if(!t.length)return[];
-  return MODS.filter(x=>t.every(w=>x.t.some(v=>v===w||(w.length>=3&&v.startsWith(w))))).sort((a,b)=>a.t.length-b.t.length).map(x=>x.m)}
-function flavorIn(m,name){const n=nz(name);if(!n)return null;const F=m.flavors;let h=F.filter(f=>nz(f.name)===n);if(h.length)return h[0];
-  h=F.filter(f=>nz(f.name).startsWith(n));if(h.length===1)return h[0];
-  h=F.filter(f=>{const v=nz(f.name);return v.includes(n)||n.includes(v)});return h.length===1?h[0]:null}
-function splitLine(line){let x=line.trim().replace(/^[-•*·–—]+\s*/,"").replace(/[:.]+$/,"");
-  let m=x.match(/^(.*?)[\s:=×xх*–—-]*(\d+)\s*(шт\.?|штук|pcs|x|х)?$/i);if(m&&m[1].trim())return{name:m[1].trim(),n:+m[2]};
-  m=x.match(/^(\d+)\s*(шт\.?|штук|pcs|x|х|×)?\s+(.+)$/i);if(m)return{name:m[3].trim(),n:+m[1]};
-  return{name:x,n:null}}
+  return MODS.filter(x=>t.every(w=>x.t.some(v=>v===w||(w.length>=3&&v.startsWith(w)))||(w.length>=5&&x.j.includes(w)))).sort((a,b)=>a.t.length-b.t.length).map(x=>x.m)}
+const fk=x=>nz(x).split(" ").filter(Boolean).map(t=>t.replace(/ies$/,"y").replace(/([^s])s$/,"$1")).sort().join(" ");
+function flavorIn(m,name){const k=fk(name);return k&&m?m.flavors.find(f=>fk(f.name)===k)||null:null}
+function nearIn(m,name){const a=fk(name).split(" ");return(m.flavors.find(f=>{const b=fk(f.name).split(" ");const[s,l]=a.length<=b.length?[a,b]:[b,a];return s.length>=2&&l.length-s.length<=1&&s.every(w=>l.includes(w))})||{}).name||""}
+function globalHits(name){return MODS.map(x=>[x.m,flavorIn(x.m,name)]).filter(h=>h[1])}
+function splitLine(line){const x=line.trim().replace(/^[-•*·–—]+\s*/,"").replace(/:+$/,"");
+  let m=x.match(/^(.*?)(?:\s*[:=*–—-]+\s*|\s+[xх×]?\s*)(\d+)\s*(?:шт\.?|штук|pcs)?$/i);if(m&&m[1].trim())return{name:m[1].trim(),n:+m[2],head:/\d\s*(шт|штук|pcs)\.?$/i.test(x)};
+  m=x.match(/^(\d+)\s*(?:шт\.?|штук|pcs|x|х|×)?\s+(.+)$/i);if(m)return{name:m[2].trim(),n:+m[1],head:false};
+  return{name:x,n:null,head:false}}
+function aliases(){try{return JSON.parse(localStorage.getItem("bulkAlias")||"{}")}catch(e){return{}}}
+function setAlias(label,mid){const A=aliases();if(mid)A[nz(label)]=mid;else delete A[nz(label)];try{localStorage.setItem("bulkAlias",JSON.stringify(A))}catch(e){}}
 function bulkParse(text){
-  const groups=[],bad=[],sum={};let cur=null;
-  const grp=m=>{let g=groups.find(z=>z.m===m);if(!g){g={m,rows:[],head:null};groups.push(g)}return g};
+  const A=aliases(),groups=[],bad=[],newf=[],heads=[];let cur=null;
+  const grp=m=>{let g=groups.find(z=>z.m===m);if(!g){g={m,rows:[]};groups.push(g)}return g};
+  const addRow=(m,f,n)=>{const g=grp(m);let r=g.rows.find(z=>z.f===f);if(!r){r={f,n:0};g.rows.push(r)}r.n+=n;if(cur)cur.got+=n};
+  const addNew=(m,name,n)=>{let e=newf.find(z=>z.m===m&&fk(z.name)===fk(name));if(!e){e={m,name:name.replace(/\s+/g," ").trim(),n:0,near:nearIn(m,name)};newf.push(e)}e.n+=n;if(cur)cur.got+=n};
   text.split(/\n/).forEach(raw=>{const line=raw.trim();if(!line)return;
-    const sp=splitLine(line),cand=cur?cur.models:[MODEL[S.mid]];
-    const inCur=cand.map(m=>flavorIn(m,sp.name)).find(Boolean);
-    if(!inCur){const whole=modelsFor(line),part=sp.n!==null?modelsFor(sp.name):[];
-      if(whole.length&&(!part.length||whole.length<part.length)){cur={models:whole,head:null,line};grp(whole[0]);return}
-      if(part.length){cur={models:part,head:sp.n,line};grp(part[0]).head=sp.n;return}}
+    const sp=splitLine(line);
+    const inCur=cur&&cur.models.some(m=>flavorIn(m,sp.name));
+    let isHead=sp.head||sp.n===null;
+    if(!isHead&&!inCur&&!globalHits(sp.name).length&&modelsFor(sp.name).length)isHead=true;     // «Elf Bar 2000 25» без «шт»
+    if(isHead&&!inCur){
+      const label=sp.n===null?line.replace(/:+$/,""):sp.name;
+      const al=A[nz(label)];const auto=modelsFor(label);
+      const models=al&&MODEL[al]?[MODEL[al]]:auto;
+      cur={label,models,head:sp.n,got:0,picked:!!(al&&MODEL[al]),auto};heads.push(cur);return}
     if(sp.n===null){bad.push([line,"немає кількості"]);return}
-    let m=null,f=null;
-    for(const c of cand){const z=flavorIn(c,sp.name);if(z){m=c;f=z;break}}
-    if(!f){const hits=MODS.map(x=>[x.m,flavorIn(x.m,sp.name)]).filter(h=>h[1]);
-      if(hits.length===1){m=hits[0][0];f=hits[0][1]}
-      else{bad.push([line,hits.length?"є в кількох моделях — напиши модель над смаком":"не впізнав смак"]);return}}
-    const g=grp(m);let r=g.rows.find(z=>z.f===f);if(!r){r={f,n:0};g.rows.push(r)}r.n+=sp.n;});
+    const ms=cur?cur.models:[MODEL[S.mid]];
+    if(cur&&ms.length===1){const f=flavorIn(ms[0],sp.name);if(f)addRow(ms[0],f,sp.n);else addNew(ms[0],sp.name,sp.n);return}
+    if(cur&&ms.length>1){const h=ms.filter(m=>flavorIn(m,sp.name));
+      if(h.length===1){addRow(h[0],flavorIn(h[0],sp.name),sp.n);return}
+      bad.push([line,(h.length?"є в кількох моделях «":"немає в жодній з моделей «")+cur.label+"» — вибери модель вище"]);cur.need=true;return}
+    if(!cur&&ms[0]){const f=flavorIn(ms[0],sp.name);if(f){addRow(ms[0],f,sp.n);return}}
+    const h=globalHits(sp.name);
+    if(cur){h.forEach(x=>{cur.guess=cur.guess||{};cur.guess[x[0].id]=(cur.guess[x[0].id]||0)+1});cur.got+=sp.n;bad.push([line,"модель «"+cur.label+"» не знайдена — вибери її вище"]);cur.need=true;return}
+    if(h.length===1){addRow(h[0][0],h[0][1],sp.n);return}
+    bad.push([line,h.length?"є в кількох моделях — напиши модель над смаком":"не впізнав смак"])});
   groups.forEach(g=>{g.total=g.rows.reduce((a,r)=>a+r.n,0)});
-  return{groups:groups.filter(g=>g.rows.length),bad,empty:groups.filter(g=>!g.rows.length).map(g=>g.m.name)};
+  return{groups:groups.filter(g=>g.rows.length),bad,newf,heads};
 }
 function bulkItems(){if(!S.bulk)return[];const out=[];S.bulk.groups.forEach(g=>g.rows.forEach(r=>{if(S.op==="count"||r.n>0)out.push([r.f.id,r.n])}));return out}
 function bulkView(){const B=S.bulk,isMove=S.op==="move",pt=isMove?S.from:S.pt,it=bulkItems(),pcs=it.reduce((a,x)=>a+x[1],0);
-  return `<div class="card bk" style="padding:4px">${B.groups.map(g=>`<div class="mh"><span>${esc(g.m.name)} · ${g.total} шт</span>${g.head!=null&&g.head!==g.total?`<small>у заголовку ${g.head}</small>`:""}</div>
+  const mods=[...(CATALOG.disposable||[]),...(CATALOG.liquid||[])];
+  const ask=B.heads.filter(h=>h.picked||h.models.length!==1||h.need);
+  const opt=(h)=>{const pre=h.picked?h.models[0].id:"";const guess=h.guess?Object.keys(h.guess).sort((a,b)=>h.guess[b]-h.guess[a])[0]:"";const top=h.auto.length>1?h.auto:(guess&&MODEL[guess]?[MODEL[guess]]:[]);
+    return `<select data-alias="${esc(h.label)}"><option value="">— вибери модель —</option>${top.length?`<optgroup label="Схоже">${top.map(m=>`<option value="${m.id}" ${m.id===pre?"selected":""}>${esc(m.name)}</option>`).join("")}</optgroup>`:""}<optgroup label="Усі моделі">${mods.map(m=>`<option value="${m.id}" ${m.id===pre&&!top.includes(m)?"selected":""}>${esc(m.name)}</option>`).join("")}</optgroup></select>`};
+  const mism=B.heads.filter(h=>h.head!=null&&h.got!==h.head&&h.models.length===1);
+  const nw={};B.newf.forEach(e=>{(nw[e.m.id]=nw[e.m.id]||[]).push(e)});const nN=B.newf.length;
+  return `<div class="card bk" style="padding:4px">
+    ${ask.length?`<div class="warn"><b>Уточни модель:</b>${ask.map(h=>`<div>«${esc(h.label)}»${h.picked?" → "+esc(h.models[0].name):h.models.length>1?" — підходить кілька":" — такої моделі не знайшов"}<br>${opt(h)}</div>`).join("")}<small class="mut">Вибір запам'ятається для наступних списків.</small></div>`:""}
+    ${B.groups.map(g=>`<div class="mh"><span>${esc(g.m.name)} · ${g.total} шт</span></div>
     <div class="br mut" style="font-size:10.5px;font-weight:800;background:none"><span>СМАК</span><span>ЗАРАЗ</span><span>${S.op==="count"?"ФАКТ":"ШТ"}</span></div>
     ${g.rows.map(r=>{const c=qty(pt,r.f.id);return `<div class="br"><span>${esc(r.f.name)}</span><span class="mut">${c===null?"—":c}</span><span class="g">${S.op==="count"?r.n:(S.op==="recv"&&!isMove?"+":"−")+r.n}</span></div>`}).join("")}`).join("")}
-    ${B.bad.length||B.empty.length?`<div class="bad"><b>Не зрозумів — ці рядки НЕ збережуться:</b>${B.bad.map(([l,w])=>`<div>«${esc(l)}» — ${w}</div>`).join("")}${B.empty.map(n=>`<div>${esc(n)}: під моделлю немає жодного смаку</div>`).join("")}</div>`:""}
-    </div><button class="gold" data-act="bsave" ${S.busy||!it.length?"disabled":""}>Зберегти все · ${it.length} смак(ів), ${pcs} шт</button>`}
+    ${mism.length?`<div class="warn">${mism.map(h=>`<div>«${esc(h.label)}»: у заголовку ${h.head}, а в списку ${h.got}</div>`).join("")}</div>`:""}
+    ${nN?`<div class="nw"><b>Цих смаків ще немає в асортименті (${nN}):</b>${Object.keys(nw).map(mid=>`<div class="m">${esc(MODEL[mid].name)}</div>${nw[mid].map(e=>`<div>＋ ${esc(e.name)} · ${e.n} шт${e.near?` <small>(схоже на «${esc(e.near)}» — якщо це він, виправ назву в списку)</small>`:""}</div>`).join("")}`).join("")}
+      <button class="navy" data-act="badd" style="width:100%;margin-top:8px" ${S.busy?"disabled":""}>Додати ${nN} нов${nN===1?"ий смак":"их смаків"} в асортимент</button><div class="note">Додані смаки одразу з'являться в магазині, а потім збережеться і кількість.</div></div>`:""}
+    ${B.bad.length?`<div class="bad"><b>Не зрозумів — ці рядки НЕ збережуться:</b>${B.bad.map(([l,w])=>`<div>«${esc(l)}» — ${w}</div>`).join("")}</div>`:""}
+    </div><button class="gold" data-act="bsave" ${S.busy||!it.length?"disabled":""}>Зберегти${nN?" без нових":" все"} · ${it.length} смак(ів), ${pcs} шт</button>`}
+async function badd(){const B=S.bulk;if(!B||!B.newf.length)return;
+  const by={};B.newf.forEach(e=>{(by[e.m.id]=by[e.m.id]||[]).push(e.name)});
+  if(!(await ask("Додати в асортимент магазину "+B.newf.length+" смак(ів)?\n"+Object.keys(by).map(mid=>MODEL[mid].name+": "+by[mid].join(", ")).join("\n"))))return;
+  S.busy=true;render();let ok=0;
+  try{for(const mid of Object.keys(by)){const m=MODEL[mid];
+      const j=await post({a:"add",cat:CAT[mid],mid,known:m.flavors.map(f=>f.id),flavors:by[mid],on:[]});
+      if(!j||!j.ok)throw 0;if(j.add)Avail.merge(j.add);ok+=by[mid].length}
+    buildMaps();S.bulk=bulkParse(S.bulkText);toast("Додано в асортимент: "+ok)}
+  catch(e){buildMaps();S.bulk=bulkParse(S.bulkText);toast("Не вдалося додати"+(ok?" частину (додано "+ok+")":""))}
+  S.busy=false;render();
+}
 function bparse(){S.bulkText=$("bulk").value;if(!S.bulkText.trim())return toast("Встав список");S.bulk=bulkParse(S.bulkText);render();
   const n=bulkItems().length;toast(n?"Розібрано смаків: "+n+(S.bulk.bad.length?" · не зрозумів рядків: "+S.bulk.bad.length:""):"Не впізнав жодного смаку")}
 async function bsave(){const items=bulkItems();if(!items.length)return toast("Нічого зберігати");
@@ -253,10 +301,18 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button");i
   else if(d.act==="bparse")bparse();
   else if(d.act==="bsave")bsave();
   else if(d.act==="bclear"){S.bulk=null;S.bulkText="";render()}
+  else if(d.act==="badd")badd();
+  else if(d.act==="credit"){const nick=($("cnick").value||"").trim().replace(/^@/,""),n=+$("cn").value;
+    if(!/^[A-Za-z0-9_]{3,32}$/.test(nick))return toast("Впиши нік клієнта, наприклад @ivan");if(!(n>=1&&n<=30))return toast("Кількість рідин: від 1 до 30");
+    if(!(await ask("Зарахувати @"+nick+" +"+n+" рідин(и) в бонуси?")))return;
+    try{const r=await fetch(API+"?a=credit&nick="+encodeURIComponent(nick)+"&n="+n+"&okey="+encodeURIComponent(OKEY)+"&init="+encodeURIComponent(INIT)+"&t="+Date.now());const j=await r.json();
+      if(!j.ok)throw j.error;$("cnick").value="";$("cn").value=1;toast("@"+nick+": +"+n+" → "+Math.min(j.prog,10)+" з 10"+(j.isNew?" · новий клієнт":""))}
+    catch(x){toast(x==="nick"?"Нік неправильний":"Не вдалося зарахувати")}}
   else if(d.show){const on=!S.d.show;if(!(await ask(on?"Увімкнути наявність у магазині? Клієнти побачать, де є смаки, а замовлення почнуть відкладати товар.":"Вимкнути наявність у магазині? Магазин стане як раніше.")))return;const j=await post({a:"own",op:"show",on});if(j.ok){S.d.show=on;render();toast(on?"Наявність увімкнено":"Наявність вимкнено")}else toast("Не вдалося")}
   else if(d.act==="same"){const m=MODEL[S.mid];m.flavors.forEach(f=>{const c=qty(S.pt,f.id);if(c!==null&&(S.vals[f.id]==null||S.vals[f.id]===""))S.vals[f.id]=String(c)});render()}
   else if(d.undo){if(!(await ask("Повернути цей запис як було?")))return;const j=await post({a:"own",op:"undo",id:+d.undo});toast(j.ok?"Повернуто":"Не вдалося");load()}
 });
+document.addEventListener("change",e=>{const a=e.target.closest("select[data-alias]");if(a&&S.bulk){setAlias(a.dataset.alias,a.value);S.bulk=bulkParse(S.bulkText);render()}});
 document.addEventListener("click",e=>{const tr=e.target.closest("tr[data-mo]");if(tr){S.open[tr.dataset.mo]=!S.open[tr.dataset.mo];render()}});
 load();
 </script>
