@@ -58,7 +58,7 @@ tr.fl td:first-child{padding-left:16px}
 .ev small{color:var(--muted)}
 .ev .u{flex:none;background:none;border:0;color:var(--blue2);font:inherit;font-weight:800}
 .ev.done{opacity:.5}
-.tabbar{position:fixed;left:0;right:0;bottom:0;background:#121114;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px calc(8px + env(safe-area-inset-bottom))}
+.tabbar{position:fixed;left:0;right:0;bottom:0;background:#121114;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 6px calc(8px + env(safe-area-inset-bottom))}
 .tabbar button{background:none;border:0;color:var(--muted);font:inherit;font-size:12.5px;font-weight:700;padding:10px 0;border-radius:12px}
 .tabbar button.on{color:var(--gold2);background:#1d1910}
 .link{display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
@@ -86,13 +86,18 @@ tr.fl td:first-child{padding-left:16px}
 .master .nm{flex:1}.master small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
 .shop{display:block;max-width:640px;margin:0 auto;padding:12px 14px 0;color:var(--blue2,#5cc2ff);font-weight:700;font-size:14px;text-decoration:none}
 .shop+.wrap{padding-top:10px}
+.mh2{display:flex;justify-content:space-between;gap:8px;color:var(--gold2);font-weight:800;font-size:13px;padding:12px 4px 5px}
+.mr{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:8px;font-size:14px}
+.mr:nth-child(even){background:var(--card2)}
+.mok{color:var(--ok)}
+#mq{margin-top:8px}
 </style>
 </head>
 <body>
 <a class="shop" id="toShop" href="index.html">← До магазину</a>
 <div class="wrap" id="view">Завантажую…</div>
 <div class="toast" id="toast"></div>
-<nav class="tabbar" id="tabbar"><button data-tab="home" class="on">Головна</button><button data-tab="stock">Склади</button><button data-tab="enter">Внести</button><button data-tab="log">Журнал</button></nav>
+<nav class="tabbar" id="tabbar"><button data-tab="home" class="on">Головна</button><button data-tab="mine">Мій склад</button><button data-tab="stock">Склади</button><button data-tab="enter">Внести</button><button data-tab="log">Журнал</button></nav>
 <script>
 const API=SHOP_CONFIG.API_URL;
 const tg=window.Telegram&&Telegram.WebApp;try{tg&&tg.ready();tg&&tg.expand()}catch(e){}
@@ -111,7 +116,7 @@ buildMaps();
 const PR=window.PRICES||{};
 const ACT={recv:"Поставка",minus:"Віддав (−1)",sold:"Видано по замовленню",promo:"Акція",self:"Собі за закупкою",count:"Перерахунок",move_out:"Передано",move_in:"Отримано",point_on:"Точку ввімкнено",point_off:"Точку вимкнено",show_on:"Наявність у магазині: увімкнено",credit:"Покупка з чату",show_off:"Наявність у магазині: вимкнено",undo:"Повернуто власником",fix_in:"Виправлення: повернув на склад",fix_out:"Виправлення: списав замість",ret:"Повернув своє «−»"};
 const tx=s=>String(s==null?"":s).replace(/[a-z0-9][a-z0-9.-]*__[a-z0-9.-]+/g,id=>FL[id]?MODEL[FL[id].mid].name+" · "+FL[id].name:id);
-const S={tab:"home",d:null,sel:[],op:"recv",pt:"tf",from:"haid",mid:null,vals:{},open:{},busy:false,bulkText:"",bulk:null};
+const S={tab:"home",d:null,sel:[],op:"recv",pt:"tf",from:"haid",mid:null,vals:{},open:{},busy:false,bulkText:"",bulk:null,mq:"",mf:"all"};try{if(new URLSearchParams(location.search).get("tab")==="mine")S.tab="mine"}catch(e){}
 function q(o){return Object.assign(o,{okey:OKEY,init:INIT})}
 function qty(pt,fid){const x=S.d&&S.d.stock[pt]&&S.d.stock[pt][fid];return x?x[0]:null}
 function sel(){return S.sel.length?S.sel:PTS}
@@ -129,7 +134,7 @@ function totals(pts){let n=0,v=0;pts.forEach(p=>{const st=S.d.stock[p]||{};for(c
 function render(){
   document.querySelectorAll("#tabbar button").forEach(b=>b.classList.toggle("on",b.dataset.tab===S.tab));
   if(!S.d)return;
-  ({home:rHome,stock:rStock,enter:rEnter,log:rLog})[S.tab]();
+  ({home:rHome,mine:rMine,stock:rStock,enter:rEnter,log:rLog})[S.tab]();
 }
 function rHome(){
   const on=S.d.points,t=totals(sel());
@@ -287,6 +292,36 @@ async function bsave(){const items=bulkItems();if(!items.length)return toast("Н
   catch(e){toast("Не вдалося зберегти")}
   S.busy=false;render();
 }
+function rMine(){
+  const P="haid",st=(S.d.stock&&S.d.stock[P])||{};
+  const mods=[];let nIn=0,nOut=0,pcs=0,skipped=0;
+  for(const c of ["disposable","liquid"])for(const m of CATALOG[c]||[]){
+    const fl=m.flavors.map(x=>{const a=st[x.id];return{x,v:a?a[0]:null}});
+    if(!fl.some(z=>z.v!==null)){skipped++;continue}
+    fl.forEach(z=>{if(z.v>0){nIn++;pcs+=z.v}else nOut++});
+    mods.push({m,fl});
+  }
+  const list=()=>{
+    const q=(S.mq||"").trim().toLowerCase(),f=S.mf||"all";
+    const out=mods.map(({m,fl})=>{
+      const mHit=q&&m.name.toLowerCase().includes(q);
+      const rows=fl.filter(z=>(!q||mHit||z.x.name.toLowerCase().includes(q))&&(f==="all"||(f==="in"?z.v>0:!(z.v>0))));
+      if(!rows.length)return"";
+      const have=fl.filter(z=>z.v>0).length,sum=fl.reduce((a,z)=>a+Math.max(0,z.v||0),0);
+      return `<div class="mh2"><span>${esc(m.name)}</span><span class="mut">${have} з ${fl.length} · ${sum} шт</span></div><div class="card" style="padding:4px">${rows.map(z=>`<div class="mr"><span>${esc(z.x.name)}</span>${z.v>0?`<b class="mok">${z.v} шт</b>`:z.v===0?`<span class="z">немає</span>`:`<span class="mut">не внесено</span>`}</div>`).join("")}</div>`;
+    }).join("");
+    return out||`<div class="card mut" style="margin-top:10px">${mods.length?"Нічого не знайдено.":"Склад ще порожній. Зроби перерахунок."}</div>`;
+  };
+  $("view").innerHTML=`<h1>Мій склад · Haid</h1>
+   <div class="card"><div class="line"><span class="big">${pcs} шт</span><span class="mut">смаків є: <b class="mok">${nIn}</b> · немає: <b class="z">${nOut}</b></span></div>
+   <div class="note">Бачиш тільки ти. Клієнти цього не бачать, поки головний перемикач наявності вимкнений.</div></div>
+   <div class="chips" style="margin-top:10px"><button class="chip${S.mf==="all"?" on":""}" data-mf="all">Усі</button><button class="chip${S.mf==="in"?" on":""}" data-mf="in">Є</button><button class="chip${S.mf==="out"?" on":""}" data-mf="out">Немає</button></div>
+   <input type="text" id="mq" placeholder="Пошук смаку або моделі" autocomplete="off" value="${esc(S.mq)}">
+   <div id="mlist">${list()}</div>
+   ${skipped?`<div class="note">Моделей без внесеного залишку: ${skipped} (не показані).</div>`:""}
+   <button class="gold" data-act="mrecount">Перерахунок мого складу</button>`;
+  $("mq").oninput=e=>{S.mq=e.target.value;$("mlist").innerHTML=list()};
+}
 function rLog(){
   const L=S.d.log;
   $("view").innerHTML=`<h1>Журнал</h1><div class="note" style="margin-bottom:8px">Кожна зміна: хто, коли, що, було → стало. ↶ повертає як було.</div>
@@ -295,6 +330,8 @@ function rLog(){
 }
 document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
   if(d.tab){S.tab=d.tab;render();scrollTo(0,0)}
+  else if(d.mf){S.mf=d.mf;render()}
+  else if(d.act==="mrecount"){S.tab="enter";S.op="count";S.pt="haid";S.vals={};render();scrollTo(0,0)}
   else if(d.sw){const p=d.sw,on=!S.d.points[p];S.d.points[p]=on;render();const j=await post({a:"own",op:"pt",point:p,on});toast(j.ok?(on?"Точку ввімкнено":"Точку вимкнено: клієнти її не бачать"):"Не вдалося");if(!j.ok){S.d.points[p]=!on;render()}}
   else if(d.sel){if(d.sel==="all")S.sel=[];else{let s=S.sel.length?S.sel.slice():[];s=s.includes(d.sel)?s.filter(x=>x!==d.sel):s.concat(d.sel);S.sel=s.length===3?[]:s}render()}
   else if(d.copy){try{await navigator.clipboard.writeText(d.copy);toast("Скопійовано")}catch(x){toast(d.copy)}}
