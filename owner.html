@@ -84,15 +84,21 @@ tr.fl td:first-child{padding-left:16px}
 .master{display:flex;align-items:center;gap:10px;background:#141a12;border:1px solid #2f4a26;border-radius:14px;padding:12px}
 .master.off{background:var(--card);border-color:var(--line)}
 .master .nm{flex:1}.master small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.shop{display:block;max-width:640px;margin:0 auto;padding:12px 14px 0;color:var(--blue2,#5cc2ff);font-weight:700;font-size:14px;text-decoration:none}
+.shop+.wrap{padding-top:10px}
 </style>
 </head>
 <body>
+<a class="shop" id="toShop" href="index.html">← До магазину</a>
 <div class="wrap" id="view">Завантажую…</div>
 <div class="toast" id="toast"></div>
 <nav class="tabbar" id="tabbar"><button data-tab="home" class="on">Головна</button><button data-tab="stock">Склади</button><button data-tab="enter">Внести</button><button data-tab="log">Журнал</button></nav>
 <script>
 const API=SHOP_CONFIG.API_URL;
 const tg=window.Telegram&&Telegram.WebApp;try{tg&&tg.ready();tg&&tg.expand()}catch(e){}
+function goShop(){try{tg&&tg.BackButton&&tg.BackButton.hide()}catch(e){}location.href="index.html"}
+document.getElementById("toShop").onclick=e=>{e.preventDefault();goShop()};
+try{if(tg&&tg.BackButton&&tg.initData!==undefined){tg.BackButton.show();tg.BackButton.onClick(()=>{if(typeof S!=="undefined"&&S.tab!=="home"){S.tab="home";render();scrollTo(0,0)}else goShop()})}}catch(e){}
 const OKEY=new URLSearchParams(location.hash.slice(1)).get("o")||"";
 let INIT=(tg&&tg.initData)||"";try{INIT=INIT||sessionStorage.getItem("own_init")||""}catch(e){}
 const $=id=>document.getElementById(id);
