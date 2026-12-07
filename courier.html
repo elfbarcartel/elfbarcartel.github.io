@@ -91,7 +91,7 @@ const byId=id=>allModels().find(m=>m.id===id);
 const brandOf=m=>m.brand||(/^elf\s?bar\b/i.test(m.name)?"Elf Bar":m.name.split(" ")[0]);
 function haptic(t){try{tg&&tg.HapticFeedback&&tg.HapticFeedback.notificationOccurred(t)}catch(e){}}
 function backBtn(on){try{if(!tg||!tg.BackButton)return;on||OWN?tg.BackButton.show():tg.BackButton.hide()}catch(e){}}
-function toShop(){if(history.length>1)history.back();else location.href="./"}
+function toShop(){try{sessionStorage.setItem("toProf","1")}catch(e){}location.href="index.html"}
 const errText=e=>({"bad key":"Неправильне посилання кур'єра",owner:"Додавати товари може тільки власник"})[String(e&&e.message)]||"Не збереглось, перевір інтернет";
 
 /* ---------- список: увімкнути / вимкнути ---------- */
