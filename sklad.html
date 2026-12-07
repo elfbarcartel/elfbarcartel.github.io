@@ -57,6 +57,7 @@ h1{margin:0 0 12px;font-size:26px}
 .pick span:last-child{color:var(--muted);font-size:12.5px;white-space:nowrap}
 .sheet .close{background:none;border:0;color:var(--muted);font:inherit;font-weight:700;padding:10px}
 .toast.plain button{display:none}
+.row .m.p{margin-right:8px;background:#0f3d31;border-color:#1D9E75;color:#bff0dd}
 </style>
 </head>
 <body>
@@ -79,6 +80,7 @@ const tg=window.Telegram&&Telegram.WebApp;try{tg&&tg.ready();tg&&tg.expand()}cat
 const KEY=new URLSearchParams(location.hash.slice(1)).get("k")||"";
 const $=id=>document.getElementById(id);
 const FROM=new URLSearchParams(location.hash.slice(1)).get("from")==="prof";
+let OWN_INIT=(tg&&tg.initData)||"";try{OWN_INIT=OWN_INIT||sessionStorage.getItem("own_init")||""}catch(e){}
 function toProf(){try{sessionStorage.setItem("toProf","1")}catch(e){}try{tg&&tg.BackButton&&tg.BackButton.hide()}catch(e){}location.href="index.html"}
 if(FROM){const a=$("toProf");a.style.display="block";a.onclick=e=>{e.preventDefault();toProf()};try{if(tg&&tg.BackButton){tg.BackButton.show();tg.BackButton.onClick(()=>{if(S.view==="fix")closeFix();else toProf()})}}catch(e){}}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -97,10 +99,10 @@ function render(){
   const cats=q?Object.keys(CATALOG):[S.cat];
   let h="";
   cats.forEach(c=>(CATALOG[c]||[]).forEach(m=>{
-    const fl=m.flavors.filter(f=>{const it=S.items[f.id];return it&&((it[0]||0)>0||(it[1]||0)>0)&&(!q||f.name.toLowerCase().includes(q)||m.name.toLowerCase().includes(q))});
+    const fl=m.flavors.filter(f=>{const it=S.items[f.id];return (FROM||(it&&((it[0]||0)>0||(it[1]||0)>0)))&&(!q||f.name.toLowerCase().includes(q)||m.name.toLowerCase().includes(q))});
     if(!fl.length)return;
-    h+=`<div class="grp">${esc(m.name)}</div>`+fl.map(f=>{const it=S.items[f.id],n=it[0],r=it[1]||0;
-      return `<div class="row${S.hit===f.id?" hit":""}"><div class="nm"><b>${esc(f.name)}</b>${r?`<span class="tag r">відкладено ${r}</span>`:""}${n===1?`<span class="tag l">остання</span>`:""}<small>${n===null?"кількість ще не внесена":"лишилось "+n}</small></div><button class="m" data-f="${f.id}" ${S.busy[f.id]?"disabled":""} aria-label="Віддав одну">−</button></div>`}).join("");
+    h+=`<div class="grp">${esc(m.name)}</div>`+fl.map(f=>{const it=S.items[f.id]||[null,0],n=it[0],r=it[1]||0;
+      return `<div class="row${S.hit===f.id?" hit":""}"><div class="nm"><b>${esc(f.name)}</b>${r?`<span class="tag r">відкладено ${r}</span>`:""}${n===1?`<span class="tag l">остання</span>`:""}<small>${n===null?"кількість ще не внесена":"лишилось "+n}</small></div>${FROM?'<button class="m p" data-p="'+f.id+'" '+(S.busy[f.id]?"disabled":"")+' aria-label="Додати одну">+</button>':""}<button class="m" data-f="${f.id}" ${S.busy[f.id]||(FROM&&!(n>0))?"disabled":""} aria-label="Віддав одну">−</button></div>`}).join("");
   }));
   $("list").innerHTML=h||`<div class="empty">${q?"Нічого не знайдено":"Тут поки порожньо"}</div>`;
 }
@@ -108,6 +110,15 @@ let timer=null;
 function toast(html,undoId,f){const t=$("toast");$("ttx").innerHTML=html;t.classList.toggle("plain",!undoId);t.classList.add("on");clearInterval(timer);
   if(undoId){S.last={id:undoId,f};let s=10;$("sec").textContent=s;timer=setInterval(()=>{s--;$("sec").textContent=s;if(s<=0){clearInterval(timer);t.classList.remove("on");S.last=null}},1000)}
   else{S.last=null;timer=setInterval(()=>{clearInterval(timer);t.classList.remove("on")},2600)}}
+async function plus(f){
+  if(!FROM||S.busy[f])return;S.busy[f]=1;
+  const it=S.items[f]=S.items[f]||[null,0];const prev=it[0];it[0]=(prev||0)+1;S.hit=f;render();
+  try{tg&&tg.HapticFeedback&&tg.HapticFeedback.impactOccurred("light")}catch(e){}
+  try{const r=await fetch(API,{method:"POST",body:JSON.stringify({a:"own",op:"recv",point:"haid",items:[[f,1]],okey:"",init:OWN_INIT})});const j=await r.json();
+    if(!j.ok)throw 0;toast('<b>'+esc(nm(f))+' +1</b><br><small>тепер '+it[0]+'</small>')}
+  catch(e){it[0]=prev;say("Не вдалося додати. Відкрий сторінку з профілю в Telegram і спробуй ще раз.")}
+  S.busy[f]=0;render();setTimeout(()=>{if(S.hit===f){S.hit=null;render()}},1200);
+}
 async function minus(f){
   if(S.busy[f])return;S.busy[f]=1;
   const it=S.items[f];const prev=it[0];if(prev!==null)it[0]=Math.max(0,prev-1);S.hit=f;render();
@@ -164,7 +175,8 @@ async function doFix(id,to){if(S.fixBusy)return;const e=S.recent.find(x=>x[0]===
 }
 
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
-  if(d.f)minus(d.f);
+  if(d.p)plus(d.p);
+  else if(d.f)minus(d.f);
   else if(d.c){S.cat=d.c;document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));render()}
   else if(d.fixopen)openFix();
   else if(d.back)closeFix();
