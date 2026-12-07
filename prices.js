@@ -21,10 +21,10 @@ window.PRICES = {
   "vozol-prime-30-ml":         { p: 10, o: 15, ml: 30 },
   "hqd-30-ml":                 { p: 12, o: 16, ml: 30, nic: "5%" },
   "chaser-lux-30-ml-6-5":      { p: 12, o: 18, ml: 30, nic: "6,5%" },
-  "chaser-30-ml-5":            { p: 10, o: 16, ml: 30, nic: "5%" },
-  "chaser-lux-30-ml-5":        { p: 10, o: 16, ml: 30, nic: "5%" },
-  "chaser-black-30-ml-5":      { p: 10, o: 16, ml: 30, nic: "5%" },
-  "chaser-squid-game-30-ml-5": { p: 10, o: 16, ml: 30, nic: "5%" }
+  "chaser-30-ml-5":            { p: 12, o: 18, ml: 30, nic: "5%" },
+  "chaser-lux-30-ml-5":        { p: 12, o: 18, ml: 30, nic: "5%" },
+  "chaser-black-30-ml-5":      { p: 12, o: 18, ml: 30, nic: "5%" },
+  "chaser-squid-game-30-ml-5": { p: 12, o: 18, ml: 30, nic: "5%" }
 };
 
 // Доставка, €
