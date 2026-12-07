@@ -112,6 +112,7 @@ const PR=window.PRICES||{};
 const ACT={recv:"Поставка",minus:"Віддав (−1)",sold:"Видано по замовленню",promo:"Акція",self:"Собі за закупкою",count:"Перерахунок",move_out:"Передано",move_in:"Отримано",point_on:"Точку ввімкнено",point_off:"Точку вимкнено",show_on:"Наявність у магазині: увімкнено",credit:"Покупка з чату",show_off:"Наявність у магазині: вимкнено",undo:"Повернуто власником",fix_in:"Виправлення: повернув на склад",fix_out:"Виправлення: списав замість",ret:"Повернув своє «−»"};
 const tx=s=>String(s==null?"":s).replace(/[a-z0-9][a-z0-9.-]*__[a-z0-9.-]+/g,id=>FL[id]?MODEL[FL[id].mid].name+" · "+FL[id].name:id);
 const S={tab:"home",d:null,sel:[],op:"recv",pt:"tf",from:"haid",mid:null,vals:{},open:{},busy:false,bulkText:"",bulk:null};const MINE=new URLSearchParams(location.search).get("tab")==="mine";
+const MPT=(new URLSearchParams(location.search).get("pt")||"haid").replace(/[^a-z]/g,"");
 function q(o){return Object.assign(o,{okey:OKEY,init:INIT})}
 function qty(pt,fid){const x=S.d&&S.d.stock[pt]&&S.d.stock[pt][fid];return x?x[0]:null}
 function sel(){return S.sel.length?S.sel:PTS}
@@ -121,7 +122,7 @@ let ADDED=false;
 async function load(){
   if(!ADDED){ADDED=true;try{await Avail.load();buildMaps()}catch(e){}}
   try{const r=await fetch(API+"?a=owner&okey="+encodeURIComponent(OKEY)+"&init="+encodeURIComponent(INIT)+"&t="+Date.now());const j=await r.json();
-    if(!j.ok)throw j.error||"err";S.d=j;if(MINE&&j.keys&&j.keys.haid){location.replace("sklad.html#k="+encodeURIComponent(j.keys.haid)+"&from=prof");return}render()}
+    if(!j.ok)throw j.error||"err";S.d=j;if(MINE&&j.keys&&j.keys[MPT]){location.replace("sklad.html#k="+encodeURIComponent(j.keys[MPT])+"&from=prof&pt="+MPT);return}render()}
   catch(e){$("view").innerHTML=`<h1>Керування</h1><div class="err">${e==="owner"?"Ця сторінка тільки для власника. Відкрий її з особистого посилання.":"Немає зв'язку з таблицею. Спробуй ще раз."}</div>`}
 }
 async function post(body){const r=await fetch(API,{method:"POST",body:JSON.stringify(q(body))});return r.json()}
