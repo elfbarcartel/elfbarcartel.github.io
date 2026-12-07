@@ -698,11 +698,13 @@ function startSplash(){
   requestAnimationFrame(frame);
   setTimeout(hide,MAX+1500);
 }
+const SKIP=(()=>{try{if(sessionStorage.getItem("toProf")==="1"){sessionStorage.removeItem("toProf");return true}}catch(e){}return false})();
+if(SKIP)S.tab="profile";
 (function waitGate(){
   if(S.gate==="pending")return setTimeout(waitGate,80);
   if(S.gate==="deny")return deny();
   const b=$("boot");if(b)b.remove();
-  startSplash();
+  if(!SKIP)startSplash();
 })();
 render();
 loadMe();
