@@ -598,7 +598,7 @@ function renderProfile(){
    <div class="loy"><div class="ring">${ringSvg(prog)}<span class="gft${prog>=9?" on":""}">🎁</span><div class="mid"><b>${Math.min(prog,10)}</b><small>${t().of}</small></div></div>
      <div><h3>${t().loyT}</h3>${S.meLoad&&!S.me?`<p>${t().loading}</p>`:prog>=9?`<p class="go">${t().gift}</p>`:`<p>${t().left(9-prog)}</p>`}</div></div>
    ${me.admin?`<button class="admbtn" data-act="admin"><span>👑 Клієнти і шкала</span><small>тільки для адмінів →</small></button>`:""}
-   ${me.owner?`<button class="admbtn" data-act="goods"><span>📦 Товари і наявність</span><small>тільки для тебе →</small></button><button class="admbtn" data-act="mine"><span>🏠 Мій склад (Haid)</span><small>які смаки є, яких немає →</small></button><button class="admbtn" data-act="stock"><span>📊 Склад по точках</span><small>тільки для тебе →</small></button>`:""}
+   ${me.owner?`<button class="admbtn" data-act="goods"><span>📦 Товари і наявність</span><small>тільки для тебе →</small></button><button class="admbtn" data-act="mine"><span>🏠 Мій склад (Haid)</span><small>які смаки є, яких немає →</small></button><button class="admbtn" data-act="mine-tf"><span>🎓 Склад ТФ (Саша)</span><small>додати / відняти →</small></button><button class="admbtn" data-act="mine-kirch"><span>🌲 Склад Kirchzarten (Міша)</span><small>додати / відняти →</small></button><button class="admbtn" data-act="stock"><span>📊 Склад по точках</span><small>тільки для тебе →</small></button>`:""}
    <div class="stats"><div><b>${me.orders||0}</b><small>${t().sOrders}</small></div><div><b>${total}</b><small>${t().sLiq}</small></div><div><b>${me.friends||0}</b><small>${t().sFr}</small></div></div>
    ${link?`<div class="inv"><h3>🤝 ${t().invT}</h3><p>${t().invX2}</p><div class="lnk">${esc(link)}</div><div class="btns"><button data-act="share">${t().share}</button><button class="ghost" data-act="copy">${t().copy}</button></div></div>`:""}
    <p class="how">${t().how}</p>`;
@@ -672,6 +672,7 @@ document.addEventListener("click",e=>{
   else if(b.dataset.act==="share")shareLink();
   else if(b.dataset.act==="copy")copyLink();
   else if(b.dataset.act==="admin"){S.tab="admin";A.list=null;render();scrollTo(0,0)}
+  else if(b.dataset.act==="mine-tf"||b.dataset.act==="mine-kirch"){try{sessionStorage.setItem("own_init",(tg&&tg.initData)||"")}catch(e){}location.href="owner.html?tab=mine&pt="+b.dataset.act.slice(5)}
   else if(b.dataset.act==="mine"){try{sessionStorage.setItem("own_init",(tg&&tg.initData)||"")}catch(e){}location.href="owner.html?tab=mine"}
   else if(b.dataset.act==="stock"){try{sessionStorage.setItem("own_init",(tg&&tg.initData)||"")}catch(e){}location.href="owner.html"}
   else if(b.dataset.act==="goods"){try{sessionStorage.setItem("own_init",(tg&&tg.initData)||"")}catch(e){}location.href="courier.html?own=1"}
