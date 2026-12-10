@@ -6,6 +6,17 @@ window.SHOP_CONFIG = {
   APP_LINK: "https://t.me/ElfBarCartelBot"
 };
 
+// Сервер Google інколи «губить» відповідь: запит виконався, а відповідь не дійшла. Щоб програма не висіла безкінечно,
+// кожен запит до скрипта має ліміт часу; GET-запит (лише читання) при цьому повторюється один раз.
+(function(){
+  const f=window.fetch.bind(window);
+  window.fetch=function(u,o){
+    if(typeof u!=="string"||u.indexOf("script.google")<0||(o&&o.signal)||!window.AbortController)return f(u,o);
+    const once=ms=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return f(u,Object.assign({},o||{},{signal:c.signal})).finally(()=>clearTimeout(t))};
+    return o&&o.method==="POST"?once(30000):once(15000).catch(()=>once(20000));
+  };
+})();
+
 window.Avail = {
   ok: false,
   async load() {

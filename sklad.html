@@ -330,7 +330,9 @@ function renderPaste(){
 }
 function openPaste(){S.view="paste";$("main").style.display="none";$("paste").style.display="";renderPaste();scrollTo(0,0)}
 function closePaste(){S.view="main";$("paste").style.display="none";$("main").style.display="";render()}
-async function opost(body){const r=await fetch(API,{method:"POST",body:JSON.stringify(Object.assign({okey:"",init:OWN_INIT},body))});return r.json()}
+async function opost(body){const b=JSON.stringify(Object.assign({okey:"",init:OWN_INIT},body)),safe=body.a==="add"||body.op==="count";   // додати смак і перерахунок можна безпечно повторити
+  try{return await (await fetch(API,{method:"POST",body:b})).json()}
+  catch(e){if(!safe)throw "timeout";return await (await fetch(API,{method:"POST",body:b})).json()}}
 function bparse(){S.bulkText=$("bulk").value;if(!S.bulkText.trim())return say("Встав список");S.bulk=bulkParse(S.bulkText);renderPaste();
   const n=bulkItems().length;toast(n?`<b>Розібрано смаків: ${n}</b>${S.bulk.bad.length?`<br><small>не зрозумів рядків: ${S.bulk.bad.length}</small>`:""}${S.bulk.newf.length?`<br><small>нових смаків: ${S.bulk.newf.length}</small>`:""}`:(S.bulk.newf.length?`<b>Нових смаків: ${S.bulk.newf.length}</b><br><small>спершу додай їх в асортимент</small>`:"<b>Не впізнав жодного смаку</b>"))}
 async function addNewFlavors(){const B=S.bulk;const by={};B.newf.forEach(e=>{(by[e.m.id]=by[e.m.id]||[]).push(e.name)});let ok=0;
@@ -348,7 +350,7 @@ async function bsave(){if(S.bbusy||!S.bulk)return;const B=S.bulk,nN=B.newf.lengt
     const items=it.concat(zs);if(!items.length)throw 0;
     const j=await opost({a:"own",op:cnt?"count":"recv",point:PT,items});if(!j.ok)throw 0;
     S.bulk=null;S.bulkText="";S.zero=false;S.bbusy=false;closePaste();toast("<b>Збережено: "+items.length+" смак(ів), "+items.reduce((a,x)=>a+x[1],0)+" шт</b>"+(nN?"<br><small>нових смаків в асортименті: "+nN+"</small>":""));S.fresh=true;await load(true)}
-  catch(e){S.bbusy=false;renderPaste();say(e==="add"?"Не вдалося додати нові смаки в асортимент, тому нічого не збережено. Відкрий склад з профілю в Telegram і спробуй ще раз.":"Не вдалося зберегти. Відкрий склад з профілю в Telegram і спробуй ще раз.")}
+  catch(e){S.bbusy=false;renderPaste();if(e==="timeout"){say("Сервер не відповів за 30 секунд. Поставка могла вже записатися — я оновив склад. Перевір цифри, перш ніж додавати ще раз.");S.fresh=true;load(true);return}say(e==="add"?"Не вдалося додати нові смаки в асортимент, тому нічого не збережено. Відкрий склад з профілю в Telegram і спробуй ще раз.":"Не вдалося зберегти. Відкрий склад з профілю в Telegram і спробуй ще раз.")}
 }
 $("q").oninput=e=>{S.q=e.target.value;render()};
 const CKEY="sk_"+KEY;
