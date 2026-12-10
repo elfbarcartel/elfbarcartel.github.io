@@ -58,6 +58,35 @@ h1{margin:0 0 12px;font-size:26px}
 .sheet .close{background:none;border:0;color:var(--muted);font:inherit;font-weight:700;padding:10px}
 .toast.plain button{display:none}
 .row .m.p{margin-right:8px;background:#0f3d31;border-color:#1D9E75;color:#bff0dd}
+.pastebtn{display:flex;align-items:center;justify-content:space-between;width:100%;margin:0 0 10px;padding:12px 14px;border-radius:12px;border:1px solid #5a4720;background:linear-gradient(135deg,#2b2312,#151517);color:var(--gold2);font:inherit;font-weight:800}
+.pastebtn small{color:var(--muted);font-weight:500;font-size:12px}
+#paste textarea,#paste select{width:100%;background:var(--navy);border:1px solid var(--navyl);border-radius:12px;padding:10px 12px;color:var(--text);font:inherit;outline:none}
+#paste textarea{min-height:150px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+#paste .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 10px}
+#paste .seg button{padding:10px;border-radius:12px;border:1px solid var(--navyl);background:var(--navy);color:var(--muted);font:inherit;font-weight:700}
+#paste .seg button.on{background:var(--gold2);border-color:var(--gold2);color:#1a1308}
+#paste .gold{width:100%;background:linear-gradient(135deg,var(--gold2),#c99a2e);color:#1a1308;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:800;margin-top:10px}
+#paste .gold:disabled{opacity:.5}
+#paste .navy{background:var(--navy);border:1px solid var(--navyl);color:#dff1ff;border-radius:10px;padding:10px;font:inherit;font-size:13px;font-weight:700}
+#paste .note{font-size:12.5px;color:var(--muted);margin-top:6px}
+#paste .zero{display:flex;gap:10px;align-items:flex-start;margin:10px 0 0;font-size:13px;color:var(--text)}
+#paste .zero input{width:20px;height:20px;flex:none;margin:0}
+.bk{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px}
+.bk .mh{color:var(--gold2);font-weight:800;font-size:13px;padding:8px 8px 4px}
+.bk .br{display:grid;grid-template-columns:minmax(0,1fr) 52px 52px;gap:6px;padding:5px 8px;font-size:13.5px;border-radius:8px}
+.bk .br:nth-child(even){background:#1c1b1f}
+.bk .br span:not(:first-child){text-align:center}
+.bk .br .g{color:var(--ok);font-weight:800}
+.bk .bad{background:rgba(255,138,122,.08);border:1px solid rgba(255,138,122,.35);color:#ffb3a8;border-radius:12px;padding:8px 10px;font-size:13px;margin:8px 4px 4px}
+.bk .bad div{padding:2px 0}
+.bk .warn{background:rgba(240,184,106,.08);border:1px solid rgba(240,184,106,.4);color:#f0c88a;border-radius:12px;padding:8px 10px;font-size:13px;margin:8px 4px 4px}
+.bk .warn div{padding:4px 0}
+.bk .warn select{margin-top:4px;padding:8px}
+.bk .nw{background:rgba(42,171,238,.08);border:1px solid rgba(42,171,238,.4);color:#bfe4ff;border-radius:12px;padding:8px 10px;font-size:13px;margin:8px 4px 4px}
+.bk .nw .nmh{color:var(--gold2);font-weight:800;margin-top:6px}
+.bk .nw small{color:var(--muted)}
+.bk .nw button{width:100%;margin-top:8px}
+.ctog{display:block;text-align:center;margin:18px 0 4px;color:var(--muted);font-size:13px;text-decoration:none}
 </style>
 </head>
 <body>
@@ -68,12 +97,15 @@ h1{margin:0 0 12px;font-size:26px}
     <h1>Що віддав?</h1>
     <div id="tot" style="color:#9c9585;font-size:13px;margin:-4px 0 10px"></div>
     <button id="allBtn" style="display:none;width:100%;margin:0 0 10px;padding:10px;border-radius:12px;border:1px solid #1d3557;background:#0f1a2c;color:#7cc8ff;font:inherit;font-weight:700"></button>
+    <button class="pastebtn" id="pasteOpen" data-pasteopen="1" style="display:none"><span>📋 Вставити список</span><small>поставка або перерахунок →</small></button>
     <button class="fixbtn" id="fixOpen" data-fixopen="1"><span>↺ Помилився? Виправити</span><b id="fixN">0</b></button>
     <div class="tabs"><button data-c="liquid" class="on">Рідини</button><button data-c="disposable">Одноразки</button></div>
     <input class="search" id="q" placeholder="Пошук смаку" autocomplete="off">
     <div id="list"></div>
   </div>
   <div id="fix" style="display:none"></div>
+  <div id="paste" style="display:none"></div>
+  <a class="ctog" id="ctog" style="display:none">Увімкнути / вимкнути смаки в магазині →</a>
 </div>
 <div class="toast" id="toast"><div class="tx" id="ttx"></div><button id="undo">Скасувати · <span id="sec">10</span> с</button></div>
 <script>
@@ -83,14 +115,17 @@ const KEY=new URLSearchParams(location.hash.slice(1)).get("k")||"";
 const $=id=>document.getElementById(id);
 const FROM=new URLSearchParams(location.hash.slice(1)).get("from")==="prof";
 const PT=new URLSearchParams(location.hash.slice(1)).get("pt")||"haid";
+const CK=new URLSearchParams(location.hash.slice(1)).get("ck")||"";
 let OWN_INIT=(tg&&tg.initData)||"";try{OWN_INIT=OWN_INIT||sessionStorage.getItem("own_init")||""}catch(e){}
 function toProf(){try{sessionStorage.setItem("toProf","1")}catch(e){}try{tg&&tg.BackButton&&tg.BackButton.hide()}catch(e){}location.href="index.html"}
-if(FROM){$("allBtn").onclick=()=>{S.all=!S.all;render()};const a=$("toProf");a.style.display="block";a.onclick=e=>{e.preventDefault();toProf()};try{if(tg&&tg.BackButton){tg.BackButton.show();tg.BackButton.onClick(()=>{if(S.view==="fix")closeFix();else toProf()})}}catch(e){}}
+if(FROM){$("allBtn").onclick=()=>{S.all=!S.all;render()};$("pasteOpen").style.display="";const a=$("toProf");a.style.display="block";a.onclick=e=>{e.preventDefault();toProf()};try{if(tg&&tg.BackButton){tg.BackButton.show();tg.BackButton.onClick(()=>{if(S.view==="fix")closeFix();else if(S.view==="paste")closePaste();else toProf()})}}catch(e){}}
+else if(KEY){try{localStorage.setItem("my_sklad",KEY)}catch(e){}             // наступного разу бот кур'єра одразу відкриє цей склад
+  if(CK){const c=$("ctog");c.href="courier.html?nosk=1&k="+encodeURIComponent(CK)+"#k="+encodeURIComponent(CK);c.style.display="block"}}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const FL={},FM={};function buildMaps(){for(const c in CATALOG)for(const m of CATALOG[c])for(const f of m.flavors){FL[f.id]=f;FM[f.id]=m}}buildMaps();let ADDED=false;
+const FL={},FM={},MODEL={},CAT={};function buildMaps(){for(const c in CATALOG)for(const m of CATALOG[c]){MODEL[m.id]=m;CAT[m.id]=c;for(const f of m.flavors){FL[f.id]=f;FM[f.id]=m}}try{buildMods()}catch(e){}}buildMaps();let ADDED=false;
 const nm=id=>FL[id]?FL[id].name:id;
 const full=id=>FM[id]?FM[id].name+" · "+nm(id):nm(id);
-const S={cat:"liquid",q:"",items:{},busy:{},hit:null,last:null,recent:[],hours:24,view:"main",fq:"",pickFor:null,fixBusy:false,all:false};
+const S={cat:"liquid",q:"",items:{},busy:{},hit:null,last:null,recent:[],hours:24,view:"main",fq:"",pickFor:null,fixBusy:false,all:false,bulk:null,bulkText:"",bop:"recv",zero:false,bbusy:false,fresh:false};
 const ask=m=>new Promise(r=>{try{if(tg&&tg.initData&&tg.showConfirm)return tg.showConfirm(m,r)}catch(e){}r(confirm(m))});
 const say=m=>{try{if(tg&&tg.initData&&tg.showAlert)return tg.showAlert(m)}catch(e){}alert(m)};
 async function api(body){const r=await fetch(API,{method:"POST",body:JSON.stringify(Object.assign({key:KEY},body))});return r.json()}
@@ -183,6 +218,13 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   else if(d.f)minus(d.f);
   else if(d.c){S.cat=d.c;document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));render()}
   else if(d.fixopen)openFix();
+  else if(d.pasteopen)openPaste();
+  else if(d.pback)closePaste();
+  else if(d.bop){S.bop=d.bop;renderPaste()}
+  else if(d.pact==="parse")bparse();
+  else if(d.pact==="clear"){S.bulk=null;S.bulkText="";renderPaste()}
+  else if(d.pact==="add")badd();
+  else if(d.pact==="save")bsave();
   else if(d.back)closeFix();
   else if(d.swap)openSwap(+d.swap);
   else if(d.ret)doFix(+d.ret,"");
@@ -190,14 +232,128 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   else if(d.close)closeSheet();
 });
 document.addEventListener("click",e=>{if(e.target.id==="sheet")closeSheet()});
+document.addEventListener("change",e=>{const a=e.target.closest("select[data-alias]");if(a&&S.bulk){setAlias(a.dataset.alias,a.value);S.bulk=bulkParse(S.bulkText);renderPaste()}
+  if(e.target.id==="zero"){S.zero=e.target.checked;renderPaste()}});
+
+/* ---- весь список одразу (як у «Склад по точках → Внести»), тільки для власника ---- */
+const PTW={haid:"твій склад Haid",tf:"склад Саші (ТФ)",kirch:"склад Міші (Kirchzarten)"};
+const nz=x=>String(x).toLowerCase().replace(/ё/g,"е").replace(/&/g," and ").replace(/(\d),(\d)/g,"$1.$2").replace(/(\D)\.|\.(\D)/g,"$1 $2").replace(/[^a-zа-яіїєґ0-9.%]+/gi," ").trim();
+const kNum=t=>/^\d{4,}$/.test(t)&&+t%1000===0?(+t/1000)+"k":t;
+const GEN=new Set(["ml","мл","30","шт","штук","pcs"]);
+const mg=x=>String(x).replace(/(\d+(?:[.,]\d+)?)\s*mg\b/gi,(z,n)=>String(parseFloat(n.replace(",","."))/10).replace(".",",")+"%");   // «50 MG» → 5%, «65 MG» → 6,5%
+const toks=x=>nz(mg(x)).split(" ").map(t=>kNum(t.replace(/(ml|мл)$/,""))).filter(t=>t&&!GEN.has(t));
+let MODS=[];function buildMods(){MODS=[...(CATALOG.disposable||[]),...(CATALOG.liquid||[])].map(m=>({m,t:toks(m.name),j:toks(m.name).join("")}))}buildMods();
+function modelsFor(name){const t=toks(name);if(!t.length)return[];
+  return MODS.filter(x=>t.every(w=>x.t.some(v=>v===w||(w.length>=3&&v.startsWith(w)))||(w.length>=5&&x.j.includes(w)))).sort((a,b)=>a.t.length-b.t.length).map(x=>x.m)}
+const fk=x=>nz(x).split(" ").filter(Boolean).map(t=>t.replace(/ies$/,"y").replace(/([^s])s$/,"$1")).sort().join(" ");
+function flavorIn(m,name){const k=fk(name);return k&&m?m.flavors.find(f=>fk(f.name)===k)||null:null}
+function nearIn(m,name){const a=fk(name).split(" ");return(m.flavors.find(f=>{const b=fk(f.name).split(" ");const[s,l]=a.length<=b.length?[a,b]:[b,a];return s.length>=2&&l.length-s.length<=1&&s.every(w=>l.includes(w))})||{}).name||""}
+function globalHits(name){return MODS.map(x=>[x.m,flavorIn(x.m,name)]).filter(h=>h[1])}
+function splitLine(line){const x=line.trim().replace(/^[-•*·–—]+\s*/,"").replace(/:+$/,"");
+  let m=x.match(/^(.*?)(?:\s*[:=*–—-]+\s*|\s+[xх×]?\s*)(\d+)\s*(?:шт\.?|штук|pcs)?$/i);if(m&&m[1].trim())return{name:m[1].trim(),n:+m[2],head:/\d\s*(шт|штук|pcs)\.?$/i.test(x)};
+  m=x.match(/^(\d+)\s*(?:шт\.?|штук|pcs|x|х|×)?\s+(.+)$/i);if(m)return{name:m[2].trim(),n:+m[1],head:false};
+  return{name:x,n:null,head:false}}
+const tcase=x=>x===x.toUpperCase()&&/[A-ZА-ЯІЇЄҐ]{2}/.test(x)?x.toLowerCase().replace(/(^|[\s\-/(&.])(\p{L})/gu,(z,p,c)=>p+c.toUpperCase()):x;   // «APPLE PEACH» → «Apple Peach»
+function aliases(){try{return JSON.parse(localStorage.getItem("bulkAlias")||"{}")}catch(e){return{}}}
+function setAlias(label,mid){const A=aliases();if(mid)A[nz(label)]=mid;else delete A[nz(label)];try{localStorage.setItem("bulkAlias",JSON.stringify(A))}catch(e){}}
+function bulkParse(text){
+  const A=aliases(),groups=[],bad=[],newf=[],heads=[];let cur=null;
+  const grp=m=>{let g=groups.find(z=>z.m===m);if(!g){g={m,rows:[]};groups.push(g)}return g};
+  const addRow=(m,f,n)=>{const g=grp(m);let r=g.rows.find(z=>z.f===f);if(!r){r={f,n:0};g.rows.push(r)}r.n+=n;if(cur)cur.got+=n};
+  const addNew=(m,name,n)=>{let e=newf.find(z=>z.m===m&&fk(z.name)===fk(name));if(!e){e={m,name:tcase(name.replace(/\s+/g," ").trim()),n:0,near:nearIn(m,name)};newf.push(e)}e.n+=n;if(cur)cur.got+=n};
+  text.split(/\n/).forEach(raw=>{const line=raw.trim();if(!line)return;
+    const sp=splitLine(line);
+    const inCur=cur&&cur.models.some(m=>flavorIn(m,sp.name));
+    let isHead=sp.head||sp.n===null;
+    if(!isHead&&!inCur&&!globalHits(sp.name).length&&modelsFor(sp.name).length)isHead=true;
+    if(isHead&&!inCur){
+      const label=sp.n===null?line.replace(/:+$/,""):sp.name;
+      const al=A[nz(label)];const auto=modelsFor(label);
+      const models=al&&MODEL[al]?[MODEL[al]]:auto;
+      cur={label,models,head:sp.n,got:0,picked:!!(al&&MODEL[al]),auto};heads.push(cur);return}
+    if(sp.n===null){bad.push([line,"немає кількості"]);return}
+    const ms=cur?cur.models:[];
+    if(cur&&ms.length===1){const f=flavorIn(ms[0],sp.name);if(f)addRow(ms[0],f,sp.n);else addNew(ms[0],sp.name,sp.n);return}
+    if(cur&&ms.length>1){const h=ms.filter(m=>flavorIn(m,sp.name));
+      if(h.length===1){addRow(h[0],flavorIn(h[0],sp.name),sp.n);return}
+      bad.push([line,(h.length?"є в кількох моделях «":"немає в жодній з моделей «")+cur.label+"» — вибери модель вище"]);cur.need=true;return}
+    const h=globalHits(sp.name);
+    if(cur){h.forEach(x=>{cur.guess=cur.guess||{};cur.guess[x[0].id]=(cur.guess[x[0].id]||0)+1});cur.got+=sp.n;bad.push([line,"модель «"+cur.label+"» не знайдена — вибери її вище"]);cur.need=true;return}
+    if(h.length===1){addRow(h[0][0],h[0][1],sp.n);return}
+    bad.push([line,h.length?"є в кількох моделях — напиши модель над смаком":"не впізнав смак"])});
+  groups.forEach(g=>{g.total=g.rows.reduce((a,r)=>a+r.n,0)});
+  return{groups:groups.filter(g=>g.rows.length),bad,newf,heads};
+}
+const qty=fid=>S.items[fid]?S.items[fid][0]:null;
+function bulkItems(){if(!S.bulk)return[];const out=[];S.bulk.groups.forEach(g=>g.rows.forEach(r=>{if(S.bop==="count"||r.n>0)out.push([r.f.id,r.n])}));return out}
+function zeroItems(){if(S.bop!=="count"||!S.zero||!S.bulk)return[];const inList=new Set(bulkItems().map(x=>x[0]));return Object.keys(S.items).filter(f=>FL[f]&&!inList.has(f)&&(qty(f)||0)>0).map(f=>[f,0])}
+function bulkView(){const B=S.bulk,cnt=S.bop==="count",it=bulkItems(),pcs=it.reduce((a,x)=>a+x[1],0),zs=zeroItems();
+  const mods=[...(CATALOG.disposable||[]),...(CATALOG.liquid||[])];
+  const askH=B.heads.filter(h=>h.picked||h.models.length!==1||h.need);
+  const opt=h=>{const pre=h.picked?h.models[0].id:"";const guess=h.guess?Object.keys(h.guess).sort((a,b)=>h.guess[b]-h.guess[a])[0]:"";const top=h.auto.length>1?h.auto:(guess&&MODEL[guess]?[MODEL[guess]]:[]);
+    return `<select data-alias="${esc(h.label)}"><option value="">— вибери модель —</option>${top.length?`<optgroup label="Схоже">${top.map(m=>`<option value="${m.id}" ${m.id===pre?"selected":""}>${esc(m.name)}</option>`).join("")}</optgroup>`:""}<optgroup label="Усі моделі">${mods.map(m=>`<option value="${m.id}" ${m.id===pre&&!top.includes(m)?"selected":""}>${esc(m.name)}</option>`).join("")}</optgroup></select>`};
+  const mism=B.heads.filter(h=>h.head!=null&&h.got!==h.head&&h.models.length===1);
+  const nw={};B.newf.forEach(e=>{(nw[e.m.id]=nw[e.m.id]||[]).push(e)});const nN=B.newf.length;
+  return `<div class="bk">
+    ${askH.length?`<div class="warn"><b>Уточни модель:</b>${askH.map(h=>`<div>«${esc(h.label)}»${h.picked?" → "+esc(h.models[0].name):h.models.length>1?" — підходить кілька":" — такої моделі не знайшов"}<br>${opt(h)}</div>`).join("")}<small>Вибір запам'ятається для наступних списків.</small></div>`:""}
+    ${B.groups.map(g=>`<div class="mh">${esc(g.m.name)} · ${g.total} шт</div>
+    <div class="br" style="font-size:10.5px;font-weight:800;color:var(--muted)"><span>СМАК</span><span>ЗАРАЗ</span><span>${cnt?"СТАНЕ":"ШТ"}</span></div>
+    ${g.rows.map(r=>{const c=qty(r.f.id);return `<div class="br"><span>${esc(r.f.name)}</span><span style="color:var(--muted)">${c===null?"—":c}</span><span class="g">${cnt?r.n:"+"+r.n}</span></div>`}).join("")}`).join("")}
+    ${mism.length?`<div class="warn">${mism.map(h=>`<div>«${esc(h.label)}»: у заголовку ${h.head}, а в списку ${h.got}</div>`).join("")}</div>`:""}
+    ${nN?`<div class="nw"><b>Цих смаків ще немає в асортименті (${nN}):</b>${Object.keys(nw).map(mid=>`<div class="nmh">${esc(MODEL[mid].name)}</div>${nw[mid].map(e=>`<div>＋ ${esc(e.name)} · ${e.n} шт${e.near?` <small>(схоже на «${esc(e.near)}» — якщо це він, виправ назву в списку)</small>`:""}</div>`).join("")}`).join("")}
+      <button class="navy" data-pact="add" ${S.bbusy?"disabled":""}>Додати ${nN} нов${nN===1?"ий смак":"их смаків"} в асортимент</button><div class="note">Вони одразу з'являться в магазині й тут, а потім натисни «Зберегти».</div></div>`:""}
+    ${B.bad.length?`<div class="bad"><b>Не зрозумів — ці рядки НЕ збережуться:</b>${B.bad.map(([l,w])=>`<div>«${esc(l)}» — ${w}</div>`).join("")}</div>`:""}
+    </div>
+    ${cnt?`<label class="zero"><input type="checkbox" id="zero" ${S.zero?"checked":""}><span>Смаки, яких немає в списку, поставити <b>0</b>${S.zero&&zs.length?` (${zs.length} смак(ів))`:""}.<br><small style="color:var(--muted)">Став галочку, тільки якщо вставив повний перерахунок цього складу.</small></span></label>`:""}
+    <button class="gold" data-pact="save" ${S.bbusy||!(it.length||zs.length)?"disabled":""}>${cnt?"Зберегти перерахунок":"Додати на склад"} · ${it.length} смак(ів), ${pcs} шт${nN?" (без нових)":""}</button>`}
+function renderPaste(){
+  $("paste").innerHTML=`<button class="back" data-pback="1">← Назад</button><h1>Вставити список</h1>
+   <p class="hint">Куди: <b>${esc(PTW[PT]||PT)}</b>. Встав повідомлення про поставку як є: моделі, під ними смаки з кількістю. Я сам розкладу по моделях.</p>
+   <div class="seg"><button class="${S.bop==="recv"?"on":""}" data-bop="recv">Поставка (+)</button><button class="${S.bop==="count"?"on":""}" data-bop="count">Перерахунок (=)</button></div>
+   <textarea id="bulk" placeholder="Elf Bar 2000 — 30 шт&#10;Kiwi Berry 5&#10;Blue Razz Ice 3&#10;&#10;Elfliq&#10;Cherry 4">${esc(S.bulkText)}</textarea>
+   <div style="display:flex;gap:6px;margin-top:6px"><button class="navy" data-pact="parse" style="flex:1">Розібрати список</button>${S.bulk||S.bulkText?`<button class="navy" data-pact="clear">Очистити</button>`:""}</div>
+   ${S.bulk?bulkView():""}
+   <div class="note">${S.bop==="recv"?"Поставка додає штуки до того, що вже є.":"Перерахунок ставить рівно стільки, скільки в списку. Смак з «0» обнулиться. Смаки, яких немає в списку, не зміняться (якщо не поставиш галочку)."}</div>`;
+  $("bulk").oninput=e=>{S.bulkText=e.target.value};
+}
+function openPaste(){S.view="paste";$("main").style.display="none";$("paste").style.display="";renderPaste();scrollTo(0,0)}
+function closePaste(){S.view="main";$("paste").style.display="none";$("main").style.display="";render()}
+async function opost(body){const r=await fetch(API,{method:"POST",body:JSON.stringify(Object.assign({okey:"",init:OWN_INIT},body))});return r.json()}
+function bparse(){S.bulkText=$("bulk").value;if(!S.bulkText.trim())return say("Встав список");S.bulk=bulkParse(S.bulkText);renderPaste();
+  const n=bulkItems().length;toast(n?`<b>Розібрано смаків: ${n}</b>${S.bulk.bad.length?`<br><small>не зрозумів рядків: ${S.bulk.bad.length}</small>`:""}${S.bulk.newf.length?`<br><small>нових смаків: ${S.bulk.newf.length}</small>`:""}`:(S.bulk.newf.length?`<b>Нових смаків: ${S.bulk.newf.length}</b><br><small>спершу додай їх в асортимент</small>`:"<b>Не впізнав жодного смаку</b>"))}
+async function badd(){const B=S.bulk;if(!B||!B.newf.length||S.bbusy)return;
+  const by={};B.newf.forEach(e=>{(by[e.m.id]=by[e.m.id]||[]).push(e.name)});
+  if(!(await ask("Додати в асортимент магазину "+B.newf.length+" смак(ів)?\n"+Object.keys(by).map(mid=>MODEL[mid].name+": "+by[mid].join(", ")).join("\n"))))return;
+  S.bbusy=true;renderPaste();let ok=0;
+  try{for(const mid of Object.keys(by)){const m=MODEL[mid];
+      const j=await opost({a:"add",cat:CAT[mid],mid,known:m.flavors.map(f=>f.id),flavors:by[mid],on:[]});
+      if(!j||!j.ok)throw 0;if(j.add)Avail.merge(j.add);ok+=by[mid].length}
+    buildMaps();S.bulk=bulkParse(S.bulkText);toast("<b>Додано в асортимент: "+ok+"</b>")}
+  catch(e){buildMaps();S.bulk=bulkParse(S.bulkText);say("Не вдалося додати"+(ok?" частину (додано "+ok+")":"")+". Відкрий склад з профілю в Telegram і спробуй ще раз.")}
+  S.bbusy=false;renderPaste();
+}
+async function bsave(){if(S.bbusy)return;const it=bulkItems(),zs=zeroItems(),items=it.concat(zs);if(!items.length)return say("Нічого зберігати");
+  const cnt=S.bop==="count",pcs=it.reduce((a,x)=>a+x[1],0);
+  if(!(await ask((cnt?"Перерахунок":"Поставка")+" · "+(PTW[PT]||PT)+"\n"+it.length+" смак(ів), "+pcs+" шт"+(zs.length?"\nОбнулити смаків поза списком: "+zs.length:"")+".\nЗберегти?")))return;
+  S.bbusy=true;renderPaste();
+  try{const j=await opost({a:"own",op:cnt?"count":"recv",point:PT,items});if(!j.ok)throw 0;
+    S.bulk=null;S.bulkText="";S.zero=false;S.bbusy=false;closePaste();toast("<b>Збережено: "+items.length+" смак(ів)</b>");S.fresh=true;await load(true)}
+  catch(e){S.bbusy=false;renderPaste();say("Не вдалося зберегти. Відкрий склад з профілю в Telegram і спробуй ще раз.")}
+}
 $("q").oninput=e=>{S.q=e.target.value;render()};
+const CKEY="sk_"+KEY;
 async function load(keepView){
   if(!KEY){$("who").textContent="";$("main").innerHTML=`<div class="err">Потрібне особисте посилання кур'єра. Попроси його у власника.</div>`;return}
-  if(!ADDED){ADDED=true;try{await Avail.load();buildMaps()}catch(e){}}
+  let cached=false;
+  if(!S.fresh){try{const c=JSON.parse(localStorage.getItem(CKEY)||"null");if(c&&c.items){S.items=c.items;S.recent=c.recent||[];S.hours=c.hours||24;$("who").textContent=(c.who||"")+" · оновлюю…";cached=true;render()}}catch(e){}}
+  const pAdd=ADDED?null:(ADDED=true,Avail.load().then(()=>buildMaps()).catch(()=>{}));   // асортимент і склад вантажаться одночасно
   try{const r=await fetch(API+"?a=courier&key="+encodeURIComponent(KEY)+"&t="+Date.now());const j=await r.json();
-    if(!j.ok)throw 0;S.items=j.items||{};S.recent=j.recent||[];S.hours=j.fixHours||24;$("who").textContent=j.who+" · "+j.name;
-    render();if(S.view==="fix")renderFix()}
-  catch(e){if(keepView){say("Немає зв'язку. Онови сторінку.");return}$("who").textContent="";$("main").innerHTML=`<div class="err">Посилання не підходить або немає зв'язку. Попроси нове посилання у власника.</div>`}
+    if(pAdd)await pAdd;
+    if(!j.ok)throw "key";S.items=j.items||{};S.recent=j.recent||[];S.hours=j.fixHours||24;S.fresh=true;$("who").textContent=j.who+" · "+j.name;
+    try{localStorage.setItem(CKEY,JSON.stringify({items:S.items,recent:S.recent,hours:S.hours,who:j.who+" · "+j.name}))}catch(e){}
+    render();if(S.view==="fix")renderFix();if(S.view==="paste")renderPaste()}
+  catch(e){if(pAdd)await pAdd;if(e==="key"){try{localStorage.removeItem(CKEY);if(localStorage.getItem("my_sklad")===KEY)localStorage.removeItem("my_sklad")}catch(x){}cached=false}
+    if(keepView||cached){$("who").textContent=($("who").textContent||"").replace(" · оновлюю…"," · немає зв'язку");if(keepView)say("Немає зв'язку. Онови сторінку.");return}$("who").textContent="";$("main").innerHTML=`<div class="err">Посилання не підходить або немає зв'язку. Попроси нове посилання у власника.</div>`}
 }
 load();
 </script>

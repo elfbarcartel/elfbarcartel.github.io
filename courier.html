@@ -71,6 +71,17 @@ textarea{min-height:120px;resize:vertical}
 <div class="go" id="go" hidden><button id="goBtn" disabled>Додати в магазин</button></div>
 <div class="st" id="st"></div>
 <script>
+// Бот кур'єра: особисте посилання t.me/ElfBarCartelCourierBot?startapp=s<ключ> відкриває склад цього кур'єра.
+// Якщо кур'єр уже відкривав свій склад на цьому телефоні, бот одразу веде туди ж.
+(function(){try{
+  const W=window.Telegram&&Telegram.WebApp,qs=new URLSearchParams(location.search);
+  if(/[?&]own=1\b/.test(location.search)||qs.get("nosk"))return;
+  const ck=qs.get("k")||new URLSearchParams(location.hash.slice(1)).get("k")||"";
+  const sp=(W&&W.initDataUnsafe&&W.initDataUnsafe.start_param)||qs.get("tgWebAppStartParam")||"";
+  let sk=/^s[0-9a-f]{16}$/.test(sp)?sp.slice(1):"";
+  if(!sk&&ck){try{sk=localStorage.getItem("my_sklad")||""}catch(e){}}
+  if(/^[0-9a-f]{16}$/.test(sk))location.replace("sklad.html#k="+sk+(ck?"&ck="+encodeURIComponent(ck):""));
+}catch(e){}})();
 const key=new URLSearchParams(location.search).get("k")||new URLSearchParams(location.hash.slice(1)).get("k")||"";
 const tg=window.Telegram&&Telegram.WebApp;
 // власник відкриває сторінку з магазину (Профіль → «Товари і наявність»): вхід за його Telegram, без ключа кур'єра

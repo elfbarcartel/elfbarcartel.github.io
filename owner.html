@@ -113,6 +113,7 @@ const ACT={recv:"Поставка",minus:"Віддав (−1)",sold:"Видан�
 const tx=s=>String(s==null?"":s).replace(/[a-z0-9][a-z0-9.-]*__[a-z0-9.-]+/g,id=>FL[id]?MODEL[FL[id].mid].name+" · "+FL[id].name:id);
 const S={tab:"home",d:null,sel:[],op:"recv",pt:"tf",from:"haid",mid:null,vals:{},open:{},busy:false,bulkText:"",bulk:null};const MINE=new URLSearchParams(location.search).get("tab")==="mine";
 const MPT=(new URLSearchParams(location.search).get("pt")||"haid").replace(/[^a-z]/g,"");
+if(MINE){try{const k=JSON.parse(localStorage.getItem("pt_keys")||"{}")[MPT];if(k)location.replace("sklad.html#k="+encodeURIComponent(k)+"&from=prof&pt="+MPT)}catch(e){}}   // ключ точки вже відомий — одразу на склад
 function q(o){return Object.assign(o,{okey:OKEY,init:INIT})}
 function qty(pt,fid){const x=S.d&&S.d.stock[pt]&&S.d.stock[pt][fid];return x?x[0]:null}
 function sel(){return S.sel.length?S.sel:PTS}
@@ -120,9 +121,10 @@ const ask=m=>new Promise(r=>{try{if(tg&&tg.initData&&tg.showConfirm)return tg.sh
 function toast(s){const e=$("toast");e.textContent=s;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2200)}
 let ADDED=false;
 async function load(){
-  if(!ADDED){ADDED=true;try{await Avail.load();buildMaps()}catch(e){}}
+  const pAdd=ADDED?null:(ADDED=true,Avail.load().then(()=>buildMaps()).catch(()=>{}));   // асортимент і склади вантажаться одночасно
   try{const r=await fetch(API+"?a=owner&okey="+encodeURIComponent(OKEY)+"&init="+encodeURIComponent(INIT)+"&t="+Date.now());const j=await r.json();
-    if(!j.ok)throw j.error||"err";S.d=j;if(MINE&&j.keys&&j.keys[MPT]){location.replace("sklad.html#k="+encodeURIComponent(j.keys[MPT])+"&from=prof&pt="+MPT);return}render()}
+    if(pAdd)await pAdd;
+    if(!j.ok)throw j.error||"err";S.d=j;try{if(j.keys)localStorage.setItem("pt_keys",JSON.stringify(j.keys))}catch(e){}if(MINE&&j.keys&&j.keys[MPT]){location.replace("sklad.html#k="+encodeURIComponent(j.keys[MPT])+"&from=prof&pt="+MPT);return}render()}
   catch(e){$("view").innerHTML=`<h1>Керування</h1><div class="err">${e==="owner"?"Ця сторінка тільки для власника. Відкрий її з особистого посилання.":"Немає зв'язку з таблицею. Спробуй ще раз."}</div>`}
 }
 async function post(body){const r=await fetch(API,{method:"POST",body:JSON.stringify(q(body))});return r.json()}
@@ -203,7 +205,8 @@ async function save(){
 const nz=x=>String(x).toLowerCase().replace(/ё/g,"е").replace(/&/g," and ").replace(/(\d),(\d)/g,"$1.$2").replace(/(\D)\.|\.(\D)/g,"$1 $2").replace(/[^a-zа-яіїєґ0-9.%]+/gi," ").trim();
 const kNum=t=>/^\d{4,}$/.test(t)&&+t%1000===0?(+t/1000)+"k":t;
 const GEN=new Set(["ml","мл","30","шт","штук","pcs"]);
-const toks=x=>nz(x).split(" ").map(t=>kNum(t.replace(/(ml|мл)$/,""))).filter(t=>t&&!GEN.has(t));
+const mg=x=>String(x).replace(/(\d+(?:[.,]\d+)?)\s*mg\b/gi,(z,n)=>String(parseFloat(n.replace(",","."))/10).replace(".",",")+"%");   // «50 MG» → 5%, «65 MG» → 6,5%
+const toks=x=>nz(mg(x)).split(" ").map(t=>kNum(t.replace(/(ml|мл)$/,""))).filter(t=>t&&!GEN.has(t));
 let MODS=[];function buildMods(){MODS=[...(CATALOG.disposable||[]),...(CATALOG.liquid||[])].map(m=>({m,t:toks(m.name),j:toks(m.name).join("")}))}buildMods();
 function modelsFor(name){const t=toks(name);if(!t.length)return[];
   return MODS.filter(x=>t.every(w=>x.t.some(v=>v===w||(w.length>=3&&v.startsWith(w)))||(w.length>=5&&x.j.includes(w)))).sort((a,b)=>a.t.length-b.t.length).map(x=>x.m)}
@@ -215,13 +218,14 @@ function splitLine(line){const x=line.trim().replace(/^[-•*·–—]+\s*/,"").
   let m=x.match(/^(.*?)(?:\s*[:=*–—-]+\s*|\s+[xх×]?\s*)(\d+)\s*(?:шт\.?|штук|pcs)?$/i);if(m&&m[1].trim())return{name:m[1].trim(),n:+m[2],head:/\d\s*(шт|штук|pcs)\.?$/i.test(x)};
   m=x.match(/^(\d+)\s*(?:шт\.?|штук|pcs|x|х|×)?\s+(.+)$/i);if(m)return{name:m[2].trim(),n:+m[1],head:false};
   return{name:x,n:null,head:false}}
+const tcase=x=>x===x.toUpperCase()&&/[A-ZА-ЯІЇЄҐ]{2}/.test(x)?x.toLowerCase().replace(/(^|[\s\-/(&.])(\p{L})/gu,(z,p,c)=>p+c.toUpperCase()):x;   // «APPLE PEACH» → «Apple Peach»
 function aliases(){try{return JSON.parse(localStorage.getItem("bulkAlias")||"{}")}catch(e){return{}}}
 function setAlias(label,mid){const A=aliases();if(mid)A[nz(label)]=mid;else delete A[nz(label)];try{localStorage.setItem("bulkAlias",JSON.stringify(A))}catch(e){}}
 function bulkParse(text){
   const A=aliases(),groups=[],bad=[],newf=[],heads=[];let cur=null;
   const grp=m=>{let g=groups.find(z=>z.m===m);if(!g){g={m,rows:[]};groups.push(g)}return g};
   const addRow=(m,f,n)=>{const g=grp(m);let r=g.rows.find(z=>z.f===f);if(!r){r={f,n:0};g.rows.push(r)}r.n+=n;if(cur)cur.got+=n};
-  const addNew=(m,name,n)=>{let e=newf.find(z=>z.m===m&&fk(z.name)===fk(name));if(!e){e={m,name:name.replace(/\s+/g," ").trim(),n:0,near:nearIn(m,name)};newf.push(e)}e.n+=n;if(cur)cur.got+=n};
+  const addNew=(m,name,n)=>{let e=newf.find(z=>z.m===m&&fk(z.name)===fk(name));if(!e){e={m,name:tcase(name.replace(/\s+/g," ").trim()),n:0,near:nearIn(m,name)};newf.push(e)}e.n+=n;if(cur)cur.got+=n};
   text.split(/\n/).forEach(raw=>{const line=raw.trim();if(!line)return;
     const sp=splitLine(line);
     const inCur=cur&&cur.models.some(m=>flavorIn(m,sp.name));
