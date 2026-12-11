@@ -113,6 +113,7 @@ button{touch-action:manipulation}
     <button class="pastebtn" id="pasteOpen" data-pasteopen="1" style="display:none"><span>📋 Вставити список</span><small>поставка або перерахунок →</small></button>
     <button class="hs" id="hsBtn" style="display:none">📲 Іконка складу на головний екран</button>
     <div class="hshelp" id="hsHelp" style="display:none"></div>
+    <button class="hs" data-copyopen="1">📋 Скопіювати наявність</button>
     <button class="fixbtn" id="fixOpen" data-fixopen="1"><span>↺ Помилився? Виправити</span><b id="fixN">0</b></button>
     <div class="tabs"><button data-c="liquid" class="on">Рідини</button><button data-c="disposable">Одноразки</button></div>
     <input class="search" id="q" placeholder="Пошук смаку" autocomplete="off">
@@ -226,6 +227,31 @@ $("undo").onclick=()=>{const l=S.last;if(!l)return;clearInterval(timer);$("toast
   else push({t:"undo",ref:l.id,fid:l.f});
   flash(l.f)};
 
+/* ---- скопіювати наявність одним повідомленням (без кількості; «- 1» = остання штука) ---- */
+const free=f=>{const it=S.items[f];return it&&it[0]!==null?it[0]-(it[1]||0):0};
+const brandOf=m=>m.name.split(" ")[0];
+function copyBlocks(pick){const out=[];for(const c of ["liquid","disposable"])for(const m of CATALOG[c]||[]){
+  if(!pick(c,m))continue;const fl=m.flavors.filter(f=>free(f.id)>0);if(fl.length)out.push({c,n:fl.length,text:m.name+"\n"+fl.map(f=>"• "+f.name+(free(f.id)===1?" - 1":"")).join("\n")})}return out}
+function copyPick(key){return key==="all"?()=>true:key==="liquid"||key==="disposable"?c=>c===key:(c,m)=>c==="liquid"&&"b:"+brandOf(m)===key}
+function copyMessage(key){const B=copyBlocks(copyPick(key)),join=a=>a.map(b=>b.text).join("\n\n");
+  if(key!=="all")return join(B);
+  return [["💧 РІДИНИ","liquid"],["💨 ОДНОРАЗКИ","disposable"]].map(([h,c])=>{const a=B.filter(b=>b.c===c);return a.length?h+"\n\n"+join(a):""}).filter(Boolean).join("\n\n\n")}
+const copyCount=key=>copyBlocks(copyPick(key)).reduce((a,b)=>a+b.n,0);
+const copyName=key=>key==="all"?"Вся наявність":key==="liquid"?"Всі рідини":key==="disposable"?"Всі одноразки":key.slice(2);
+function openCopy(){closeSheet();
+  const btn=key=>{const n=copyCount(key);if(!n)return"";const sub=key.startsWith("b:")?copyBlocks(copyPick(key)).map(b=>b.text.split("\n")[0]).join(", "):"";
+    return `<button class="pick" data-copy="${esc(key)}"><span><b>${esc(copyName(key))}</b>${sub?`<small>${esc(sub)}</small>`:""}</span><span>${n} смак.</span></button>`};
+  const brands=[...new Set((CATALOG.liquid||[]).map(brandOf))].map(b=>btn("b:"+b)).join("");
+  const main=btn("all")+btn("liquid")+btn("disposable");
+  const d=document.createElement("div");d.className="sheet";d.id="sheet";
+  d.innerHTML=`<div class="in"><h3>Що скопіювати?</h3><div class="sub">Натисни — і встав у будь-який чат. «- 1» означає, що штука остання.</div><div class="ls">${main||'<div class="empty">Зараз нічого немає в наявності.</div>'}${brands?'<div class="sub" style="margin:14px 2px 8px">Рідини по фірмах</div>'+brands:""}</div><button class="close" data-close="1">Закрити</button></div>`;
+  document.body.appendChild(d)}
+function legacyCopy(t){const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;top:0;left:0;opacity:0";document.body.appendChild(a);a.focus();a.select();a.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();return ok}
+async function doCopy(key){const t=copyMessage(key);if(!t)return;let ok=false;
+  try{await navigator.clipboard.writeText(t);ok=true}catch(e){ok=legacyCopy(t)}
+  if(ok){closeSheet();buzz("light");toast(`<b>Скопійовано: ${esc(copyName(key))}</b><br><small>${copyCount(key)} смак. · встав у чат${t.length>4096?" (Telegram поділить на кілька повідомлень)":""}</small>`);return}
+  const s=$("sheet");if(s){s.querySelector(".ls").innerHTML=`<div class="sub">Телефон не дав скопіювати сам. Затисни текст → «Виділити все» → «Копіювати».</div><textarea class="search" style="height:50vh" readonly>${esc(t)}</textarea>`}}
+
 /* ---- виправлення за добу ---- */
 function when(t){const d=new Date(t),n=new Date(),y=new Date(n.getTime()-864e5);const hm=d.toLocaleTimeString("uk-UA",{hour:"2-digit",minute:"2-digit"});
   return d.toDateString()===n.toDateString()?"сьогодні "+hm:d.toDateString()===y.toDateString()?"вчора "+hm:d.toLocaleDateString("uk-UA")+" "+hm}
@@ -271,6 +297,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   if(d.p)plus(d.p);
   else if(d.f)minus(d.f);
   else if(d.c){S.cat=d.c;document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));render()}
+  else if(d.copyopen)openCopy();
+  else if(d.copy)doCopy(d.copy);
   else if(d.fixopen)openFix();
   else if(d.pasteopen)openPaste();
   else if(d.pback)closePaste();
