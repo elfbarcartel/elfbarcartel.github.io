@@ -6,7 +6,7 @@ window.PRICES = {
   "hqd-5000":              { p: 12, o: 13, puffs: 5000 },
   "hqd-7000":              { p: 13, o: 14, puffs: 7000 },
   "elf-bar-bc10000-touch": { p: 25, o: 30, puffs: 10000 },
-  "poco-bl10000":          { p: 25,        puffs: 10000 },
+  "poco-bl10000":          { p: 20,        puffs: 10000 },
   "snoopy-smoke-15000":    { p: 17, o: 18, puffs: 15000 },
   "elf-bar-fs18000":       { p: 33, o: 35, puffs: 18000 },
   "elf-bar-gh23000":       { p: 25,        puffs: 23000 },
