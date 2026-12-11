@@ -142,6 +142,11 @@ const FL={},FM={},MODEL={},CAT={};function buildMaps(){for(const c in CATALOG)fo
 const nm=id=>FL[id]?FL[id].name:id;
 const full=id=>FM[id]?FM[id].name+" · "+nm(id):nm(id);
 const S={cat:"liquid",q:"",base:{},items:{},gone:{},hit:null,last:null,recent:[],hours:24,view:"main",fq:"",pickFor:null,fixBusy:false,all:false,bulk:null,bulkText:"",bop:"recv",zero:false,bbusy:false,fresh:false};
+// особисте посилання власника на склад Haid: той самий вигляд, що й з профілю (+, −, вставити список)
+let MINE=false;try{MINE=!FROM&&!!KEY&&localStorage.getItem("mine_"+KEY)==="1"}catch(e){}
+const EDIT=()=>FROM||MINE;
+function mineUi(){$("allBtn").onclick=()=>{S.all=!S.all;render()};$("pasteOpen").style.display=""}
+if(MINE)mineUi();
 const ask=m=>new Promise(r=>{try{if(tg&&tg.initData&&tg.showConfirm)return tg.showConfirm(m,r)}catch(e){}r(confirm(m))});
 const say=m=>{try{if(tg&&tg.initData&&tg.showAlert)return tg.showAlert(m)}catch(e){}alert(m)};
 async function api(body){const r=await fetch(API,{method:"POST",body:JSON.stringify(Object.assign({key:KEY},body))});return r.json()}
@@ -149,17 +154,17 @@ async function api(body){const r=await fetch(API,{method:"POST",body:JSON.string
 /* ---- головний список: «−» ---- */
 function render(){
   $("fixN").textContent=S.recent.length;
-  if(FROM){let n=0,k=0;Object.values(S.items).forEach(it=>{if((it[0]||0)>0){n+=it[0];k++}});$("tot").textContent="Усього: "+n+" шт · смаків є: "+k;const ab=$("allBtn");ab.style.display="";ab.textContent=S.all?"Сховати смаки, яких немає":"＋ Показати всі смаки (щоб додати новий)"}
+  if(EDIT()){let n=0,k=0;Object.values(S.items).forEach(it=>{if((it[0]||0)>0){n+=it[0];k++}});$("tot").textContent="Усього: "+n+" шт · смаків є: "+k;const ab=$("allBtn");ab.style.display="";ab.textContent=S.all?"Сховати смаки, яких немає":"＋ Показати всі смаки (щоб додати новий)"}
   const q=S.q.trim().toLowerCase();
   const cats=q?Object.keys(CATALOG):[S.cat];
   let h="";
   cats.forEach(c=>(CATALOG[c]||[]).forEach(m=>{
-    const fl=m.flavors.filter(f=>{const it=S.items[f.id];return ((FROM&&(S.all||q))||(it&&((it[0]||0)>0||(it[1]||0)>0))||S.gone[f.id])&&(!q||f.name.toLowerCase().includes(q)||m.name.toLowerCase().includes(q))});
+    const fl=m.flavors.filter(f=>{const it=S.items[f.id];return ((EDIT()&&(S.all||q))||(it&&((it[0]||0)>0||(it[1]||0)>0))||S.gone[f.id])&&(!q||f.name.toLowerCase().includes(q)||m.name.toLowerCase().includes(q))});
     if(!fl.length)return;
-    h+=`<div class="grp">${esc(m.name)}${FROM?" · "+fl.reduce((a,f)=>a+Math.max(0,(S.items[f.id]||[0])[0]||0),0)+" шт":""}</div>`+(FROM?fl.slice().sort((a,b)=>a.name.localeCompare(b.name)):fl).map(f=>{const it=S.items[f.id]||[null,0],n=it[0],r=it[1]||0;
-      return `<div class="row${S.hit===f.id?" hit":""}"><div class="nm"><b>${esc(f.name)}</b>${r?`<span class="tag r">відкладено ${r}</span>`:""}${n===1?`<span class="tag l">остання</span>`:""}<small>${n===null?"кількість ще не внесена":"лишилось "+n}</small></div>${FROM?'<button class="m p" data-p="'+f.id+'" aria-label="Додати одну">+</button>':""}<button class="m" data-f="${f.id}" ${(FROM&&!(n>0))||(n===0&&!r)?"disabled":""} aria-label="Віддав одну">−</button></div>`}).join("");
+    h+=`<div class="grp">${esc(m.name)}${EDIT()?" · "+fl.reduce((a,f)=>a+Math.max(0,(S.items[f.id]||[0])[0]||0),0)+" шт":""}</div>`+(EDIT()?fl.slice().sort((a,b)=>a.name.localeCompare(b.name)):fl).map(f=>{const it=S.items[f.id]||[null,0],n=it[0],r=it[1]||0;
+      return `<div class="row${S.hit===f.id?" hit":""}"><div class="nm"><b>${esc(f.name)}</b>${r?`<span class="tag r">відкладено ${r}</span>`:""}${n===1?`<span class="tag l">остання</span>`:""}<small>${n===null?"кількість ще не внесена":"лишилось "+n}</small></div>${EDIT()?'<button class="m p" data-p="'+f.id+'" aria-label="Додати одну">+</button>':""}<button class="m" data-f="${f.id}" ${(EDIT()&&!(n>0))||(n===0&&!r)?"disabled":""} aria-label="Віддав одну">−</button></div>`}).join("");
   }));
-  $("list").innerHTML=h||`<div class="empty">${q?"Нічого не знайдено":(FROM?"Тут порожньо. Натисни «Показати всі смаки», щоб додати":"Тут поки порожньо")}</div>`;
+  $("list").innerHTML=h||`<div class="empty">${q?"Нічого не знайдено":(EDIT()?"Тут порожньо. Натисни «Показати всі смаки», щоб додати":"Тут поки порожньо")}</div>`;
 }
 let timer=null;
 function toast(html,undoId,f){const t=$("toast");$("ttx").innerHTML=html;t.classList.toggle("plain",!undoId);t.classList.add("on");clearInterval(timer);
@@ -214,7 +219,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden){hiddenAt=D
 function flash(f){S.hit=f;setTimeout(()=>{if(S.hit===f){S.hit=null;const r=document.querySelector(".row.hit");if(r)r.classList.remove("hit")}},900)}
 function buzz(k){try{tg&&tg.HapticFeedback&&tg.HapticFeedback.impactOccurred(k)}catch(e){}}
 function plus(f){
-  if(!FROM)return;S.gone[f]=1;flash(f);buzz("light");push({t:"plus",fid:f});
+  if(!EDIT())return;S.gone[f]=1;flash(f);buzz("light");push({t:"plus",fid:f});
   toast('<b>'+esc(nm(f))+' +1</b><br><small>тепер '+S.items[f][0]+'</small>')
 }
 function minus(f){
@@ -412,7 +417,7 @@ function renderPaste(){
 }
 function openPaste(){S.view="paste";$("main").style.display="none";$("paste").style.display="";renderPaste();scrollTo(0,0)}
 function closePaste(){S.view="main";$("paste").style.display="none";$("main").style.display="";render()}
-async function opost(body){const b=JSON.stringify(Object.assign({okey:"",init:OWN_INIT},body)),safe=body.a==="add"||body.op==="count";   // додати смак і перерахунок можна безпечно повторити
+async function opost(body){const b=JSON.stringify(Object.assign({okey:"",init:OWN_INIT},MINE?{key:KEY}:{},body)),safe=body.a==="add"||body.op==="count";   // додати смак і перерахунок можна безпечно повторити
   try{return await (await fetch(API,{method:"POST",body:b})).json()}
   catch(e){if(!safe)throw "timeout";return await (await fetch(API,{method:"POST",body:b})).json()}}
 function bparse(){S.bulkText=$("bulk").value;if(!S.bulkText.trim())return say("Встав список");S.bulk=bulkParse(S.bulkText);renderPaste();
@@ -451,7 +456,8 @@ async function load(keepView){
   if(whoText)$("who").textContent=whoText+" · оновлюю…";
   try{const r=await fetch(API+"?a=courier&key="+encodeURIComponent(KEY)+"&t="+Date.now());const j=await r.json();
     if(!j.ok)throw "key";
-    whoText=j.who+" · "+j.name;$("who").textContent=whoText;if(!FROM)document.title="Склад "+j.who;
+    whoText=j.who+" · "+j.name;$("who").textContent=whoText;
+    if(!FROM){MINE=j.point==="haid";try{MINE?localStorage.setItem("mine_"+KEY,"1"):localStorage.removeItem("mine_"+KEY)}catch(x){}if(MINE)mineUi();document.title=MINE?"Мій склад":"Склад "+j.who}
     if(v!==ver||wasFlying||flying){if(!S.fresh){S.fresh=true;if(!Object.keys(S.base).length){S.base=j.items||{};S.recent=j.recent||[]}}else if(keepView)setTimeout(()=>load(true),1500)}   // поки читали, щось записалося — свіжіші цифри вже є
     else{S.base=j.items||{};S.recent=j.recent||[];S.hours=j.fixHours||24;S.fresh=true;saveCache()}
     keyBad=false;refresh();if(S.view==="fix")renderFix();if(S.view==="paste")renderPaste();flush()}
