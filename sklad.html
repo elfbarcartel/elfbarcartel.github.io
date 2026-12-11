@@ -86,6 +86,11 @@ h1{margin:0 0 12px;font-size:26px}
 .bk .nw .nmh{color:var(--gold2);font-weight:800;margin-top:6px}
 .bk .nw small{color:var(--muted)}
 .bk .nw button{width:100%;margin-top:8px}
+button{touch-action:manipulation}
+.row{-webkit-user-select:none;user-select:none}
+#sync{font-size:12.5px;font-weight:700;margin:0 0 10px;color:var(--ok);min-height:18px}
+#sync.wait{color:var(--gold2)}
+#sync.bad{color:#ff9d8f}
 .ctog{display:block;text-align:center;margin:18px 0 4px;color:var(--muted);font-size:13px;text-decoration:none}
 </style>
 </head>
@@ -96,6 +101,7 @@ h1{margin:0 0 12px;font-size:26px}
   <div id="main">
     <h1>Що віддав?</h1>
     <div id="tot" style="color:#9c9585;font-size:13px;margin:-4px 0 10px"></div>
+    <div id="sync"></div>
     <button id="allBtn" style="display:none;width:100%;margin:0 0 10px;padding:10px;border-radius:12px;border:1px solid #1d3557;background:#0f1a2c;color:#7cc8ff;font:inherit;font-weight:700"></button>
     <button class="pastebtn" id="pasteOpen" data-pasteopen="1" style="display:none"><span>📋 Вставити список</span><small>поставка або перерахунок →</small></button>
     <button class="fixbtn" id="fixOpen" data-fixopen="1"><span>↺ Помилився? Виправити</span><b id="fixN">0</b></button>
@@ -122,10 +128,10 @@ if(FROM){$("allBtn").onclick=()=>{S.all=!S.all;render()};$("pasteOpen").style.di
 else if(KEY){try{localStorage.setItem("my_sklad",KEY)}catch(e){}             // наступного разу бот кур'єра одразу відкриє цей склад
   if(CK){const c=$("ctog");c.href="courier.html?nosk=1&k="+encodeURIComponent(CK)+"#k="+encodeURIComponent(CK);c.style.display="block"}}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const FL={},FM={},MODEL={},CAT={};function buildMaps(){for(const c in CATALOG)for(const m of CATALOG[c]){MODEL[m.id]=m;CAT[m.id]=c;for(const f of m.flavors){FL[f.id]=f;FM[f.id]=m}}try{buildMods()}catch(e){}}buildMaps();let ADDED=false;
+const FL={},FM={},MODEL={},CAT={};function buildMaps(){for(const c in CATALOG)for(const m of CATALOG[c]){MODEL[m.id]=m;CAT[m.id]=c;for(const f of m.flavors){FL[f.id]=f;FM[f.id]=m}}try{buildMods()}catch(e){}}buildMaps();
 const nm=id=>FL[id]?FL[id].name:id;
 const full=id=>FM[id]?FM[id].name+" · "+nm(id):nm(id);
-const S={cat:"liquid",q:"",items:{},busy:{},hit:null,last:null,recent:[],hours:24,view:"main",fq:"",pickFor:null,fixBusy:false,all:false,bulk:null,bulkText:"",bop:"recv",zero:false,bbusy:false,fresh:false};
+const S={cat:"liquid",q:"",base:{},items:{},gone:{},hit:null,last:null,recent:[],hours:24,view:"main",fq:"",pickFor:null,fixBusy:false,all:false,bulk:null,bulkText:"",bop:"recv",zero:false,bbusy:false,fresh:false};
 const ask=m=>new Promise(r=>{try{if(tg&&tg.initData&&tg.showConfirm)return tg.showConfirm(m,r)}catch(e){}r(confirm(m))});
 const say=m=>{try{if(tg&&tg.initData&&tg.showAlert)return tg.showAlert(m)}catch(e){}alert(m)};
 async function api(body){const r=await fetch(API,{method:"POST",body:JSON.stringify(Object.assign({key:KEY},body))});return r.json()}
@@ -138,10 +144,10 @@ function render(){
   const cats=q?Object.keys(CATALOG):[S.cat];
   let h="";
   cats.forEach(c=>(CATALOG[c]||[]).forEach(m=>{
-    const fl=m.flavors.filter(f=>{const it=S.items[f.id];return ((FROM&&(S.all||q))||(it&&((it[0]||0)>0||(it[1]||0)>0)))&&(!q||f.name.toLowerCase().includes(q)||m.name.toLowerCase().includes(q))});
+    const fl=m.flavors.filter(f=>{const it=S.items[f.id];return ((FROM&&(S.all||q))||(it&&((it[0]||0)>0||(it[1]||0)>0))||S.gone[f.id])&&(!q||f.name.toLowerCase().includes(q)||m.name.toLowerCase().includes(q))});
     if(!fl.length)return;
     h+=`<div class="grp">${esc(m.name)}${FROM?" · "+fl.reduce((a,f)=>a+Math.max(0,(S.items[f.id]||[0])[0]||0),0)+" шт":""}</div>`+(FROM?fl.slice().sort((a,b)=>a.name.localeCompare(b.name)):fl).map(f=>{const it=S.items[f.id]||[null,0],n=it[0],r=it[1]||0;
-      return `<div class="row${S.hit===f.id?" hit":""}"><div class="nm"><b>${esc(f.name)}</b>${r?`<span class="tag r">відкладено ${r}</span>`:""}${n===1?`<span class="tag l">остання</span>`:""}<small>${n===null?"кількість ще не внесена":"лишилось "+n}</small></div>${FROM?'<button class="m p" data-p="'+f.id+'" '+(S.busy[f.id]?"disabled":"")+' aria-label="Додати одну">+</button>':""}<button class="m" data-f="${f.id}" ${S.busy[f.id]||(FROM&&!(n>0))?"disabled":""} aria-label="Віддав одну">−</button></div>`}).join("");
+      return `<div class="row${S.hit===f.id?" hit":""}"><div class="nm"><b>${esc(f.name)}</b>${r?`<span class="tag r">відкладено ${r}</span>`:""}${n===1?`<span class="tag l">остання</span>`:""}<small>${n===null?"кількість ще не внесена":"лишилось "+n}</small></div>${FROM?'<button class="m p" data-p="'+f.id+'" aria-label="Додати одну">+</button>':""}<button class="m" data-f="${f.id}" ${(FROM&&!(n>0))||(n===0&&!r)?"disabled":""} aria-label="Віддав одну">−</button></div>`}).join("");
   }));
   $("list").innerHTML=h||`<div class="empty">${q?"Нічого не знайдено":(FROM?"Тут порожньо. Натисни «Показати всі смаки», щоб додати":"Тут поки порожньо")}</div>`;
 }
@@ -149,29 +155,67 @@ let timer=null;
 function toast(html,undoId,f){const t=$("toast");$("ttx").innerHTML=html;t.classList.toggle("plain",!undoId);t.classList.add("on");clearInterval(timer);
   if(undoId){S.last={id:undoId,f};let s=10;$("sec").textContent=s;timer=setInterval(()=>{s--;$("sec").textContent=s;if(s<=0){clearInterval(timer);t.classList.remove("on");S.last=null}},1000)}
   else{S.last=null;timer=setInterval(()=>{clearInterval(timer);t.classList.remove("on")},2600)}}
-async function plus(f){
-  if(!FROM||S.busy[f])return;S.busy[f]=1;
-  const it=S.items[f]=S.items[f]||[null,0];const prev=it[0];it[0]=(prev||0)+1;S.hit=f;render();
-  try{tg&&tg.HapticFeedback&&tg.HapticFeedback.impactOccurred("light")}catch(e){}
-  try{const r=await fetch(API,{method:"POST",body:JSON.stringify({a:"own",op:"recv",point:PT,items:[[f,1]],okey:"",init:OWN_INIT})});const j=await r.json();
-    if(!j.ok)throw 0;toast('<b>'+esc(nm(f))+' +1</b><br><small>тепер '+it[0]+'</small>')}
-  catch(e){it[0]=prev;say("Не вдалося додати. Відкрий сторінку з профілю в Telegram і спробуй ще раз.")}
-  S.busy[f]=0;render();setTimeout(()=>{if(S.hit===f){S.hit=null;render()}},1200);
+/* ---- черга: натискання одразу видно на екрані, зберігається в телефоні і надсилається у фоні ---- */
+const QKEY="skq_"+KEY,CKEY="sk_"+KEY;
+let Q=[];try{Q=JSON.parse(localStorage.getItem(QKEY)||"[]")||[]}catch(e){}
+let flying=null,fails=0,retryT=null,ver=0,whoText="",keyBad=false;
+const saveQ=()=>{try{localStorage.setItem(QKEY,JSON.stringify(Q))}catch(e){}};
+const saveCache=()=>{if(!whoText)return;try{localStorage.setItem(CKEY,JSON.stringify({items:S.base,recent:S.recent,hours:S.hours,who:whoText}))}catch(e){}};
+const cid=()=>Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,9);
+function recompute(){                                   // на екрані: відповідь сервера + ще не надіслане
+  const it={};for(const f in S.base)it[f]=S.base[f].slice();
+  for(const o of Q){const x=it[o.fid]=it[o.fid]||[null,0];
+    if(o.t==="minus"){if(x[0]!==null)x[0]=Math.max(0,x[0]-1);if(x[1]>0)x[1]--}
+    else if(o.t==="plus")x[0]=(x[0]||0)+1;
+    else if(x[0]!==null)x[0]++}
+  S.items=it}
+function status(){
+  const e=$("sync"),n=Q.length;
+  try{tg&&(n?tg.enableClosingConfirmation&&tg.enableClosingConfirmation():tg.disableClosingConfirmation&&tg.disableClosingConfirmation())}catch(x){}
+  if(keyBad){e.className="bad";e.textContent="⚠️ Посилання більше не підходить. Не надіслано: "+n+". Напиши власнику."}
+  else if(!n){e.className="";e.textContent=whoText?"✓ Все збережено":""}
+  else if(fails){e.className="bad";e.textContent="⚠️ Немає зв'язку з базою. Збережено в телефоні: "+n+" — надішлю сам"}
+  else{e.className="wait";e.textContent="⏳ Записую в базу: "+n}
 }
-async function minus(f){
-  if(S.busy[f])return;S.busy[f]=1;
-  const it=S.items[f];const prev=it[0];if(prev!==null)it[0]=Math.max(0,prev-1);S.hit=f;render();
-  try{tg&&tg.HapticFeedback&&tg.HapticFeedback.impactOccurred("medium")}catch(e){}
-  try{const j=await api({a:"minus",fid:f});
-    if(!j.ok)throw 0;it[0]=j.qty;if(it[1]>0)it[1]--;S.recent.unshift([j.id,new Date().toISOString(),"minus",f,1]);
-    toast(`<b>${esc(nm(f))} −1</b><br><small>лишилось ${it[0]===null?"—":it[0]}</small>`,j.id,f)}
-  catch(e){it[0]=prev;say("Не вдалося записати. Перевір інтернет і спробуй ще раз.")}
-  S.busy[f]=0;render();setTimeout(()=>{if(S.hit===f){S.hit=null;render()}},1200);
+function refresh(){recompute();render();status()}
+function push(o){o.c=cid();Q.push(o);saveQ();refresh();clearTimeout(retryT);retryT=setTimeout(flush,120);return o.c}
+async function flush(){
+  if(flying||!Q.length||!KEY||keyBad)return;
+  clearTimeout(retryT);
+  const batch=Q.slice(0,15);flying=new Set(batch.map(o=>o.c));batch.forEach(o=>o.tried=1);saveQ();
+  const ac=window.AbortController?new AbortController():null,t=ac&&setTimeout(()=>ac.abort(),25000);
+  try{const body={key:KEY,a:"sync",ops:batch};if(FROM)body.init=OWN_INIT;
+    const r=await fetch(API,{method:"POST",body:JSON.stringify(body),signal:ac?ac.signal:undefined,keepalive:true});const j=await r.json();
+    if(!j.ok){if(j.error==="key")keyBad=true;throw 0}
+    const gone=new Set([...(j.done||[]),...(j.rejected||[])]);if(!batch.some(o=>gone.has(o.c)))throw 0;
+    const rej=batch.filter(o=>(j.rejected||[]).includes(o.c));
+    Q=Q.filter(o=>!gone.has(o.c));saveQ();ver++;fails=0;
+    S.base=j.items||S.base;S.recent=j.recent||S.recent;saveCache();
+    if(rej.length)say("Не записалося: "+rej.map(o=>nm(o.fid)).join(", ")+". Відкрий склад з профілю в Telegram і спробуй ще раз.");
+  }catch(e){fails++}
+  clearTimeout(t);flying=null;refresh();if(S.view==="fix")renderFix();
+  if(Q.length&&!keyBad){clearTimeout(retryT);retryT=setTimeout(flush,fails?Math.min(30000,1500*Math.pow(2,fails-1)):0)}
 }
-$("undo").onclick=async()=>{const l=S.last;if(!l)return;clearInterval(timer);$("toast").classList.remove("on");S.last=null;
-  try{const j=await api({a:"undo",id:l.id});
-    if(j.ok){S.items[l.f][0]=j.qty;S.recent=S.recent.filter(x=>x[0]!==l.id);render()}
-    else say(j.error==="late"?"Час на швидке скасування минув. Скористайся «Виправити».":"Не вдалося скасувати.")}catch(e){say("Не вдалося скасувати.")}};
+function wake(){if(Q.length){fails=0;status();flush()}}
+addEventListener("online",wake);addEventListener("pageshow",wake);
+let hiddenAt=0;
+document.addEventListener("visibilitychange",()=>{if(document.hidden){hiddenAt=Date.now();flush()}else{wake();if(hiddenAt&&Date.now()-hiddenAt>30000)load()}});
+
+function flash(f){S.hit=f;setTimeout(()=>{if(S.hit===f){S.hit=null;const r=document.querySelector(".row.hit");if(r)r.classList.remove("hit")}},900)}
+function buzz(k){try{tg&&tg.HapticFeedback&&tg.HapticFeedback.impactOccurred(k)}catch(e){}}
+function plus(f){
+  if(!FROM)return;S.gone[f]=1;flash(f);buzz("light");push({t:"plus",fid:f});
+  toast('<b>'+esc(nm(f))+' +1</b><br><small>тепер '+S.items[f][0]+'</small>')
+}
+function minus(f){
+  S.gone[f]=1;flash(f);buzz("medium");const c=push({t:"minus",fid:f});
+  const n=S.items[f][0];toast(`<b>${esc(nm(f))} −1</b><br><small>лишилось ${n===null?"—":n}</small>`,c,f)
+}
+$("undo").onclick=()=>{const l=S.last;if(!l)return;clearInterval(timer);$("toast").classList.remove("on");S.last=null;
+  const i=Q.findIndex(o=>o.c===l.id);
+  if(i>=0&&!(flying&&flying.has(l.id))&&!Q[i].tried){Q.splice(i,1);saveQ();refresh()}   // ще не пішло — просто прибираємо
+  else push({t:"undo",ref:l.id,fid:l.f});
+  flash(l.f)};
 
 /* ---- виправлення за добу ---- */
 function when(t){const d=new Date(t),n=new Date(),y=new Date(n.getTime()-864e5);const hm=d.toLocaleTimeString("uk-UA",{hour:"2-digit",minute:"2-digit"});
@@ -180,6 +224,7 @@ function renderFix(){
   const R=S.recent.slice(0,60);
   $("fix").innerHTML=`<button class="back" data-back="1">← Назад</button><h1>Виправити</h1>
    <p class="hint">Тут твої списання за останні ${S.hours} год. Натиснув не той смак — <b>поміняй</b> на той, що реально віддав. Натиснув «−» випадково — <b>поверни</b>.</p>
+   ${Q.length?`<p class="hint" style="color:var(--gold2)">Ще надсилається: ${Q.length}. З'явиться тут за кілька секунд.</p>`:""}
    ${R.length?R.map(([id,t,act,f,n])=>`<div class="ev"><b>${esc(nm(f))}</b>${n>1?` <span class="tag r">×${n}</span>`:""}${act==="sold"?`<span class="tag s">видано по замовленню</span>`:act==="fix_out"?`<span class="tag s">після заміни</span>`:""}
       <div class="t">${esc(FM[f]?FM[f].name:"")} · ${when(t)}</div>
       <div class="acts"><button class="sw" data-swap="${id}">Поміняти смак</button>${act==="minus"?`<button data-ret="${id}">Повернути</button>`:""}</div></div>`).join("")
@@ -205,8 +250,8 @@ async function doFix(id,to){if(S.fixBusy)return;const e=S.recent.find(x=>x[0]===
   S.fixBusy=true;toast("<b>Зберігаю…</b>");
   try{const j=await api({a:"fix",id,to:to||""});
     if(!j.ok){$("toast").classList.remove("on");say(ERR[j.error]||"Не вдалося.");if(j.error==="id"||j.error==="late")await load(true);S.fixBusy=false;return}
-    const it=S.items,add=(f,d)=>{if(it[f]&&it[f][0]!==null)it[f][0]=Math.max(0,it[f][0]+d)};
-    add(e[3],n);if(to)add(to,-n);S.recent=j.recent||S.recent.filter(x=>x[0]!==id);
+    const it=S.base,add=(f,d)=>{if(it[f]&&it[f][0]!==null)it[f][0]=Math.max(0,it[f][0]+d)};
+    ver++;add(e[3],n);if(to){add(to,-n);S.gone[to]=1}S.gone[e[3]]=1;S.recent=j.recent||S.recent.filter(x=>x[0]!==id);saveCache();recompute();
     closeSheet();render();if(S.view==="fix")renderFix();load(true);
     toast(to?`<b>Поміняно</b><br><small>${esc(nm(e[3]))} → ${esc(nm(to))}</small>`:`<b>Повернуто: ${esc(nm(e[3]))} +${n}</b>`)}
   catch(x){say("Не вдалося. Перевір інтернет і спробуй ще раз.")}
@@ -341,7 +386,7 @@ async function addNewFlavors(){const B=S.bulk;const by={};B.newf.forEach(e=>{(by
       if(!j||!j.ok)throw 0;if(j.add)Avail.merge(j.add);ok+=by[mid].length}}
   catch(e){}
   buildMaps();S.bulk=bulkParse(S.bulkText);return ok}
-async function bsave(){if(S.bbusy||!S.bulk)return;const B=S.bulk,nN=B.newf.length,cnt=S.bop==="count";
+async function bsave(){if(S.bbusy||!S.bulk)return;if(Q.length){flush();return say("Ще записуються попередні натискання. Зачекай кілька секунд і натисни ще раз.")}const B=S.bulk,nN=B.newf.length,cnt=S.bop==="count";
   let it=bulkItems(),zs=zeroItems();if(!it.length&&!zs.length&&!nN)return say("Нічого зберігати");
   const pcs=it.reduce((a,x)=>a+x[1],0)+B.newf.reduce((a,e)=>a+e.n,0);
   if(!(await ask((cnt?"Перерахунок":"Поставка")+" · "+(PTW[PT]||PT)+"\n"+(it.length+nN)+" смак(ів), "+pcs+" шт"+(nN?"\nНові смаки в асортимент ("+nN+"): "+B.newf.map(e=>e.name).join(", "):"")+(zs.length?"\nОбнулити смаків поза списком: "+zs.length:"")+".\nЗберегти?")))return;
@@ -353,21 +398,32 @@ async function bsave(){if(S.bbusy||!S.bulk)return;const B=S.bulk,nN=B.newf.lengt
   catch(e){S.bbusy=false;renderPaste();if(e==="timeout"){say("Сервер не відповів за 30 секунд. Поставка могла вже записатися — я оновив склад. Перевір цифри, перш ніж додавати ще раз.");S.fresh=true;load(true);return}say(e==="add"?"Не вдалося додати нові смаки в асортимент, тому нічого не збережено. Відкрий склад з профілю в Telegram і спробуй ще раз.":"Не вдалося зберегти. Відкрий склад з профілю в Telegram і спробуй ще раз.")}
 }
 $("q").oninput=e=>{S.q=e.target.value;render()};
-const CKEY="sk_"+KEY;
+function catalogue(){                                    // нові смаки: з пам'яті одразу, свіжі — коли прийдуть
+  try{const a=JSON.parse(localStorage.getItem("sk_add")||"null");if(a){Avail.merge(a);buildMaps()}}catch(e){}
+  fetch(API+"?t="+Date.now()).then(r=>r.json()).then(j=>{if(!j||!j.add)return;Avail.merge(j.add);buildMaps();
+    try{localStorage.setItem("sk_add",JSON.stringify(j.add))}catch(e){}if(S.view==="main")render()}).catch(()=>{});
+}
+function showCached(){
+  if(!KEY)return false;
+  try{const c=JSON.parse(localStorage.getItem(CKEY)||"null");if(c&&c.items){S.base=c.items;S.recent=c.recent||[];S.hours=c.hours||24;whoText=c.who||"";$("who").textContent=whoText;refresh();return true}}catch(e){}
+  return false
+}
 async function load(keepView){
   if(!KEY){$("who").textContent="";$("main").innerHTML=`<div class="err">Потрібне особисте посилання кур'єра. Попроси його у власника.</div>`;return}
-  let cached=false;
-  if(!S.fresh){try{const c=JSON.parse(localStorage.getItem(CKEY)||"null");if(c&&c.items){S.items=c.items;S.recent=c.recent||[];S.hours=c.hours||24;$("who").textContent=(c.who||"")+" · оновлюю…";cached=true;render()}}catch(e){}}
-  const pAdd=ADDED?null:(ADDED=true,Avail.load().then(()=>buildMaps()).catch(()=>{}));   // асортимент і склад вантажаться одночасно
+  const v=ver,wasFlying=!!flying;
+  if(whoText)$("who").textContent=whoText+" · оновлюю…";
   try{const r=await fetch(API+"?a=courier&key="+encodeURIComponent(KEY)+"&t="+Date.now());const j=await r.json();
-    if(pAdd)await pAdd;
-    if(!j.ok)throw "key";S.items=j.items||{};S.recent=j.recent||[];S.hours=j.fixHours||24;S.fresh=true;$("who").textContent=j.who+" · "+j.name;
-    try{localStorage.setItem(CKEY,JSON.stringify({items:S.items,recent:S.recent,hours:S.hours,who:j.who+" · "+j.name}))}catch(e){}
-    render();if(S.view==="fix")renderFix();if(S.view==="paste")renderPaste()}
-  catch(e){if(pAdd)await pAdd;if(e==="key"){try{localStorage.removeItem(CKEY);if(localStorage.getItem("my_sklad")===KEY)localStorage.removeItem("my_sklad")}catch(x){}cached=false}
-    if(keepView||cached){$("who").textContent=($("who").textContent||"").replace(" · оновлюю…"," · немає зв'язку");if(keepView)say("Немає зв'язку. Онови сторінку.");return}$("who").textContent="";$("main").innerHTML=`<div class="err">Посилання не підходить або немає зв'язку. Попроси нове посилання у власника.</div>`}
+    if(!j.ok)throw "key";
+    whoText=j.who+" · "+j.name;$("who").textContent=whoText;
+    if(v!==ver||wasFlying||flying){if(!S.fresh){S.fresh=true;if(!Object.keys(S.base).length){S.base=j.items||{};S.recent=j.recent||[]}}else if(keepView)setTimeout(()=>load(true),1500)}   // поки читали, щось записалося — свіжіші цифри вже є
+    else{S.base=j.items||{};S.recent=j.recent||[];S.hours=j.fixHours||24;S.fresh=true;saveCache()}
+    keyBad=false;refresh();if(S.view==="fix")renderFix();if(S.view==="paste")renderPaste();flush()}
+  catch(e){
+    if(e==="key"){try{localStorage.removeItem(CKEY);if(localStorage.getItem("my_sklad")===KEY)localStorage.removeItem("my_sklad")}catch(x){}whoText="";keyBad=true}
+    if(e!=="key"&&whoText){$("who").textContent=whoText+" · немає зв'язку";if(keepView)say("Немає зв'язку. Онови сторінку.");flush();return}
+    $("who").textContent="";$("main").innerHTML=`<div class="err">Посилання не підходить або немає зв'язку.<br><button onclick="location.reload()" style="margin-top:8px;padding:10px 14px;border-radius:10px;border:0;font:inherit;font-weight:700">Спробувати ще раз</button></div>`}
 }
-load();
+showCached();catalogue();load();
 </script>
 </body>
 </html>
