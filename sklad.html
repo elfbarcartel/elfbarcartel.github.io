@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Що віддав? · Elf Bar Cartel</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="config.js"></script>
 <script src="data.js"></script>
@@ -19,7 +23,10 @@ h1{margin:0 0 12px;font-size:26px}
 .tabs button.on{background:linear-gradient(135deg,var(--gold2),#c99a2e);color:#1a1308;border-color:var(--gold2)}
 .search{display:block;width:100%;background:var(--navy);border:1px solid var(--navyl);border-radius:12px;padding:11px 12px;color:var(--text);font:inherit;margin-bottom:4px;outline:none}
 .search:focus{border-color:var(--blue)}
-.grp{color:var(--gold2);font-size:12px;font-weight:800;letter-spacing:.5px;margin:14px 2px 5px;text-transform:uppercase}
+.grp{color:#ffd54a;font-size:18px;line-height:1.25;font-weight:900;letter-spacing:.4px;margin:32px 0 10px;padding:3px 0 3px 10px;border-left:5px solid #ffd54a;text-transform:uppercase}
+#list .grp:first-child{margin-top:14px}
+.hs{display:block;width:100%;margin:0 0 10px;padding:11px 12px;border-radius:12px;border:1px solid #1d3557;background:#0f1a2c;color:#7cc8ff;font:inherit;font-weight:800}
+.hshelp{background:#0f1a2c;border:1px solid #2AABEE;border-radius:12px;padding:12px;margin:0 0 10px;font-size:14px;line-height:1.55}
 .row{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 12px;margin-bottom:5px;transition:background .3s,border-color .3s}
 .row.hit{border-color:var(--blue);background:var(--navy)}
 .row .nm{flex:1;min-width:0}
@@ -104,6 +111,8 @@ button{touch-action:manipulation}
     <div id="sync"></div>
     <button id="allBtn" style="display:none;width:100%;margin:0 0 10px;padding:10px;border-radius:12px;border:1px solid #1d3557;background:#0f1a2c;color:#7cc8ff;font:inherit;font-weight:700"></button>
     <button class="pastebtn" id="pasteOpen" data-pasteopen="1" style="display:none"><span>📋 Вставити список</span><small>поставка або перерахунок →</small></button>
+    <button class="hs" id="hsBtn" style="display:none">📲 Іконка складу на головний екран</button>
+    <div class="hshelp" id="hsHelp" style="display:none"></div>
     <button class="fixbtn" id="fixOpen" data-fixopen="1"><span>↺ Помилився? Виправити</span><b id="fixN">0</b></button>
     <div class="tabs"><button data-c="liquid" class="on">Рідини</button><button data-c="disposable">Одноразки</button></div>
     <input class="search" id="q" placeholder="Пошук смаку" autocomplete="off">
@@ -414,7 +423,7 @@ async function load(keepView){
   if(whoText)$("who").textContent=whoText+" · оновлюю…";
   try{const r=await fetch(API+"?a=courier&key="+encodeURIComponent(KEY)+"&t="+Date.now());const j=await r.json();
     if(!j.ok)throw "key";
-    whoText=j.who+" · "+j.name;$("who").textContent=whoText;
+    whoText=j.who+" · "+j.name;$("who").textContent=whoText;if(!FROM)document.title="Склад "+j.who;
     if(v!==ver||wasFlying||flying){if(!S.fresh){S.fresh=true;if(!Object.keys(S.base).length){S.base=j.items||{};S.recent=j.recent||[]}}else if(keepView)setTimeout(()=>load(true),1500)}   // поки читали, щось записалося — свіжіші цифри вже є
     else{S.base=j.items||{};S.recent=j.recent||[];S.hours=j.fixHours||24;S.fresh=true;saveCache()}
     keyBad=false;refresh();if(S.view==="fix")renderFix();if(S.view==="paste")renderPaste();flush()}
@@ -423,6 +432,16 @@ async function load(keepView){
     if(e!=="key"&&whoText){$("who").textContent=whoText+" · немає зв'язку";if(keepView)say("Немає зв'язку. Онови сторінку.");flush();return}
     $("who").textContent="";$("main").innerHTML=`<div class="err">Посилання не підходить або немає зв'язку.<br><button onclick="location.reload()" style="margin-top:8px;padding:10px 14px;border-radius:10px;border:0;font:inherit;font-weight:700">Спробувати ще раз</button></div>`}
 }
+/* ---- іконка на головному екрані (тільки кур'єр): відкрити склад у браузері й додати звідти ---- */
+(function(){
+  const standalone=navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
+  if(FROM||!KEY||standalone)return;
+  const inTg=!!(tg&&tg.platform&&tg.platform!=="unknown"),b=$("hsBtn"),h=$("hsHelp");
+  const help=()=>{h.style.display="";h.innerHTML="<b>Як додати іконку:</b><br><b>iPhone:</b> «Поділитися» (квадрат зі стрілкою, інколи під «⋯») → «На Початковий екран» → «Додати».<br><b>Android:</b> меню «⋮» → «Додати на головний екран»."};
+  b.style.display="";
+  b.onclick=()=>{if(inTg&&tg.openLink)tg.openLink(location.origin+location.pathname+"#k="+KEY+"&hs=1");else help()};
+  if(!inTg&&new URLSearchParams(location.hash.slice(1)).get("hs"))help();
+})();
 showCached();catalogue();load();
 </script>
 </body>
