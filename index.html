@@ -308,9 +308,9 @@ const T={
   msgHi:"Привет! Хочу заказать:",msgPick:{haid:"Хочу забрать: Haid",tf:"Хочу забрать: Technische Fakultät",kirch:"Хочу забрать: Kirchzarten",del:"Хочу доставку (+4,99 €)",chat:"Место и время встречи договоримся в чате"},
   gT:"Тебе уже есть 21?",gX:"Магазин никотиновой продукции. Вход только для совершеннолетних.",gY:"Да, мне есть 21",gN:"Нет"}
 };
-Object.assign(T.uk,{puffs:"тяг",ml:"мл",sPuffs:"Тяг",sVol:"Об'єм",sNic:"Міцність",sFl:"Смаків",goods:n=>"Товари · "+n+" шт",delivery:"Доставка",free:"безкоштовно",total:"Разом",checkout:"Оформити замовлення",step2:"Оформлення",stepOf:(a,b)=>"Крок "+a+" з "+b,toCart:"Кошик",addr:"Адреса доставки (можна й у чаті)",hint:"Відкриється чат з нами з готовим замовленням, залишиться натиснути «Надіслати».",msgGoods:"Товари",msgAddr:"Адреса"});
-Object.assign(T.de,{puffs:"Züge",ml:"ml",sPuffs:"Züge",sVol:"Volumen",sNic:"Stärke",sFl:"Sorten",goods:n=>"Artikel · "+n+" Stk.",delivery:"Lieferung",free:"kostenlos",total:"Gesamt",checkout:"Zur Bestellung",step2:"Bestellung",stepOf:(a,b)=>"Schritt "+a+" von "+b,toCart:"Warenkorb",addr:"Lieferadresse (oder im Chat)",hint:"Der Chat mit uns öffnet sich mit der fertigen Bestellung, du musst nur noch auf „Senden“ tippen.",msgGoods:"Artikel",msgAddr:"Adresse"});
-Object.assign(T.ru,{puffs:"тяг",ml:"мл",sPuffs:"Тяг",sVol:"Объём",sNic:"Крепость",sFl:"Вкусов",goods:n=>"Товары · "+n+" шт",delivery:"Доставка",free:"бесплатно",total:"Итого",checkout:"Оформить заказ",step2:"Оформление",stepOf:(a,b)=>"Шаг "+a+" из "+b,toCart:"Корзина",addr:"Адрес доставки (можно и в чате)",hint:"Откроется чат с нами с готовым заказом, останется нажать «Отправить».",msgGoods:"Товары",msgAddr:"Адрес"});
+Object.assign(T.uk,{puffs:"тяг",ml:"мл",sPuffs:"Тяг",sVol:"Об'єм",sNic:"Міцність",sFl:"Смаків",goods:n=>"Товари · "+n+" шт",delivery:"Доставка",free:"безкоштовно",total:"Разом",checkout:"Оформити замовлення",step2:"Оформлення",stepOf:(a,b)=>"Крок "+a+" з "+b,toCart:"Кошик",addr:"Адреса доставки (можна й у чаті)",hint:"Відкриється чат з нами — натисни «Надіслати». Якщо поле порожнє, затисни його → «Вставити»: замовлення вже скопійоване.",msgGoods:"Товари",msgAddr:"Адреса"});
+Object.assign(T.de,{puffs:"Züge",ml:"ml",sPuffs:"Züge",sVol:"Volumen",sNic:"Stärke",sFl:"Sorten",goods:n=>"Artikel · "+n+" Stk.",delivery:"Lieferung",free:"kostenlos",total:"Gesamt",checkout:"Zur Bestellung",step2:"Bestellung",stepOf:(a,b)=>"Schritt "+a+" von "+b,toCart:"Warenkorb",addr:"Lieferadresse (oder im Chat)",hint:"Der Chat mit uns öffnet sich – tippe auf „Senden“. Ist das Feld leer, halte es gedrückt → „Einfügen“: die Bestellung ist schon kopiert.",msgGoods:"Artikel",msgAddr:"Adresse"});
+Object.assign(T.ru,{puffs:"тяг",ml:"мл",sPuffs:"Тяг",sVol:"Объём",sNic:"Крепость",sFl:"Вкусов",goods:n=>"Товары · "+n+" шт",delivery:"Доставка",free:"бесплатно",total:"Итого",checkout:"Оформить заказ",step2:"Оформление",stepOf:(a,b)=>"Шаг "+a+" из "+b,toCart:"Корзина",addr:"Адрес доставки (можно и в чате)",hint:"Откроется чат с нами — нажми «Отправить». Если поле пустое, зажми его → «Вставить»: заказ уже скопирован.",msgGoods:"Товары",msgAddr:"Адрес"});
 Object.assign(T.uk,{tabCart:"Кошик",tabProf:"Профіль",profile:"Профіль",goShop:"До покупок",
   member:"Член картелю",since:"з",guest:"Гість",tiers:["Новачок","Свій","Капо","Дон картелю"],
   vip:n=>`<b>${n}</b>, ти наш особливий клієнт 🐒 Для своїх у картелі найкращі умови і подарунки.`,
@@ -522,9 +522,12 @@ function renderCart(){
     const a=$("addr"); if(a)a.oninput=e=>{S.addr=e.target.value;store.set("addr",S.addr)};
   }
 }
+let orderAt=0;
+function copyOrder(s){const old=()=>{try{const a=document.createElement("textarea");a.value=s;a.setAttribute("readonly","");a.style.cssText="position:fixed;top:0;left:0;opacity:0";document.body.appendChild(a);a.select();a.setSelectionRange(0,s.length);document.execCommand("copy");a.remove()}catch(e){}};
+  try{navigator.clipboard.writeText(s).catch(old)}catch(e){old()}}
 function order(){
   const L=lines();
-  if(!L.length)return;
+  if(!L.length||Date.now()-orderAt<4000)return;   // кілька швидких натискань = одне замовлення
   if(!S.pick){S.err=t().needPick;renderCart();return}
   const g=goods(),out=[t().msgHi,...L.map(l=>`• ${l.m.name} — ${l.f.name} ×${l.n}${l.sum!=null?" — "+eur(l.sum):""}`),"",t().msgPick[S.pick]];
   if(S.pick==="del"&&S.addr.trim())out.push(t().msgAddr+": "+S.addr.trim());
@@ -533,9 +536,13 @@ function order(){
   if(S.pick==="del")out.push(t().delivery+": "+eur(FEE));
   out.push(t().total+": "+eur(g+fee()));
   if(S.me&&S.me.prog>=9&&liquids()>0)out.push("",t().msgGift);
+  orderAt=Date.now();
+  copyOrder(out.join("\n"));   // запасний варіант: деякі iPhone відкривають чат без тексту
   logOrder(L,g);
   const url="https://t.me/"+SHOP_CONFIG.ORDER_USERNAME+"?text="+encodeURIComponent(out.join("\n"));
-  if(tg&&tg.initData&&tg.openTelegramLink){tg.openTelegramLink(url)}else{const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()}
+  if(tg&&tg.initData&&tg.openTelegramLink){tg.openTelegramLink(url);
+    setTimeout(()=>{try{tg.close()}catch(e){}},1200)   // чат відкривається під застосунком — закриваємо його, щоб чат було видно
+  }else{const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()}
 }
 function logOrder(L,g){
   if(!API||!tg||!tg.initData)return;
