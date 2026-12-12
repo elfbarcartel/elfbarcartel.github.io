@@ -58,6 +58,18 @@ tr.fl td:first-child{padding-left:16px}
 .ev small{color:var(--muted)}
 .ev .u{flex:none;background:none;border:0;color:var(--blue2);font:inherit;font-weight:800}
 .ev.done{opacity:.5}
+.ev{font-size:15px;padding:10px 8px;gap:12px}
+.ev .tm{width:58px;font-size:15px;font-weight:800;color:#e8dfc8;font-variant-numeric:tabular-nums}
+.ev .ic{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:19px;background:#26242b}
+.ev.in .ic{background:#12362b}.ev.out .ic{background:#3a2420}.ev.back .ic{background:#2b2748}.ev.swap .ic{background:#3a3217}
+.ev .dl{flex:none;font-weight:900;font-size:16px;min-width:34px;text-align:right}
+.ev .dl.p{color:#5fd6a6}.ev .dl.m{color:#ff9a8a}
+.ev small{font-size:13px;line-height:1.35}
+.dh{position:sticky;top:0;background:#121114;color:var(--gold2);font-weight:900;font-size:14px;padding:12px 6px 6px;border-bottom:1px solid var(--line);z-index:2}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 10px}
+.stat div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 6px;text-align:center}
+.stat b{display:block;font-size:22px;color:var(--gold2)}.stat span{font-size:12px;color:var(--muted)}
+.lgl{font-size:12px;color:var(--muted);font-weight:800;margin:6px 0 4px}
 .tabbar{position:fixed;left:0;right:0;bottom:0;background:#121114;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px calc(8px + env(safe-area-inset-bottom))}
 .tabbar button{background:none;border:0;color:var(--muted);font:inherit;font-size:12.5px;font-weight:700;padding:10px 0;border-radius:12px}
 .tabbar button.on{color:var(--gold2);background:#1d1910}
@@ -111,7 +123,7 @@ buildMaps();
 const PR=window.PRICES||{};
 const ACT={recv:"Поставка",minus:"Віддав (−1)",sold:"Видано по замовленню",promo:"Акція",self:"Собі за закупкою",count:"Перерахунок",move_out:"Передано",move_in:"Отримано",point_on:"Точку ввімкнено",point_off:"Точку вимкнено",show_on:"Наявність у магазині: увімкнено",credit:"Покупка з чату",show_off:"Наявність у магазині: вимкнено",undo:"Повернуто власником",fix_in:"Виправлення: повернув на склад",fix_out:"Виправлення: списав замість",ret:"Повернув своє «−»"};
 const tx=s=>String(s==null?"":s).replace(/[a-z0-9][a-z0-9.-]*__[a-z0-9.-]+/g,id=>FL[id]?MODEL[FL[id].mid].name+" · "+FL[id].name:id);
-const S={tab:"home",d:null,sel:[],op:"recv",pt:"tf",from:"haid",mid:null,vals:{},open:{},busy:false,bulkText:"",bulk:null};const MINE=new URLSearchParams(location.search).get("tab")==="mine";
+const S={tab:"home",d:null,sel:[],op:"recv",pt:"tf",from:"haid",mid:null,vals:{},open:{},busy:false,bulkText:"",bulk:null,full:0,lim:150,lf:{pt:"all",mo:"cur",ty:"all"}};const MINE=new URLSearchParams(location.search).get("tab")==="mine";
 const MPT=(new URLSearchParams(location.search).get("pt")||"haid").replace(/[^a-z]/g,"");
 if(MINE){try{const k=JSON.parse(localStorage.getItem("pt_keys")||"{}")[MPT];if(k)location.replace("sklad.html#k="+encodeURIComponent(k)+"&from=prof&pt="+MPT)}catch(e){}}   // ключ точки вже відомий — одразу на склад
 function q(o){return Object.assign(o,{okey:OKEY,init:INIT})}
@@ -122,7 +134,7 @@ function toast(s){const e=$("toast");e.textContent=s;e.classList.add("on");clear
 let ADDED=false;
 async function load(){
   const pAdd=ADDED?null:(ADDED=true,Avail.load().then(()=>buildMaps()).catch(()=>{}));   // асортимент і склади вантажаться одночасно
-  try{const r=await fetch(API+"?a=owner&okey="+encodeURIComponent(OKEY)+"&init="+encodeURIComponent(INIT)+"&t="+Date.now());const j=await r.json();
+  try{const r=await fetch(API+"?a=owner&okey="+encodeURIComponent(OKEY)+"&init="+encodeURIComponent(INIT)+(S.tab==="log"?"&lg=20000":"")+"&t="+Date.now());const j=await r.json();
     if(pAdd)await pAdd;
     if(!j.ok)throw j.error||"err";S.d=j;try{if(j.keys)localStorage.setItem("pt_keys",JSON.stringify(j.keys))}catch(e){}if(MINE&&j.keys&&j.keys[MPT]){location.replace("sklad.html#k="+encodeURIComponent(j.keys[MPT])+"&from=prof&pt="+MPT);return}render()}
   catch(e){$("view").innerHTML=`<h1>Керування</h1><div class="err">${e==="owner"?"Ця сторінка тільки для власника. Відкрий її з особистого посилання.":"Немає зв'язку з таблицею. Спробуй ще раз."}</div>`}
@@ -304,14 +316,46 @@ async function bsave(){const items=bulkItems();if(!items.length)return toast("Н
   catch(e){toast("Не вдалося зберегти")}
   S.busy=false;render();
 }
+const MON=["січень","лютий","березень","квітень","травень","червень","липень","серпень","вересень","жовтень","листопад","грудень"];
+const MONG=["січня","лютого","березня","квітня","травня","червня","липня","серпня","вересня","жовтня","листопада","грудня"];
+const DOW=["Нд","Пн","Вт","Ср","Чт","Пт","Сб"];
+// тип запису: значок, клас, група фільтра
+const KIND={recv:["➕","in","in"],move_in:["📥","in","in"],minus:["➖","out","out"],sold:["🛒","out","out"],
+  fix_out:["🔄","swap","back"],fix_in:["🔄","swap","back"],ret:["↩️","back","back"],undo:["↩️","back","back"],
+  move_out:["📤","out","oth"],promo:["🎁","out","oth"],self:["👤","out","oth"],count:["🧮","swap","oth"],credit:["💳","in","oth"]};
+const NET=["minus","sold","fix_out","fix_in","ret"];      // з них рахується «видано»
+const mkey=d=>d.getFullYear()*12+d.getMonth();
+const mname=k=>MON[k%12]+" "+Math.floor(k/12);
 function rLog(){
-  const L=S.d.log;
-  $("view").innerHTML=`<h1>Журнал</h1><div class="note" style="margin-bottom:8px">Кожна зміна: хто, коли, що, було → стало. ↶ повертає як було.</div>
-   ${L.length?L.map(r=>{const [row,tm,who,pt,act,fid,delta,before,after,note,undo]=r;const d=new Date(tm);const f=FL[fid];
-     return `<div class="ev${undo?" done":""}"><span class="tm">${d.toLocaleDateString("uk-UA",{day:"2-digit",month:"2-digit"})} ${d.toLocaleTimeString("uk-UA",{hour:"2-digit",minute:"2-digit"})}</span><div class="tx"><b>${esc(who)}</b> · ${esc(ACT[act]||act)} · ${esc(PTN[pt]||pt)}${f?`<br><small>${esc(MODEL[f.mid].name)} · ${esc(f.name)}${before!==""||after!==""?` · ${before===""?"—":before} → ${after===""?"—":after}`:""}${note?` · ${esc(tx(note))}`:""}</small>`:""}${undo?`<br><small>${esc(tx(undo))}</small>`:""}</div>${fid&&!undo&&act!=="undo"?`<button class="u" data-undo="${row}" aria-label="Повернути">↶</button>`:""}</div>`}).join(""):`<div class="card mut">Поки порожньо.</div>`}`;
+  const F=S.lf,all=S.d.log.map(r=>({r,d:new Date(r[1])})).filter(x=>!isNaN(x.d));
+  const nowK=mkey(new Date()),ks=[...new Set(all.map(x=>mkey(x.d)).concat(nowK))].sort((a,b)=>b-a);
+  const selK=F.mo==="all"?null:F.mo==="cur"?nowK:+F.mo;
+  const inMo=all.filter(x=>selK===null||mkey(x.d)===selK);
+  const base=inMo.filter(x=>F.pt==="all"||x.r[3]===F.pt);
+  const issued=p=>inMo.filter(x=>p==="all"||x.r[3]===p).reduce((a,x)=>{const act=x.r[4],fid=x.r[5],dl=+x.r[6]||0;
+     if(NET.includes(act)&&fid)return a-dl;if(act==="undo"&&fid&&dl>0)return a-dl;return a},0);
+  const recv=base.reduce((a,x)=>{const act=x.r[4],fid=x.r[5],dl=+x.r[6]||0;return a+((act==="recv"||act==="move_in")&&fid&&dl>0?dl:0)},0);
+  const rows=base.filter(x=>F.ty==="all"||((KIND[x.r[4]]||[])[2]||"oth")===F.ty);
+  const chips=(key,items)=>items.map(([v,t])=>`<button class="chip${String(F[key])===String(v)?" on":""}" data-lf="${key}" data-v="${v}">${t}</button>`).join("");
+  let h=`<h1>Журнал</h1>
+   <div class="lgl">Місяць</div><div class="chips">${chips("mo",[["cur","Цей місяць"]].concat(ks.filter(k=>k!==nowK).map(k=>[k,mname(k)])).concat([["all","Увесь час"]]))}</div>
+   <div class="lgl">Точка</div><div class="chips">${chips("pt",[["all","Усі"]].concat(PTS.map(p=>[p,PTN[p]+" · "+WHO[p]])))}</div>
+   <div class="lgl">Що показати</div><div class="chips">${chips("ty",[["all","Усе"],["out","➖ Видано"],["in","➕ Поставки"],["back","↩️🔄 Повернення і заміни"]])}</div>
+   <div class="lgl">${F.mo==="all"?"За весь час":selK===nowK?"Цей місяць, "+mname(nowK):mname(selK)} · ${F.pt==="all"?"усі точки":PTN[F.pt]}</div>
+   <div class="stat"><div><b>${issued(F.pt)}</b><span>видано, шт</span></div><div><b>${recv}</b><span>надійшло, шт</span></div><div><b>${rows.length}</b><span>записів</span></div></div>`;
+  if(F.pt==="all")h+=`<div class="card" style="margin-bottom:10px">${PTS.map(p=>`<div class="line"><span>${PTN[p]} <span class="mut">· ${WHO[p]}</span></span><b>видано ${issued(p)} шт</b></div>`).join("")}</div>`;
+  h+=`<div class="note" style="margin-bottom:6px">Кожен місяць зберігається. Новий місяць починається сам 1-го числа: «видано» знову з нуля, а старі місяці лишаються вгорі. ↶ повертає запис як було.</div>`;
+  if(!rows.length)h+=`<div class="card mut">За цей вибір записів немає.</div>`;
+  let day="";
+  rows.slice(0,S.lim).forEach(x=>{const [row,tm,who,pt,act,fid,delta,before,after,note,undo]=x.r,d=x.d,f=FL[fid];
+    const dk=d.toDateString();if(dk!==day){day=dk;h+=`<div class="dh">${DOW[d.getDay()]}, ${d.getDate()} ${MONG[d.getMonth()]}</div>`}
+    const k=KIND[act]||["•","",""],dn=+delta;
+    h+=`<div class="ev ${k[1]}${undo?" done":""}"><span class="tm">${d.toLocaleTimeString("uk-UA",{hour:"2-digit",minute:"2-digit"})}</span><span class="ic" title="${esc(ACT[act]||act)}">${k[0]}</span><div class="tx"><b>${esc(who)}</b> · ${esc(ACT[act]||act)} · ${esc(PTN[pt]||pt)}${f?`<br><small>${esc(MODEL[f.mid].name)} · ${esc(f.name)}${before!==""||after!==""?` · ${before===""?"—":before} → ${after===""?"—":after}`:""}${note?` · ${esc(tx(note))}`:""}</small>`:""}${undo?`<br><small>${esc(tx(undo))}</small>`:""}</div>${fid&&dn?`<span class="dl ${dn>0?"p":"m"}">${dn>0?"+":"−"}${Math.abs(dn)}</span>`:""}${fid&&!undo&&act!=="undo"?`<button class="u" data-undo="${row}" aria-label="Повернути">↶</button>`:""}</div>`});
+  if(rows.length>S.lim)h+=`<button class="navy" style="width:100%;margin-top:10px;padding:12px" data-more="1">Показати ще (${rows.length-S.lim})</button>`;
+  $("view").innerHTML=h;
 }
 document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
-  if(d.tab){S.tab=d.tab;render();scrollTo(0,0)}
+  if(d.tab){S.tab=d.tab;render();scrollTo(0,0);if(d.tab==="log"&&!S.full){S.full=1;load()}}
   else if(d.sw){const p=d.sw,on=!S.d.points[p];S.d.points[p]=on;render();const j=await post({a:"own",op:"pt",point:p,on});toast(j.ok?(on?"Точку ввімкнено":"Точку вимкнено: клієнти її не бачать"):"Не вдалося");if(!j.ok){S.d.points[p]=!on;render()}}
   else if(d.sel){if(d.sel==="all")S.sel=[];else{let s=S.sel.length?S.sel.slice():[];s=s.includes(d.sel)?s.filter(x=>x!==d.sel):s.concat(d.sel);S.sel=s.length===3?[]:s}render()}
   else if(d.copy){try{await navigator.clipboard.writeText(d.copy);toast("Скопійовано")}catch(x){toast(d.copy)}}
@@ -333,6 +377,8 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button");i
     catch(x){toast(x==="nick"?"Нік неправильний":"Не вдалося зарахувати")}}
   else if(d.show){const on=!S.d.show;if(!(await ask(on?"Увімкнути наявність у магазині? Клієнти побачать, де є смаки, а замовлення почнуть відкладати товар.":"Вимкнути наявність у магазині? Магазин стане як раніше.")))return;const j=await post({a:"own",op:"show",on});if(j.ok){S.d.show=on;render();toast(on?"Наявність увімкнено":"Наявність вимкнено")}else toast("Не вдалося")}
   else if(d.act==="same"){const m=MODEL[S.mid];m.flavors.forEach(f=>{const c=qty(S.pt,f.id);if(c!==null&&(S.vals[f.id]==null||S.vals[f.id]===""))S.vals[f.id]=String(c)});render()}
+  else if(d.lf!==undefined){S.lf[d.lf]=d.v;S.lim=150;render()}
+  else if(d.more){S.lim+=150;render()}
   else if(d.undo){if(!(await ask("Повернути цей запис як було?")))return;const j=await post({a:"own",op:"undo",id:+d.undo});toast(j.ok?"Повернуто":"Не вдалося");load()}
 });
 document.addEventListener("change",e=>{const a=e.target.closest("select[data-alias]");if(a&&S.bulk){setAlias(a.dataset.alias,a.value);S.bulk=bulkParse(S.bulkText);render()}});
