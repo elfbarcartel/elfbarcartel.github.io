@@ -8,6 +8,7 @@
 <script src="config.js"></script>
 <script src="data.js"></script>
 <script src="prices.js"></script>
+<script src="recount.js"></script>
 <style>
 :root{--blue:#2AABEE;--blue2:#7cc8ff;--navy:#0f1a2c;--navyl:#1d3557;--bg:#0a0a0b;--card:#151517;--card2:#1c1b1f;--line:#2a2620;--text:#f3ecd8;--muted:#9c9585;--gold:#e2b84f;--gold2:#f5d77a;--ok:#5dcaa5;--red:#ff9d8f}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -161,6 +162,7 @@ function rHome(){
   const sh=!!S.d.show;
   $("view").innerHTML=`<h1>Головна</h1>
    <div class="master${sh?"":" off"}"><div class="nm"><b>Наявність у магазині</b><small>${sh?"Клієнти бачать, на якій точці є смак, а замовлення відкладають товар.":"Вимкнено: магазин для клієнтів працює як раніше. Увімкни, коли внесеш перерахунок усіх точок."}</small></div><button class="sw${sh?" on":""}" data-show="1" aria-label="Наявність у магазині"><i></i></button></div>
+   ${PTS.filter(p=>S.d.calc&&S.d.calc.open[p]&&S.d.calc.open[p].status==="sent").map(p=>`<button class="gold" data-calc="${p}" style="margin-bottom:8px">🧮 ${WHO[p]} відправив перерахунок · перевірити</button>`).join("")}
    <div class="sec">Точки самовивозу</div>
    ${PTS.map(p=>`<div class="pt"><div class="nm"><b>${S.d.names[p]}</b> <span class="mut">· ${WHO[p]}</span><small style="color:${on[p]?"var(--ok)":"var(--red)"}">${on[p]?"працює":"вимкнено · клієнти не бачать"}</small></div><button class="sw${on[p]?" on":""}" data-sw="${p}" aria-label="Увімкнути або вимкнути ${S.d.names[p]}"><i></i></button></div>`).join("")}
    <div class="sec">Товар зараз</div>
@@ -185,9 +187,14 @@ function rStock(){
     (S.open[r.m.id]?r.m.flavors.filter(f=>PTS.some(p=>qty(p,f.id)!==null)).map(f=>`<tr class="fl"><td>${esc(f.name)}</td>${PTS.map(p=>{const v=qty(p,f.id);return `<td class="${v?"":"z"}">${v===null?"—":v}</td>`}).join("")}<td>${PTS.reduce((a,p)=>a+Math.max(0,qty(p,f.id)||0),0)}</td></tr>`).join(""):"");
   const block=(c,label)=>{const rs=rows.filter(r=>r.c===c);if(!rs.length)return"";const s=sub(c);return rs.map(tr).join("")+`<tr class="sum"><td>${label}</td>${s.map(n=>`<td>${n}</td>`).join("")}<td>${s.reduce((a,b)=>a+b,0)}</td></tr>`};
   $("view").innerHTML=`<h1>Усі склади</h1><div class="supg">${PTS.map(p=>{const l=(S.d.supplies||[]).find(x=>x[1]===p);return `<button data-suppt="${p}" ${l?"":"disabled"}><b>📦 ${WHO[p]}</b><span>${l?new Date(l[0]).toLocaleDateString("uk-UA",{day:"2-digit",month:"2-digit"})+" · "+l[2].reduce((a,x)=>a+x[1],0)+" шт":"ще не було"}</span></button>`}).join("")}</div>
-   <div class="note" style="margin-bottom:8px">Зверху остання поставка кожного складу. Натисни на модель, щоб побачити смаки.</div>
+   <div class="supg">${PTS.map(p=>{const C=S.d.calc||{open:{},last:{}},c=C.open[p];return `<button data-calc="${p}"><b>🧮 ${WHO[p]}</b><span>${c?(c.status==="sent"?"чекає на тебе":"рахується"):C.last[p]?"був "+Recount.dm(C.last[p]):"ще не було"}</span></button>`}).join("")}</div>
+   <div class="note" style="margin-bottom:8px">Зверху поставки і розрахунки кожного складу. Натисни на модель, щоб побачити смаки.</div>
    ${rows.length?`<div class="card" style="padding:4px"><table><thead><tr><th>МОДЕЛЬ</th><th>ТИ</th><th>САША</th><th>МІША</th><th>РАЗОМ</th></tr></thead><tbody>${block("disposable","Одноразки")}${block("liquid","Рідини")}</tbody></table></div>`:`<div class="card mut">Склад ще порожній. Внеси поставку або перерахунок.</div>`}`;
 }
+function openCalc(pt){const C=S.d.calc;if(!C)return toast("Онови сторінку");Recount.open({point:pt,title:WHO[pt]+" · "+S.d.names[pt],who:WHO[pt],
+  stock:()=>{const s={},x=S.d.stock[pt]||{};for(const f in x)s[f]=x[f][0]||0;return s},cur:()=>C.open[pt]||null,upd:c=>{if(c)C.open[pt]=c;else delete C.open[pt]},last:()=>C.last[pt]||"",hist:()=>C.hist.filter(h=>h.point===pt),
+  money:{rates:S.d.rates,price:m=>PR[m]&&PR[m].p,pays:(S.d.pays||[]).filter(p=>!C.used.includes(p[0]))},
+  send:b=>post(Object.assign({a:"calc",point:pt},b)),ask,reload:()=>load(),done:()=>toast("Розрахунок підтверджено")})}
 const OPS=[["recv","Поставка"],["promo","Акція"],["self","Собі"],["count","Перерахунок"],["move","Передача"],["card","💳 На карту"]];
 const opSeg=()=>`<div class="seg" style="grid-template-columns:repeat(3,1fr)">${OPS.map(([k,l])=>`<button class="${S.op===k?"on":""}" data-op="${k}">${l}</button>`).join("")}</div>`;
 function rEnter(){
@@ -461,6 +468,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button");i
   else if(d.lpt){const P=S.lf.pts;S.lf.pts=P.includes(d.lpt)?P.filter(x=>x!==d.lpt):PTS.filter(x=>x===d.lpt||P.includes(x));S.lim=150;render()}
   else if(d.cpt){S.pay.pt=d.cpt;render()}
   else if(d.suppt)openSup(d.suppt);
+  else if(d.calc)openCalc(d.calc);
   else if(d.supclose!==undefined)$("supsheet").remove();
   else if(d.act==="psave")psave();
   else if(d.act==="topay"||d.act==="allsup"){if(d.act==="topay"){S.tab="enter";S.op="card"}else{S.tab="log";S.lf.ty="sup";S.lf.per="all";if(!S.full){S.full=1;load()}}render();scrollTo(0,0)}
