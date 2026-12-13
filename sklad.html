@@ -266,7 +266,7 @@ const supSum=x=>x[2].reduce((a,i)=>a+i[1],0);
 function supBtn(){const b=$("supBtn");if(!S.sup){b.style.display="none";return}b.style.display="";
   b.innerHTML="📦 Поставки<small>"+(S.sup.length?"остання "+Recount.dm(S.sup[0][0])+" · "+supSum(S.sup[0])+" шт":"ще не було")+"</small>"}
 function openCalc(){if(!S.calc)return;const C=S.calc;Recount.open({point:S.point,title:whoText,who:"",
-  stock:()=>{const s={};for(const f in S.items)s[f]=S.items[f][0]||0;return s},cur:()=>C.cur,upd:c=>{C.cur=c},last:()=>C.last,hist:()=>C.hist||[],
+  stock:()=>{const s={};for(const f in S.items)s[f]=S.items[f][0]||0;return s},cur:()=>C.cur,upd:c=>{C.cur=c},last:()=>C.last,hist:()=>C.hist||[],period:()=>C.period,due:()=>C.due,got:(p,d)=>{C.period=p;C.due=d},
   send:b=>api(Object.assign({a:"calc"},b)),before:async()=>{for(let i=0;i<20&&Q.length;i++){await flush();if(Q.length)await new Promise(r=>setTimeout(r,500))}return !Q.length},
   ask,reload:()=>load(true)})}
 function openSup(){if(!S.sup||!S.sup.length)return;closeSheet();
