@@ -11,6 +11,7 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="config.js"></script>
 <script src="data.js"></script>
+<script src="recount.js"></script>
 <style>
 :root{--blue:#2AABEE;--blue2:#7cc8ff;--navy:#0f1a2c;--navyl:#1d3557;--bg:#0a0a0b;--card:#151517;--line:#2a2620;--text:#f3ecd8;--muted:#9c9585;--gold:#e2b84f;--gold2:#f5d77a;--ok:#5dcaa5}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -114,7 +115,7 @@ button{touch-action:manipulation}
     <div id="sync"></div>
     <button id="allBtn" style="display:none;width:100%;margin:0 0 10px;padding:10px;border-radius:12px;border:1px solid #1d3557;background:#0f1a2c;color:#7cc8ff;font:inherit;font-weight:700"></button>
     <button class="pastebtn" id="pasteOpen" data-pasteopen="1" style="display:none"><span>📋 Вставити список</span><small>поставка або перерахунок →</small></button>
-    <button class="hs" id="supBtn" data-supopen="1" style="display:none"></button>
+    <div class="x-two"><button id="supBtn" data-supopen="1" style="display:none"></button><button class="x-g" id="calcBtn" data-calcopen="1" style="display:none"></button></div>
     <button class="hs" data-copyopen="1">📋 Скопіювати наявність</button>
     <button class="fixbtn" id="fixOpen" data-fixopen="1"><span>↺ Помилився? Виправити</span><b id="fixN">0</b></button>
     <div class="tabs"><button data-c="liquid" class="on">Рідини</button><button data-c="disposable">Одноразки</button></div>
@@ -263,7 +264,11 @@ async function doCopy(key){const t=copyMessage(key);if(!t)return;let ok=false;
 const supDate=t=>new Date(t).toLocaleDateString("uk-UA",{day:"2-digit",month:"2-digit",year:"numeric"});
 const supSum=x=>x[2].reduce((a,i)=>a+i[1],0);
 function supBtn(){const b=$("supBtn");if(!S.sup){b.style.display="none";return}b.style.display="";
-  b.textContent=S.sup.length?"📦 Остання поставка · "+supDate(S.sup[0][0])+" · "+supSum(S.sup[0])+" шт":"📦 Поставок ще не було"}
+  b.innerHTML="📦 Поставки<small>"+(S.sup.length?"остання "+Recount.dm(S.sup[0][0])+" · "+supSum(S.sup[0])+" шт":"ще не було")+"</small>"}
+function openCalc(){if(!S.calc)return;const C=S.calc;Recount.open({point:S.point,title:whoText,who:"",
+  stock:()=>{const s={};for(const f in S.items)s[f]=S.items[f][0]||0;return s},cur:()=>C.cur,upd:c=>{C.cur=c},last:()=>C.last,hist:()=>C.hist||[],
+  send:b=>api(Object.assign({a:"calc"},b)),before:async()=>{for(let i=0;i<20&&Q.length;i++){await flush();if(Q.length)await new Promise(r=>setTimeout(r,500))}return !Q.length},
+  ask,reload:()=>load(true)})}
 function openSup(){if(!S.sup||!S.sup.length)return;closeSheet();
   const body=x=>{const by={};x[2].forEach(([f,n])=>{const m=FM[f]?FM[f].name:"Інше";(by[m]=by[m]||[]).push([nm(f),n])});
     return Object.keys(by).map(m=>`<div class="sm">${esc(m)} · ${by[m].reduce((a,i)=>a+i[1],0)} шт</div>${by[m].map(([f,n])=>`<div class="sl"><span>${esc(f)}</span><b>${n}</b></div>`).join("")}`).join("")};
@@ -320,6 +325,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   else if(d.copy)doCopy(d.copy);
   else if(d.fixopen)openFix();
   else if(d.supopen)openSup();
+  else if(d.calcopen)openCalc();
   else if(d.pasteopen)openPaste();
   else if(d.pback)closePaste();
   else if(d.bop){S.bop=d.bop;renderPaste()}
@@ -475,7 +481,7 @@ async function load(keepView){
     if(!FROM){MINE=j.point==="haid";try{MINE?localStorage.setItem("mine_"+KEY,"1"):localStorage.removeItem("mine_"+KEY)}catch(x){}if(MINE)mineUi();document.title=MINE?"Мій склад":"Склад "+j.who}
     if(v!==ver||wasFlying||flying){if(!S.fresh){S.fresh=true;if(!Object.keys(S.base).length){S.base=j.items||{};S.recent=j.recent||[]}}else if(keepView)setTimeout(()=>load(true),1500)}   // поки читали, щось записалося — свіжіші цифри вже є
     else{S.base=j.items||{};S.recent=j.recent||[];S.hours=j.fixHours||24;S.fresh=true;saveCache()}
-    S.sup=j.supplies||[];supBtn();saveCache();keyBad=false;refresh();if(S.view==="fix")renderFix();if(S.view==="paste")renderPaste();flush()}
+    S.sup=j.supplies||[];supBtn();S.point=j.point;S.calc=j.calc||null;Recount.btn($("calcBtn"),S.calc);saveCache();keyBad=false;refresh();if(S.view==="fix")renderFix();if(S.view==="paste")renderPaste();flush()}
   catch(e){
     if(e==="key"){try{localStorage.removeItem(CKEY);if(localStorage.getItem("my_sklad")===KEY)localStorage.removeItem("my_sklad")}catch(x){}whoText="";keyBad=true}
     if(e!=="key"&&whoText){$("who").textContent=whoText+" · немає зв'язку";if(keepView)say("Немає зв'язку. Онови сторінку.");flush();return}
