@@ -198,6 +198,7 @@ header.small .langs{position:static;flex-direction:row;margin-left:auto}
 .acl .l{color:var(--muted);font-size:12.5px;line-height:1.5}.acl .l b{color:var(--text);font-weight:600}.acl .l .go{color:var(--gold2);font-weight:700}
 .acl .bt{display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:9px}.acl .bt.one{grid-template-columns:1fr}
 .acl .bt button{padding:10px;border-radius:11px;font-weight:700;background:#2AABEE;color:#fff;font-size:13.5px}.acl .bt button.gh{background:rgba(255,255,255,.08);color:#dff1ff}
+.adm .bon{display:flex;gap:6px;align-items:center;margin-top:8px}.adm .bon button{padding:9px 14px;border-radius:11px;background:var(--card);border:1px solid var(--line);color:var(--text);font-weight:800}.adm .bon b{min-width:34px;text-align:center;color:var(--gold2);font-size:18px}.adm .bon .ok{flex:1;background:#1d1910;border-color:var(--gold);color:var(--gold2)}
 .adm .emp{color:var(--muted);text-align:center;padding:26px 0;font-size:14px}
 .how b{color:var(--text)}
 .guest{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px;color:var(--muted);font-size:14px;line-height:1.45}
@@ -612,7 +613,18 @@ function renderProfile(){
    <p class="how">${t().how}</p>`;
 }
 /* ---- адмін-панель: хто скільки назбирав ---- */
-const A={list:null,at:"",load:false,err:"",sort:"close",q:""};
+const A={list:null,at:"",load:false,err:"",sort:"close",q:"",bon:null,bn:1,busy:false};
+function bonusUi(c){if(!(S.me&&S.me.owner))return"";
+  if(A.bon!==c.id)return `<div class="bt one"><button class="gh" data-bon="${esc(c.id)}">⭐ Додати бонусні пункти</button></div>`;
+  return `<div class="bon"><button data-bstep="-1">−</button><b>${A.bn>0?"+":""}${A.bn}</b><button data-bstep="1">+</button><button class="ok" data-bsave="${esc(c.id)}" ${A.busy||!A.bn?"disabled":""}>${A.busy?"Зберігаю…":A.bn<0?"Відняти":"Нарахувати"}</button><button data-bon="">✕</button></div>`}
+async function bonusSave(id){const c=(A.list||[]).find(x=>x.id===id);if(!c||A.busy||!A.bn)return;const n=A.bn;
+  const m=(c.un?"@"+c.un:c.name||c.id)+": "+(n>0?"+":"")+n+" пункт(ів). Зберегти?";
+  const yes=await new Promise(r=>{try{if(tg&&tg.initData&&tg.showConfirm)return tg.showConfirm(m,r)}catch(e){}r(confirm(m))});if(!yes)return;
+  A.busy=true;A.bid=A.bid||Date.now().toString(36)+Math.random().toString(36).slice(2,6);renderAdmin();
+  try{const j=await(await fetch(API,{method:"POST",body:JSON.stringify({a:"bonus",init:(tg&&tg.initData)||"",id,n,bid:A.bid})})).json();if(!j.ok)throw 0;
+    c.prog=j.prog;A.bon=null;A.bid="";toast((c.un?"@"+c.un:c.name||"Клієнт")+": тепер "+Math.min(j.prog,10)+" з 10")}
+  catch(e){toast("Не вдалося. Спробуйте ще раз.")}
+  A.busy=false;renderAdmin()}
 function loadAdmin(){
   if(A.load||!API||!tg||!tg.initData)return;
   A.load=true;A.err="";
@@ -645,7 +657,7 @@ function renderAdmin(){
     <div class="l">Перша: <b>${dfmt(c.fd)}</b> · Остання: <b>${dfmt(c.ld)}</b>${c.ld?` (${ago(c.ld)})`:""}</div>
     ${c.ref||c.invited?`<div class="l">${c.ref?`Від: <b>${esc(c.ref)}</b>`:""}${c.ref&&c.invited?" · ":""}${c.invited?`Запросив: <b>${c.invited}</b>`:""}</div>`:""}
     ${c.un?`<div class="bt"><button data-act="amsg" data-id="${esc(c.id)}">✉️ Написати з нагадуванням</button><button class="gh" data-act="acopy" data-id="${esc(c.id)}" title="Скопіювати текст">📋</button></div>`:`<div class="bt one"><button class="gh" data-act="acopy" data-id="${esc(c.id)}">📋 Скопіювати нагадування</button></div>`}
-    ${c.un?"":`<div class="l">Без ніка в Telegram — знайдіть його в чатах (ID ${esc(c.id)}).</div>`}</div>`};
+    ${c.un?"":`<div class="l">Без ніка в Telegram — знайдіть його в чатах (ID ${esc(c.id)}).</div>`}${bonusUi(c)}</div>`};
   v.innerHTML=`<div class="adm">
     <div class="asum"><div><b>${buyers.length}</b><small>з покупками</small></div><div><b>${ready}</b><small>🎁 чекають подарунок</small></div><div><b>${hot}</b><small>🔥 7–8 з 10</small></div><div><b>${idle}</b><small>💤 30+ днів без покупок</small></div></div>
     <div class="srt"><button data-as="close" class="${A.sort==="close"?"on":""}">Ближче до 🎁</button><button data-as="idle" class="${A.sort==="idle"?"on":""}">Давно не купували</button><button data-as="new" class="${A.sort==="new"?"on":""}">Нові</button></div>
@@ -702,6 +714,9 @@ document.addEventListener("click",e=>{
   else if(b.dataset.act==="stock"){try{sessionStorage.setItem("own_init",(tg&&tg.initData)||"")}catch(e){}location.href="owner.html"}
   else if(b.dataset.act==="goods"){try{sessionStorage.setItem("own_init",(tg&&tg.initData)||"")}catch(e){}location.href="courier.html?own=1"}
   else if(b.dataset.as){A.sort=b.dataset.as;renderAdmin()}
+  else if(b.dataset.bon!==undefined){A.bon=b.dataset.bon||null;A.bn=1;A.bid="";renderAdmin()}
+  else if(b.dataset.bstep){A.bn=Math.max(-30,Math.min(30,A.bn+ +b.dataset.bstep));A.bid="";renderAdmin()}
+  else if(b.dataset.bsave)bonusSave(b.dataset.bsave);
   else if(b.dataset.act==="amsg")adminMsg(b.dataset.id,false);
   else if(b.dataset.act==="acopy")adminMsg(b.dataset.id,true);
 });
