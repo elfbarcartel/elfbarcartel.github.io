@@ -8,6 +8,7 @@ const CSS=`.x-two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 
 #rc .x-top{display:flex;justify-content:space-between;gap:8px}#rc .x-st{display:flex;gap:6px;margin-top:7px}#rc .x-st button,#rc .x-st input{border:1px solid #2a2620;border-radius:10px;background:#0a0a0b;color:#f3ecd8;height:42px;width:46px;text-align:center;font-weight:800;padding:0}#rc .x-st input{width:58px;color:#f5d77a;font-size:17px;font-family:inherit}#rc .x-st .x-y{flex:1;width:auto;background:#0f1a2c;border-color:#1d3557}#rc .x-st .x-y.x-on{background:#12271b;border-color:#2f7a52;color:#5dcaa5}
 #rc .x-big,#rc .x-alt{display:block;width:100%;border-radius:14px;padding:14px;font-weight:800;margin-top:10px}#rc .x-big{border:0;background:linear-gradient(135deg,#f5d77a,#c99a2e);color:#1a1308}#rc .x-big:disabled{opacity:.5}#rc .x-alt{border:1px solid #1d3557;background:#0f1a2c;color:#dff1ff}#rc .x-del{display:block;margin:14px auto 0;background:none;border:0;color:#ff9d8f}
 #rc .x-r{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #2a2620}#rc .x-r .x-n{flex:1;min-width:0}#rc .x-r:first-child{border-top:0}#rc .x-r small{display:block;color:#9c9585}#rc .x-r button{border:1px solid #2a2620;border-radius:8px;background:#0a0a0b;color:#f3ecd8;width:34px;height:34px;font-weight:800}#rc .x-r>b{min-width:22px;text-align:center}#rc .x-bad{color:#ff9d8f;font-weight:800;min-width:30px;text-align:right}#rc .x-ok{color:#5dcaa5;font-weight:800;min-width:30px;text-align:right}
+#rc .x-sold{background:#0f1a2c;border:1px solid #1d3557;border-radius:14px;padding:10px 12px;margin:10px 0 4px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline}#rc .x-sold b{font-size:22px;color:#f5d77a}#rc .x-sold small{grid-column:1/-1;color:#9c9585;font-size:13px}
 #rc .x-warn{background:#2a2110;border:1px solid #6b5420;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:13.5px}#rc .x-tot{background:#1d1910;border:2px solid #c99a2e;border-radius:14px;padding:12px;text-align:center;margin-top:12px}#rc .x-tot b{display:block;font-size:32px;color:#f5d77a}
 #rc input[type=date],#rc input.x-q{width:100%;box-sizing:border-box;background:#0f1a2c;border:1px solid #1d3557;border-radius:12px;padding:11px 12px;color:#f3ecd8;font:inherit;color-scheme:dark}
 #rc .x-pk{display:flex;justify-content:space-between;width:100%;text-align:left;background:#151517;border:1px solid #2a2620;border-radius:12px;padding:11px 12px;margin-top:5px;color:#f3ecd8}
@@ -17,12 +18,12 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 const eur=v=>(Math.round(v*100)/100).toFixed(2).replace(".",",")+" €";
 const dm=t=>t?new Date(t).toLocaleDateString("uk-UA",{day:"2-digit",month:"2-digit"}):"—";
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let O=null,cur=null,dirty={},screen="start",timer=null,saving=null,busy=false,extra=[],pq="",info={},tt=null,touched=new Set();
+let O=null,cur=null,dirty={},screen="start",timer=null,saving=null,busy=false,extra=[],pq="",info={},tt=null,touched=new Set(),P=null,due=null;
 const key=()=>"rc_"+O.point;
 const nm=f=>info[f]?info[f].name:f;
 const mid=f=>info[f]?info[f].mid:String(f).split("__")[0];
 const mname=m=>info["m:"+m]||m;
-function maps(){info={};for(const c in CATALOG)for(const m of CATALOG[c]){info["m:"+m.id]=m.name;for(const f of m.flavors)info[f.id]={name:f.name,mid:m.id}}}
+function maps(){info={};for(const c in CATALOG)for(const m of CATALOG[c]){info["m:"+m.id]=m.name;info["c:"+m.id]=c;for(const f of m.flavors)info[f.id]={name:f.name,mid:m.id}}}
 const rows=()=>(cur&&cur.rows)||{};
 const fids=()=>{const s=O.stock(),set=new Set(Object.keys(s).filter(f=>s[f]>0).concat(Object.keys(rows()),extra));
   const order=[];for(const c in CATALOG)for(const m of CATALOG[c])for(const f of m.flavors)if(set.delete(f.id))order.push(f.id);return order.concat([...set])};
@@ -30,7 +31,7 @@ const val=f=>rows()[f]?rows()[f][0]:null;
 const exp=f=>rows()[f]?rows()[f][1]:(O.stock()[f]||0);
 const diffs=()=>Object.keys(rows()).map(f=>({f,exp:rows()[f][1],fact:rows()[f][0],d:rows()[f][0]-rows()[f][1]}));
 function toast(s){const r=document.getElementById("rc");if(!r)return;let e=r.querySelector(".x-t");if(!e){e=document.createElement("div");e.className="x-t";r.appendChild(e)}e.textContent=s;clearTimeout(tt);tt=setTimeout(()=>e.remove(),2600)}
-function apply(j){cur=j.cur||null;if(cur)for(const f in dirty){const d=dirty[f];cur.rows[f]=[d[0],d[1]&&cur.rows[f]?cur.rows[f][1]:(O.stock()[f]||0)]}if(O.upd)O.upd(cur)}
+function apply(j){cur=j.cur||null;if(j.period){P=j.period;due=j.due||null;if(O.got)O.got(P,due)}if(cur)for(const f in dirty){const d=dirty[f];cur.rows[f]=[d[0],d[1]&&cur.rows[f]?cur.rows[f][1]:(O.stock()[f]||0)]}if(O.upd)O.upd(cur)}
 function set(f,v,keep,later){v=Math.max(0,Math.min(999,v));const e=keep&&rows()[f]?rows()[f][1]:(O.stock()[f]||0);
   cur.rows[f]=[v,e];dirty[f]=[v,keep?1:0];ls.set(key(),{id:cur.id,dirty});later?setTimeout(draw,300):draw();clearTimeout(timer);timer=setTimeout(save,900)}
 async function call(body){const j=await O.send(body);if(!j||!j.ok)throw (j&&j.error)||"net";return j}
@@ -44,6 +45,15 @@ async function save(){
   const ok=await saving;saving=null;return ok}
 async function op(body,done){if(busy)return;busy=true;draw();
   try{if(!(await save()))throw 0;const j=await call(body);busy=false;done(j)}catch(e){busy=false;draw();if(e)toast("Не вдалося. Перевір інтернет і спробуй ще раз.")}}
+function units(sales,diff){const n={all:0,liquid:0,disposable:0},add=(f,v)=>{n.all+=v;const c=info["c:"+mid(f)];if(c in n)n[c]+=v};
+  for(const f in sales||{})add(f,sales[f]);for(const x of diff||[])add(x.f,-x.d);return n}
+const period=()=>O.money?(cur?{from:cur.from,sales:cur.sales,self:cur.self}:O.period()):P;
+function sold(diff){const p=period();if(!p)return"";const n=units(p.sales,diff),self=units(p.self).all;
+  return `<div class="x-sold"><span>Продано ${p.from?"з "+dm(p.from):"за весь час обліку"}</span><b>${n.all} шт</b><small>рідин ${n.liquid} · одноразок ${n.disposable}${self?" · взяв собі "+self:""}</small></div>`}
+async function count(){busy=true;draw();
+  try{if(!(await save()))throw 0;if(cur.status!=="sent"){if(O.before&&!(await O.before()))throw 0;apply(await call({op:"save",id:cur.id,rows:{},keepRows:{}}))}}
+  catch(e){if(!O.money)due=null;toast("Немає зв'язку: суму покажу, коли з'явиться інтернет")}
+  busy=false;screen="result";draw()}
 function start(){op({op:"save",id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),rows:{},keepRows:{}},j=>{dirty={};apply(j);screen="count";draw()})}
 
 function money(){const M=O.money,by={},g=f=>by[mid(f)]||(by[mid(f)]={sales:0,diff:0,self:0});
@@ -62,9 +72,9 @@ function money(){const M=O.money,by={},g=f=>by[mid(f)]||(by[mid(f)]={sales:0,dif
 function head(t,sub){return `<button class="x-bk" data-rc="close">← Назад</button><h1>${t}</h1><div class="x-mut">${esc(O.title)}${sub?" · "+sub:""}</div>`}
 function vStart(){const last=O.last(),days=last?Math.floor((Date.now()-new Date(last))/864e5):null,H=O.hist();
   const done=cur?Object.keys(rows()).length:0;
-  return head("Розрахунок")+`<div class="x-c" style="margin-top:12px"><div class="x-l"><span>Минулий розрахунок</span><b>${last?dm(last):"ще не було"}</b></div><div class="x-l"><span>Сьогодні</span><b>${dm(Date.now())}</b></div>${last?`<div class="x-l"><span>Минуло днів</span><b>${days}</b></div>`:""}</div>
+  return head("Розрахунок")+sold()+`<div class="x-c" style="margin-top:12px"><div class="x-l"><span>Минулий розрахунок</span><b>${last?dm(last):"ще не було"}</b></div><div class="x-l"><span>Сьогодні</span><b>${dm(Date.now())}</b></div>${last?`<div class="x-l"><span>Минуло днів</span><b>${days}</b></div>`:""}</div>
    ${cur?`<button class="x-big" data-rc="go">${cur.status==="sent"?"Переглянути відправлений":"Продовжити перерахунок · пораховано "+done}</button>`:`<button class="x-big" data-rc="start" ${busy?"disabled":""}>Почати новий перерахунок</button>`}
-   ${H.length?`<div class="x-sec">Попередні</div><div class="x-c">${H.map(h=>{if(O.money&&h.report)return `<div class="x-l"><span>${dm(h.sent)} · продано ${h.report.sold} шт</span><b>${eur(h.report.total)}</b></div>`;let s=0,x=0;for(const f in h.rows){const d=h.rows[f][0]-h.rows[f][1];d<0?s-=d:x+=d}return `<div class="x-l"><span>${dm(h.sent)}</span><b>бракувало ${s} · зайвих ${x}</b></div>`}).join("")}</div>`:""}`}
+   ${H.length?`<div class="x-sec">Попередні</div><div class="x-c">${H.map(h=>{const q=h.report;if(q&&q.total!=null)return `<div class="x-l"><span>${dm(h.sent)} · продано ${q.sold} шт${q.liq!=null?` (рідин ${q.liq}, одноразок ${q.disp})`:""}</span><b>${eur(q.total)}</b></div>`;let s=0,x=0;for(const f in h.rows){const d=h.rows[f][0]-h.rows[f][1];d<0?s-=d:x+=d}return `<div class="x-l"><span>${dm(h.sent)}</span><b>бракувало ${s} · зайвих ${x}</b></div>`}).join("")}</div>`:""}`}
 function vCount(){const L=fids(),n=L.filter(f=>val(f)!==null).length;let h=head("Перерахунок",`пораховано ${n} з ${L.length}`)+`<div class="x-mut">Можна вийти й продовжити пізніше.</div>`,m="";
   for(const f of L){if(mid(f)!==m){m=mid(f);h+=`<div class="x-m">${esc(mname(m))}</div>`}
     const v=val(f),e=exp(f);
@@ -77,9 +87,10 @@ function line(x,edit){return `<div class="x-r"><span class="x-n">${esc(nm(x.f))}
 function vResult(){const D=diffs(),order=fids(),bad=D.filter(x=>x.d||touched.has(x.f)).sort((a,b)=>order.indexOf(a.f)-order.indexOf(b.f)),good=D.filter(x=>!x.d&&!touched.has(x.f)),owner=!!O.money,edit=owner||cur.status==="draft";
   let s=0,e=0;bad.forEach(x=>x.d<0?s-=x.d:e+=x.d);
   let h=head(s+e?"Що не сходиться":"Все сходиться",owner?(cur.from?dm(cur.from):"з початку")+" – "+dm(cur.sent||Date.now()):"")+
-    `<div class="x-warn">Бракує <b>${s} шт</b> · зайвих <b>${e} шт</b></div>${bad.length?`<div class="x-c">${bad.map(x=>line(x,edit)).join("")}</div>`:""}
+    sold(D)+`<div class="x-warn">Бракує <b>${s} шт</b> · зайвих <b>${e} шт</b></div>${bad.length?`<div class="x-c">${bad.map(x=>line(x,edit)).join("")}</div>`:""}
     <details><summary class="x-mut">Зійшлося: ${good.length}</summary><div class="x-c">${good.map(x=>line(x,edit)).join("")}</div></details>`;
-  if(!owner){return h+(cur.status==="sent"?`<div class="x-warn">Відправлено власнику ${dm(cur.sent)}. Залишки зміняться, коли він підтвердить.</div>`
+  if(!owner){if(due)h+=`<div class="x-tot">${due.total<0?"ВЛАСНИК ТОБІ ВИНЕН":"ДО ЗДАЧІ ЗА ПЕРІОД"}<b>${eur(Math.abs(due.total))}</b><span class="x-mut">${due.card?"вже враховано "+eur(due.card)+" на карту · ":""}${due.miss?"сума неповна, власник перевірить":"остаточно після перевірки власником"}</span></div>`;
+    return h+(cur.status==="sent"?`<div class="x-warn">Відправлено власнику ${dm(cur.sent)}. Залишки зміняться, коли він підтвердить.</div>`
     :`<button class="x-alt" data-rc="go">← Повернутись до підрахунку</button><button class="x-big" data-rc="send" ${busy?"disabled":""}>Відправити власнику</button>`)}
   const M=money(),who=O.who,left=fids().filter(f=>val(f)===null).length;
   h+=`<div class="x-sec">Рахувати продажі з дати</div><input type="date" id="rcfrom" value="${cur.from?new Date(cur.from).toLocaleDateString("sv-SE"):""}">
@@ -116,14 +127,14 @@ async function click(ev){const b=ev.target.closest("[data-rc]");if(!b)return;con
   else if(a==="add"){extra.push(f);screen="count";draw();const r=document.querySelector(`#rc [data-row="${CSS_esc(f)}"]`);if(r)r.scrollIntoView({block:"center"})}
   else if(a==="result"){const miss=fids().filter(x=>val(x)===null);
     if(miss.length&&!O.money){toast("Ще не пораховано: "+miss.length);const r=document.querySelector(`#rc [data-row="${CSS_esc(miss[0])}"]`);if(r)r.scrollIntoView({block:"center"});return}
-    if(!(await save()))return;screen="result";draw()}
+    count()}
   else if(a==="send"){if(await O.ask("Відправити перерахунок власнику? Після цього змінити його зможе тільки він."))op({op:"send",id:cur.id},j=>{apply(j);draw();toast("Відправлено")})}
   else if(a==="cancel"){if(await O.ask("Скасувати цей перерахунок? Залишки не зміняться."))op({op:"cancel",id:cur.id},()=>{cur=null;dirty={};ls.set(key(),null);if(O.upd)O.upd(null);screen="start";draw()})}
   else if(a==="confirm"){const M=money();
     if(!(await O.ask("Підтвердити розрахунок на "+eur(M.total)+"? Залишки складу стануть як по факту.")))return;
-    op({op:"confirm",id:cur.id,report:{sold:M.sold,sum:M.sum,self:M.selfN,selfSum:M.selfSum,card:M.card,total:M.total,profit:M.profit,short:M.short,extra:M.extra,pays:M.pays.map(p=>p[0])}},()=>{ls.set(key(),null);cur=null;dirty={};if(O.upd)O.upd(null);close();O.done&&O.done()})}}
+    op({op:"confirm",id:cur.id,report:{liq:units(cur.sales,diffs()).liquid,disp:units(cur.sales,diffs()).disposable,sold:M.sold,sum:M.sum,self:M.selfN,selfSum:M.selfSum,card:M.card,total:M.total,profit:M.profit,short:M.short,extra:M.extra,pays:M.pays.map(p=>p[0])}},()=>{ls.set(key(),null);cur=null;dirty={};if(O.upd)O.upd(null);close();O.done&&O.done()})}}
 const CSS_esc=s=>String(s).replace(/["\\]/g,"\\$&");
-function open(o){O=o;maps();cur=o.cur()?JSON.parse(JSON.stringify(o.cur())):null;dirty={};extra=[];touched=new Set();screen="start";busy=false;
+function open(o){O=o;maps();cur=o.cur()?JSON.parse(JSON.stringify(o.cur())):null;dirty={};extra=[];touched=new Set();screen="start";busy=false;P=o.period?o.period():null;due=o.due?o.due():null;
   const s=ls.get(key());if(cur&&s&&s.id===cur.id&&s.dirty){dirty=s.dirty;apply({cur});setTimeout(save,300)}
   let r=document.getElementById("rc");if(r)r.remove();r=document.createElement("div");r.id="rc";document.body.appendChild(r);
   r.addEventListener("click",e=>{e.stopPropagation();click(e)});
