@@ -55,10 +55,10 @@ h1{margin:0 0 12px;font-size:26px}
 .ev .acts button.sw{background:linear-gradient(135deg,var(--gold2),#c99a2e);color:#1a1308;border:0}
 .tag.s{background:rgba(245,215,122,.14);color:var(--gold2)}
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;z-index:60}
-.sheet .in{width:100%;max-width:560px;margin:0 auto;max-height:86vh;display:flex;flex-direction:column;background:#111113;border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
+.sheet .in{width:100%;max-width:560px;margin:0 auto;max-height:92vh;display:flex;flex-direction:column;background:#111113;border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
 .sheet h3{margin:0 0 4px;font-size:18px;line-height:1.3}
 .sheet .sub{color:var(--muted);font-size:13px;margin-bottom:8px}
-.sheet .ls{overflow:auto;flex:1;margin:6px 0}
+.sheet .ls{overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;flex:1;min-height:0;margin:6px 0}
 .pick{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:5px;color:var(--text);font:inherit}
 .pick small{color:var(--muted);font-size:12px;display:block}
 .pick span:last-child{color:var(--muted);font-size:12.5px;white-space:nowrap}
@@ -93,6 +93,9 @@ h1{margin:0 0 12px;font-size:26px}
 .bk .nw .nmh{color:var(--gold2);font-weight:800;margin-top:6px}
 .bk .nw small{color:var(--muted)}
 .bk .nw button{width:100%;margin-top:8px}
+details.sd{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:5px}
+details.sd summary{display:flex;justify-content:space-between;list-style:none}details.sd summary::-webkit-details-marker{display:none}
+.sm{color:var(--gold2);font-weight:800;font-size:13px;margin-top:10px}.sl{display:flex;justify-content:space-between;padding:4px 0;border-top:1px solid var(--line);font-size:14px}
 button{touch-action:manipulation}
 .row{-webkit-user-select:none;user-select:none}
 #sync{font-size:12.5px;font-weight:700;margin:0 0 10px;color:var(--ok);min-height:18px}
@@ -111,8 +114,7 @@ button{touch-action:manipulation}
     <div id="sync"></div>
     <button id="allBtn" style="display:none;width:100%;margin:0 0 10px;padding:10px;border-radius:12px;border:1px solid #1d3557;background:#0f1a2c;color:#7cc8ff;font:inherit;font-weight:700"></button>
     <button class="pastebtn" id="pasteOpen" data-pasteopen="1" style="display:none"><span>📋 Вставити список</span><small>поставка або перерахунок →</small></button>
-    <button class="hs" id="hsBtn" style="display:none">📲 Іконка складу на головний екран</button>
-    <div class="hshelp" id="hsHelp" style="display:none"></div>
+    <button class="hs" id="supBtn" data-supopen="1" style="display:none"></button>
     <button class="hs" data-copyopen="1">📋 Скопіювати наявність</button>
     <button class="fixbtn" id="fixOpen" data-fixopen="1"><span>↺ Помилився? Виправити</span><b id="fixN">0</b></button>
     <div class="tabs"><button data-c="liquid" class="on">Рідини</button><button data-c="disposable">Одноразки</button></div>
@@ -141,7 +143,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const FL={},FM={},MODEL={},CAT={};function buildMaps(){for(const c in CATALOG)for(const m of CATALOG[c]){MODEL[m.id]=m;CAT[m.id]=c;for(const f of m.flavors){FL[f.id]=f;FM[f.id]=m}}try{buildMods()}catch(e){}}buildMaps();
 const nm=id=>FL[id]?FL[id].name:id;
 const full=id=>FM[id]?FM[id].name+" · "+nm(id):nm(id);
-const S={cat:"liquid",q:"",base:{},items:{},gone:{},hit:null,last:null,recent:[],hours:24,view:"main",fq:"",pickFor:null,fixBusy:false,all:false,bulk:null,bulkText:"",bop:"recv",zero:false,bbusy:false,fresh:false};
+const S={sup:null,cat:"liquid",q:"",base:{},items:{},gone:{},hit:null,last:null,recent:[],hours:24,view:"main",fq:"",pickFor:null,fixBusy:false,all:false,bulk:null,bulkText:"",bop:"recv",zero:false,bbusy:false,fresh:false};
 // особисте посилання власника на склад Haid: той самий вигляд, що й з профілю (+, −, вставити список)
 let MINE=false;try{MINE=!FROM&&!!KEY&&localStorage.getItem("mine_"+KEY)==="1"}catch(e){}
 const EDIT=()=>FROM||MINE;
@@ -175,7 +177,7 @@ const QKEY="skq_"+KEY,CKEY="sk_"+KEY;
 let Q=[];try{Q=JSON.parse(localStorage.getItem(QKEY)||"[]")||[]}catch(e){}
 let flying=null,fails=0,retryT=null,ver=0,whoText="",keyBad=false;
 const saveQ=()=>{try{localStorage.setItem(QKEY,JSON.stringify(Q))}catch(e){}};
-const saveCache=()=>{if(!whoText)return;try{localStorage.setItem(CKEY,JSON.stringify({items:S.base,recent:S.recent,hours:S.hours,who:whoText}))}catch(e){}};
+const saveCache=()=>{if(!whoText)return;try{localStorage.setItem(CKEY,JSON.stringify({items:S.base,recent:S.recent,hours:S.hours,who:whoText,sup:S.sup}))}catch(e){}};
 const cid=()=>Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,9);
 function recompute(){                                   // на екрані: відповідь сервера + ще не надіслане
   const it={};for(const f in S.base)it[f]=S.base[f].slice();
@@ -257,6 +259,18 @@ async function doCopy(key){const t=copyMessage(key);if(!t)return;let ok=false;
   if(ok){closeSheet();buzz("light");toast(`<b>Скопійовано: ${esc(copyName(key))}</b><br><small>${copyCount(key)} смак. · встав у чат${t.length>4096?" (Telegram поділить на кілька повідомлень)":""}</small>`);return}
   const s=$("sheet");if(s){s.querySelector(".ls").innerHTML=`<div class="sub">Телефон не дав скопіювати сам. Затисни текст → «Виділити все» → «Копіювати».</div><textarea class="search" style="height:50vh" readonly>${esc(t)}</textarea>`}}
 
+/* ---- остання поставка ---- */
+const supDate=t=>new Date(t).toLocaleDateString("uk-UA",{day:"2-digit",month:"2-digit",year:"numeric"});
+const supSum=x=>x[2].reduce((a,i)=>a+i[1],0);
+function supBtn(){const b=$("supBtn");if(!S.sup){b.style.display="none";return}b.style.display="";
+  b.textContent=S.sup.length?"📦 Остання поставка · "+supDate(S.sup[0][0])+" · "+supSum(S.sup[0])+" шт":"📦 Поставок ще не було"}
+function openSup(){if(!S.sup||!S.sup.length)return;closeSheet();
+  const body=x=>{const by={};x[2].forEach(([f,n])=>{const m=FM[f]?FM[f].name:"Інше";(by[m]=by[m]||[]).push([nm(f),n])});
+    return Object.keys(by).map(m=>`<div class="sm">${esc(m)} · ${by[m].reduce((a,i)=>a+i[1],0)} шт</div>${by[m].map(([f,n])=>`<div class="sl"><span>${esc(f)}</span><b>${n}</b></div>`).join("")}`).join("")};
+  const d=document.createElement("div");d.className="sheet";d.id="sheet";
+  d.innerHTML=`<div class="in"><h3>Поставки</h3><div class="sub">Що і коли прийшло на цей склад. Натисни на дату.</div><div class="ls">${S.sup.map((x,i)=>`<details class="sd"${i?"":" open"}><summary><b>${supDate(x[0])}</b><b>${supSum(x)} шт</b></summary>${body(x)}</details>`).join("")}</div><button class="close" data-close="1">Закрити</button></div>`;
+  document.body.appendChild(d)}
+
 /* ---- виправлення за добу ---- */
 function when(t){const d=new Date(t),n=new Date(),y=new Date(n.getTime()-864e5);const hm=d.toLocaleTimeString("uk-UA",{hour:"2-digit",minute:"2-digit"});
   return d.toDateString()===n.toDateString()?"сьогодні "+hm:d.toDateString()===y.toDateString()?"вчора "+hm:d.toLocaleDateString("uk-UA")+" "+hm}
@@ -305,6 +319,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   else if(d.copyopen)openCopy();
   else if(d.copy)doCopy(d.copy);
   else if(d.fixopen)openFix();
+  else if(d.supopen)openSup();
   else if(d.pasteopen)openPaste();
   else if(d.pback)closePaste();
   else if(d.bop){S.bop=d.bop;renderPaste()}
@@ -447,7 +462,7 @@ function catalogue(){                                    // нові смаки:
 }
 function showCached(){
   if(!KEY)return false;
-  try{const c=JSON.parse(localStorage.getItem(CKEY)||"null");if(c&&c.items){S.base=c.items;S.recent=c.recent||[];S.hours=c.hours||24;whoText=c.who||"";$("who").textContent=whoText;refresh();return true}}catch(e){}
+  try{const c=JSON.parse(localStorage.getItem(CKEY)||"null");if(c&&c.items){S.base=c.items;S.recent=c.recent||[];S.hours=c.hours||24;S.sup=c.sup||null;supBtn();whoText=c.who||"";$("who").textContent=whoText;refresh();return true}}catch(e){}
   return false
 }
 async function load(keepView){
@@ -460,22 +475,12 @@ async function load(keepView){
     if(!FROM){MINE=j.point==="haid";try{MINE?localStorage.setItem("mine_"+KEY,"1"):localStorage.removeItem("mine_"+KEY)}catch(x){}if(MINE)mineUi();document.title=MINE?"Мій склад":"Склад "+j.who}
     if(v!==ver||wasFlying||flying){if(!S.fresh){S.fresh=true;if(!Object.keys(S.base).length){S.base=j.items||{};S.recent=j.recent||[]}}else if(keepView)setTimeout(()=>load(true),1500)}   // поки читали, щось записалося — свіжіші цифри вже є
     else{S.base=j.items||{};S.recent=j.recent||[];S.hours=j.fixHours||24;S.fresh=true;saveCache()}
-    keyBad=false;refresh();if(S.view==="fix")renderFix();if(S.view==="paste")renderPaste();flush()}
+    S.sup=j.supplies||[];supBtn();saveCache();keyBad=false;refresh();if(S.view==="fix")renderFix();if(S.view==="paste")renderPaste();flush()}
   catch(e){
     if(e==="key"){try{localStorage.removeItem(CKEY);if(localStorage.getItem("my_sklad")===KEY)localStorage.removeItem("my_sklad")}catch(x){}whoText="";keyBad=true}
     if(e!=="key"&&whoText){$("who").textContent=whoText+" · немає зв'язку";if(keepView)say("Немає зв'язку. Онови сторінку.");flush();return}
     $("who").textContent="";$("main").innerHTML=`<div class="err">Посилання не підходить або немає зв'язку.<br><button onclick="location.reload()" style="margin-top:8px;padding:10px 14px;border-radius:10px;border:0;font:inherit;font-weight:700">Спробувати ще раз</button></div>`}
 }
-/* ---- іконка на головному екрані (тільки кур'єр): відкрити склад у браузері й додати звідти ---- */
-(function(){
-  const standalone=navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
-  if(FROM||!KEY||standalone)return;
-  const inTg=!!(tg&&tg.platform&&tg.platform!=="unknown"),b=$("hsBtn"),h=$("hsHelp");
-  const help=()=>{h.style.display="";h.innerHTML="<b>Як додати іконку:</b><br><b>iPhone:</b> «Поділитися» (квадрат зі стрілкою, інколи під «⋯») → «На Початковий екран» → «Додати».<br><b>Android:</b> меню «⋮» → «Додати на головний екран»."};
-  b.style.display="";
-  b.onclick=()=>{if(inTg&&tg.openLink)tg.openLink(location.origin+location.pathname+"#k="+KEY+"&hs=1");else help()};
-  if(!inTg&&new URLSearchParams(location.hash.slice(1)).get("hs"))help();
-})();
 showCached();catalogue();load();
 </script>
 </body>
