@@ -297,16 +297,16 @@ header.small .langs{position:static;flex-direction:row;margin-left:auto}
 <script>
 const T={
  uk:{cats:{all:"Все",disposable:"Одноразки",liquid:"Рідини",pod:"Поди"},search:"Пошук моделі або смаку",flavors:n=>n+" "+(n%10==1&&n%100!=11?"смак":(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?"смаки":"смаків"),back:"Назад",choose:"Вибери смаки",added:f=>f+" додано в кошик",cart:"Кошик",items:n=>"Кошик · "+n,open:"Відкрити",pick:"Як отримати",order:"Замовити в Telegram",clear:"Очистити кошик",needPick:"Обери, як отримати замовлення",emptyCat:"Зараз у цій категорії нічого немає",emptyCart:"Кошик порожній",noFound:"Нічого не знайдено",
-  opts:{haid:"Самовивіз Haid",tf:"Самовивіз Technische Fakultät",kirch:"Самовивіз Kirchzarten",del:"Доставка +4,99 €",chat:"Домовимось у чаті"},
-  msgHi:"Привіт! Хочу замовити:",msgPick:{haid:"Хочу забрати: Haid",tf:"Хочу забрати: Technische Fakultät",kirch:"Хочу забрати: Kirchzarten",del:"Хочу доставку (+4,99 €)",chat:"Місце і час зустрічі домовимось у чаті"},
+  opts:{haid:"Самовивіз Haid",tf:"Самовивіз Technische Fakultät",kirch:"Самовивіз Kirchzarten",litt:"Самовивіз Littenweiler",del:"Доставка +4,99 €",chat:"Домовимось у чаті"},
+  msgHi:"Привіт! Хочу замовити:",msgPick:{haid:"Хочу забрати: Haid",tf:"Хочу забрати: Technische Fakultät",kirch:"Хочу забрати: Kirchzarten",litt:"Хочу забрати: Littenweiler",del:"Хочу доставку (+4,99 €)",chat:"Місце і час зустрічі домовимось у чаті"},
   gT:"Тобі вже є 21?",gX:"Магазин нікотинової продукції. Вхід тільки для повнолітніх.",gY:"Так, мені є 21",gN:"Ні"},
  de:{cats:{all:"Alle",disposable:"Einweg",liquid:"Liquids",pod:"Pods"},search:"Modell oder Geschmack suchen",flavors:n=>n+(n==1?" Geschmack":" Geschmäcker"),back:"Zurück",choose:"Geschmack wählen",added:f=>f+" im Warenkorb",cart:"Warenkorb",items:n=>"Warenkorb · "+n,open:"Öffnen",pick:"Abholung oder Lieferung",order:"In Telegram bestellen",clear:"Warenkorb leeren",needPick:"Wähle Abholung oder Lieferung",emptyCat:"In dieser Kategorie ist gerade nichts da",emptyCart:"Warenkorb ist leer",noFound:"Nichts gefunden",
-  opts:{haid:"Abholung Haid",tf:"Abholung Technische Fakultät",kirch:"Abholung Kirchzarten",del:"Lieferung +4,99 €",chat:"Im Chat absprechen"},
-  msgHi:"Hallo! Ich möchte bestellen:",msgPick:{haid:"Abholung: Haid",tf:"Abholung: Technische Fakultät",kirch:"Abholung: Kirchzarten",del:"Ich möchte Lieferung (+4,99 €)",chat:"Ort und Zeit sprechen wir im Chat ab"},
+  opts:{haid:"Abholung Haid",tf:"Abholung Technische Fakultät",kirch:"Abholung Kirchzarten",litt:"Abholung Littenweiler",del:"Lieferung +4,99 €",chat:"Im Chat absprechen"},
+  msgHi:"Hallo! Ich möchte bestellen:",msgPick:{haid:"Abholung: Haid",tf:"Abholung: Technische Fakultät",kirch:"Abholung: Kirchzarten",litt:"Abholung: Littenweiler",del:"Ich möchte Lieferung (+4,99 €)",chat:"Ort und Zeit sprechen wir im Chat ab"},
   gT:"Bist du mindestens 21?",gX:"Shop für Nikotinprodukte. Nur für Volljährige.",gY:"Ja, ich bin 21+",gN:"Nein"},
  ru:{cats:{all:"Все",disposable:"Одноразки",liquid:"Жидкости",pod:"Поды"},search:"Поиск модели или вкуса",flavors:n=>n+" "+(n%10==1&&n%100!=11?"вкус":(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?"вкуса":"вкусов"),back:"Назад",choose:"Выбери вкусы",added:f=>f+" добавлен в корзину",cart:"Корзина",items:n=>"Корзина · "+n,open:"Открыть",pick:"Как получить",order:"Заказать в Telegram",clear:"Очистить корзину",needPick:"Выбери, как получить заказ",emptyCat:"Сейчас в этой категории ничего нет",emptyCart:"Корзина пуста",noFound:"Ничего не найдено",
-  opts:{haid:"Самовывоз Haid",tf:"Самовывоз Technische Fakultät",kirch:"Самовывоз Kirchzarten",del:"Доставка +4,99 €",chat:"Договоримся в чате"},
-  msgHi:"Привет! Хочу заказать:",msgPick:{haid:"Хочу забрать: Haid",tf:"Хочу забрать: Technische Fakultät",kirch:"Хочу забрать: Kirchzarten",del:"Хочу доставку (+4,99 €)",chat:"Место и время встречи договоримся в чате"},
+  opts:{haid:"Самовывоз Haid",tf:"Самовывоз Technische Fakultät",kirch:"Самовывоз Kirchzarten",litt:"Самовывоз Littenweiler",del:"Доставка +4,99 €",chat:"Договоримся в чате"},
+  msgHi:"Привет! Хочу заказать:",msgPick:{haid:"Хочу забрать: Haid",tf:"Хочу забрать: Technische Fakultät",kirch:"Хочу забрать: Kirchzarten",litt:"Хочу забрать: Littenweiler",del:"Хочу доставку (+4,99 €)",chat:"Место и время встречи договоримся в чате"},
   gT:"Тебе уже есть 21?",gX:"Магазин никотиновой продукции. Вход только для совершеннолетних.",gY:"Да, мне есть 21",gN:"Нет"}
 };
 Object.assign(T.uk,{puffs:"тяг",ml:"мл",sPuffs:"Тяг",sVol:"Об'єм",sNic:"Міцність",sFl:"Смаків",goods:n=>"Товари · "+n+" шт",delivery:"Доставка",free:"безкоштовно",total:"Разом",checkout:"Оформити замовлення",step2:"Оформлення",stepOf:(a,b)=>"Крок "+a+" з "+b,toCart:"Кошик",addr:"Адреса доставки (можна й у чаті)",hint:"Відкриється чат з нами — натисни «Надіслати». Якщо поле порожнє, затисни його → «Вставити»: замовлення вже скопійоване.",msgGoods:"Товари",msgAddr:"Адреса"});
@@ -457,9 +457,9 @@ function dec(id){if(!S.cart[id])return;S.cart[id]--;if(!S.cart[id])delete S.cart
 
 
 /* ---- точки самовивозу й наявність по складах ---- */
-const PTS=["haid","tf","kirch"];
-const PTN={haid:"Haid",tf:"TF",kirch:"Kirchzarten"};
-const PTF={haid:"Haid",tf:"Technische Fakultät",kirch:"Kirchzarten"};
+const PTS=["haid","tf","kirch","litt"];
+const PTN={haid:"Haid",tf:"TF",kirch:"Kirchzarten",litt:"Littenweiler"};
+const PTF={haid:"Haid",tf:"Technische Fakultät",kirch:"Kirchzarten",litt:"Littenweiler"};
 const ST=()=>window.Avail&&Avail.stock;
 const counted=()=>!!(ST()&&ST().counted);
 const ptOn=p=>!ST()||!ST().pts||!ST().pts[p]||ST().pts[p].on!==false;
@@ -606,7 +606,7 @@ function renderProfile(){
    <div class="loy"><div class="ring">${ringSvg(prog)}<span class="gft${prog>=9?" on":""}">🎁</span><div class="mid"><b>${Math.min(prog,10)}</b><small>${t().of}</small></div></div>
      <div><h3>${t().loyT}</h3>${S.meLoad&&!S.me?`<p>${t().loading}</p>`:prog>=9?`<p class="go">${t().gift}</p>`:`<p>${t().left(9-prog)}</p>`}</div></div>
    ${me.admin?`<button class="admbtn" data-act="admin"><span>👑 Клієнти і шкала</span><small>тільки для адмінів →</small></button>`:""}
-   ${me.owner?`<button class="admbtn" data-act="goods"><span>📦 Товари і наявність</span><small>тільки для тебе →</small></button><button class="admbtn" data-act="mine"><span>🏠 Мій склад (Haid)</span><small>які смаки є, яких немає →</small></button><button class="admbtn" data-act="mine-tf"><span>🎓 Склад ТФ (Саша)</span><small>додати / відняти →</small></button><button class="admbtn" data-act="mine-kirch"><span>🌲 Склад Kirchzarten (Міша)</span><small>додати / відняти →</small></button><button class="admbtn" data-act="stock"><span>📊 Склад по точках</span><small>тільки для тебе →</small></button>`:""}
+   ${me.owner?`<button class="admbtn" data-act="goods"><span>📦 Товари і наявність</span><small>тільки для тебе →</small></button><button class="admbtn" data-act="mine"><span>🏠 Мій склад (Haid)</span><small>які смаки є, яких немає →</small></button><button class="admbtn" data-act="mine-tf"><span>🎓 Склад ТФ (Саша)</span><small>додати / відняти →</small></button><button class="admbtn" data-act="mine-kirch"><span>🌲 Склад Kirchzarten (Міша)</span><small>додати / відняти →</small></button><button class="admbtn" data-act="mine-litt"><span>🏪 Склад Littenweiler (працівник)</span><small>додати / відняти →</small></button><button class="admbtn" data-act="stock"><span>📊 Склад по точках</span><small>тільки для тебе →</small></button>`:""}
    ${me.owner?courierCard():""}
    <div class="stats"><div><b>${me.orders||0}</b><small>${t().sOrders}</small></div><div><b>${total}</b><small>${t().sLiq}</small></div><div><b>${me.friends||0}</b><small>${t().sFr}</small></div></div>
    ${link?`<div class="inv"><h3>🤝 ${t().invT}</h3><p>${t().invX2}</p><div class="lnk">${esc(link)}</div><div class="btns"><button data-act="share">${t().share}</button><button class="ghost" data-act="copy">${t().copy}</button></div></div>`:""}
@@ -674,16 +674,16 @@ function shareLink(){const link=(S.me&&S.me.inv)||"";if(!link)return;const u="ht
 function copyLink(){const link=(S.me&&S.me.inv)||"";if(!link)return;
   try{navigator.clipboard.writeText(link).then(()=>toast(t().copied),()=>toast(link))}catch(e){toast(link)}}
 /* ---- власник: ключі складів (кешуються на телефоні), посилання кур'єрів, швидкий вхід у склад ---- */
-const CBOT="ElfBarCartelCourierBot",CUR={tf:"🎓 Саша · ТФ",kirch:"🌲 Міша · Kirchzarten"};
+const CBOT="ElfBarCartelCourierBot",CUR={tf:"🎓 Саша · ТФ",kirch:"🌲 Міша · Kirchzarten",litt:"🏪 Працівник · Littenweiler"};
 function ptKeys(){try{return JSON.parse(localStorage.getItem("pt_keys")||"{}")||{}}catch(e){return{}}}
 let KEYS_LOADING=false;
 function loadKeys(){if(KEYS_LOADING||!API||!(tg&&tg.initData))return;KEYS_LOADING=true;
   fetch(API+"?a=owner&init="+encodeURIComponent(tg.initData)+"&t="+Date.now()).then(r=>r.json()).then(j=>{
     if(j&&j.ok&&j.keys){try{localStorage.setItem("pt_keys",JSON.stringify(j.keys))}catch(e){}if(S.tab==="profile")renderProfile()}}).catch(()=>{}).finally(()=>{KEYS_LOADING=false})}
 function courierLink(pt){const k=ptKeys()[pt];if(pt==="haid")return k?location.origin+location.pathname.replace(/[^/]*$/,"")+"sklad.html#k="+k:"";return k?(/^[0-9a-f]{16}$/.test(k)?"https://t.me/"+CBOT+"?startapp=s"+k:location.origin+location.pathname.replace(/[^/]*$/,"")+"sklad.html#k="+k):""}
-function courierCard(){const K=ptKeys();if(!K.tf||!K.kirch||!K.haid)loadKeys();
+function courierCard(){const K=ptKeys();if(!K.tf||!K.kirch||!K.litt||!K.haid)loadKeys();
   return `<div class="inv"><h3>🔗 Посилання для кур'єрів</h3><p>Кожен кур'єр відкриває в Telegram тільки свій склад. Надішли йому один раз, далі він відкриває через бота.</p>
-   ${["tf","kirch"].map(pt=>{const l=courierLink(pt);return `<div style="margin-top:12px"><b>${CUR[pt]}</b>${l?`<div class="lnk">${esc(l)}</div><div class="btns"><button data-cs="${pt}">Надіслати</button><button class="ghost" data-cl="${pt}">Копіювати</button></div>`:`<div class="lnk">Завантажую посилання…</div>`}</div>`}).join("")}${K.haid?`<div style="margin-top:18px"><b>🏠 Мій склад · Haid (з «+» і «−»)</b><p>Тільки для тебе, нікому не пересилай.</p><div class="btns"><button data-hs="1">📲 Іконка на телефон</button><button class="ghost" data-cl="haid">Копіювати</button></div></div>`:""}</div>`}
+   ${["tf","kirch","litt"].map(pt=>{const l=courierLink(pt);return `<div style="margin-top:12px"><b>${CUR[pt]}</b>${l?`<div class="lnk">${esc(l)}</div><div class="btns"><button data-cs="${pt}">Надіслати</button><button class="ghost" data-cl="${pt}">Копіювати</button></div>`:`<div class="lnk">Завантажую посилання…</div>`}</div>`}).join("")}${K.haid?`<div style="margin-top:18px"><b>🏠 Мій склад · Haid (з «+» і «−»)</b><p>Тільки для тебе, нікому не пересилай.</p><div class="btns"><button data-hs="1">📲 Іконка на телефон</button><button class="ghost" data-cl="haid">Копіювати</button></div></div>`:""}</div>`}
 function openSklad(pt){try{sessionStorage.setItem("own_init",(tg&&tg.initData)||"")}catch(e){}const k=ptKeys()[pt];
   location.href=k?"sklad.html#k="+encodeURIComponent(k)+"&from=prof&pt="+pt:"owner.html?tab=mine&pt="+pt}
 
@@ -709,7 +709,7 @@ document.addEventListener("click",e=>{
   else if(b.dataset.act==="share")shareLink();
   else if(b.dataset.act==="copy")copyLink();
   else if(b.dataset.act==="admin"){S.tab="admin";A.list=null;render();scrollTo(0,0)}
-  else if(b.dataset.act==="mine-tf"||b.dataset.act==="mine-kirch")openSklad(b.dataset.act.slice(5));
+  else if(b.dataset.act==="mine-tf"||b.dataset.act==="mine-kirch"||b.dataset.act==="mine-litt")openSklad(b.dataset.act.slice(5));
   else if(b.dataset.act==="mine")openSklad("haid");
   else if(b.dataset.act==="stock"){try{sessionStorage.setItem("own_init",(tg&&tg.initData)||"")}catch(e){}location.href="owner.html"}
   else if(b.dataset.act==="goods"){try{sessionStorage.setItem("own_init",(tg&&tg.initData)||"")}catch(e){}location.href="courier.html?own=1"}
