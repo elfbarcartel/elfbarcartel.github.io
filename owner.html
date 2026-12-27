@@ -126,7 +126,7 @@ let INIT=(tg&&tg.initData)||"";try{INIT=INIT||sessionStorage.getItem("own_init")
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const eur=v=>(Math.round(v*100)/100).toFixed(2).replace(".",",").replace(/\B(?=(\d{3})+(?!\d))/g," ")+" €";
-const PTS=["haid","tf","kirch"],PTN={haid:"Haid",tf:"TF",kirch:"Kirchzarten"},WHO={haid:"Ти",tf:"Саша",kirch:"Міша"};
+const PTS=["haid","tf","kirch","litt"],PTN={haid:"Haid",tf:"TF",kirch:"Kirchzarten",litt:"Littenweiler"},WHO={haid:"Ти",tf:"Саша",kirch:"Міша",litt:"Працівник"};
 const FL={},MODEL={},CAT={};
 function buildMaps(){[FL,MODEL,CAT].forEach(o=>{for(const k in o)delete o[k]});for(const c in CATALOG)for(const m of CATALOG[c]){MODEL[m.id]=m;CAT[m.id]=c;for(const f of m.flavors)FL[f.id]={...f,mid:m.id}}try{buildMods()}catch(e){}}
 buildMaps();
@@ -205,8 +205,8 @@ function rEnter(){
   const isCount=S.op==="count",isMove=S.op==="move";
   $("view").innerHTML=`<h1>Внести</h1>
    <div class="sec">Що вносиш</div>${opSeg()}
-   ${isMove?`<div class="sec">Звідки</div><div class="seg" style="grid-template-columns:repeat(3,1fr)">${PTS.map(p=>`<button class="${S.from===p?"on":""}" data-from="${p}">${WHO[p]} · ${PTN[p]}</button>`).join("")}</div>`:""}
-   <div class="sec">${isMove?"Куди":S.op==="recv"?"Кому":"Точка"}</div><div class="seg" style="grid-template-columns:repeat(3,1fr)">${PTS.map(p=>`<button class="${S.pt===p?"on":""}" data-pt="${p}">${WHO[p]} · ${PTN[p]}</button>`).join("")}</div>
+   ${isMove?`<div class="sec">Звідки</div><div class="seg" style="grid-template-columns:repeat(2,1fr)">${PTS.map(p=>`<button class="${S.from===p?"on":""}" data-from="${p}">${WHO[p]} · ${PTN[p]}</button>`).join("")}</div>`:""}
+   <div class="sec">${isMove?"Куди":S.op==="recv"?"Кому":"Точка"}</div><div class="seg" style="grid-template-columns:repeat(2,1fr)">${PTS.map(p=>`<button class="${S.pt===p?"on":""}" data-pt="${p}">${WHO[p]} · ${PTN[p]}</button>`).join("")}</div>
    <div class="sec">Весь список одразу</div>
    <textarea id="bulk" rows="7" placeholder="2000 — 30 шт&#10;Kiwi Berry 5&#10;Blue Razz Ice 3&#10;&#10;Elfliq&#10;Cherry 4">${esc(S.bulkText)}</textarea>
    <div style="display:flex;gap:6px;margin-top:6px"><button class="navy" data-act="bparse" style="flex:1">Розібрати список</button>${S.bulk||S.bulkText?`<button class="navy" data-act="bclear">Очистити</button>`:""}</div>
@@ -424,7 +424,7 @@ function rCard(){                                        // надходженн
   const c=S.pay;if(!c.date)c.date=ymd(new Date());
   $("view").innerHTML=`<h1>Внести</h1>
    <div class="sec">Що вносиш</div>${opSeg()}
-   <div class="sec">Чиї це гроші (з кого відняти)</div><div class="seg" style="grid-template-columns:repeat(3,1fr)">${PTS.map(p=>`<button class="${c.pt===p?"on":""}" data-cpt="${p}">${WHO[p]} · ${PTN[p]}</button>`).join("")}</div>
+   <div class="sec">Чиї це гроші (з кого відняти)</div><div class="seg" style="grid-template-columns:repeat(2,1fr)">${PTS.map(p=>`<button class="${c.pt===p?"on":""}" data-cpt="${p}">${WHO[p]} · ${PTN[p]}</button>`).join("")}</div>
    <div class="sec">Сума, €</div><input type="number" id="pamt" step="0.01" inputmode="decimal" placeholder="0" value="${esc(c.amount)}">
    <div class="sec">Дата</div><input type="date" id="pdate" value="${esc(c.date)}">
    <div class="sec">Коментар</div><input type="text" id="pcom" maxlength="200" placeholder="наприклад: переказ від клієнта" value="${esc(c.comment)}">
