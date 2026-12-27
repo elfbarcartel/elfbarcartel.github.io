@@ -343,7 +343,7 @@ document.addEventListener("change",e=>{const a=e.target.closest("select[data-ali
   if(e.target.id==="zero"){S.zero=e.target.checked;renderPaste()}});
 
 /* ---- весь список одразу (як у «Склад по точках → Внести»), тільки для власника ---- */
-const PTW={haid:"твій склад Haid",tf:"склад Саші (ТФ)",kirch:"склад Міші (Kirchzarten)"};
+const PTW={haid:"твій склад Haid",tf:"склад Саші (ТФ)",kirch:"склад Міші (Kirchzarten)",litt:"склад Littenweiler (працівник)"};
 const nz=x=>String(x).toLowerCase().replace(/ё/g,"е").replace(/&/g," and ").replace(/(\d),(\d)/g,"$1.$2").replace(/(\D)\.|\.(\D)/g,"$1 $2").replace(/[^a-zа-яіїєґ0-9.%]+/gi," ").trim();
 const kNum=t=>/^\d{4,}$/.test(t)&&+t%1000===0?(+t/1000)+"k":t;
 const GEN=new Set(["ml","мл","30","шт","штук","pcs"]);
