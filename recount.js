@@ -12,6 +12,13 @@ const CSS=`.x-two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 
 #rc .x-warn{background:#2a2110;border:1px solid #6b5420;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:13.5px}#rc .x-tot{background:#1d1910;border:2px solid #c99a2e;border-radius:14px;padding:12px;text-align:center;margin-top:12px}#rc .x-tot b{display:block;font-size:32px;color:#f5d77a}
 #rc input[type=date],#rc input.x-q{width:100%;box-sizing:border-box;background:#0f1a2c;border:1px solid #1d3557;border-radius:12px;padding:11px 12px;color:#f3ecd8;font:inherit;color-scheme:dark}
 #rc .x-pk{display:flex;justify-content:space-between;width:100%;text-align:left;background:#151517;border:1px solid #2a2620;border-radius:12px;padding:11px 12px;margin-top:5px;color:#f3ecd8}
+#rc .x-hc{margin-bottom:8px}#rc .x-hr{display:flex;gap:10px;align-items:stretch}#rc .x-hr input{flex:none;width:22px;height:22px;align-self:center;accent-color:#e2b84f}#rc .x-hb{flex:1;min-width:0;text-align:left;background:#151517;border:1px solid #2a2620;border-radius:14px;padding:12px 14px;color:#f3ecd8;display:flex;flex-direction:column;gap:8px}#rc .x-hh{display:flex;justify-content:space-between;gap:8px;align-items:center}#rc .x-bd{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}#rc .x-bu{background:#3a2c0c;color:#f5d77a}#rc .x-bp{background:#0f2a22;color:#5dcaa5}#rc .x-hs{display:flex;justify-content:space-between;gap:8px;font-weight:700;flex-wrap:wrap}
+#rc .x-unp{background:#1d1a12;border:1px solid #4a3c14;border-radius:14px;padding:12px 14px;margin-bottom:10px}#rc .x-unp b{display:block;font-size:26px;color:#f5d77a}#rc .x-unp small{color:#9c9585}
+#rc .x-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}#rc .x-3>div{background:#151517;border:1px solid #2a2620;border-radius:12px;padding:8px 10px}#rc .x-3 small{display:block;color:#9c9585;font-size:12px}#rc .x-3 b{font-size:17px}
+#rc .x-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#151517;border:1px solid #2a2620;border-radius:12px;padding:4px}#rc .x-seg button{border:0;border-radius:9px;min-height:40px;background:none;color:#f3ecd8;font-weight:700}#rc .x-seg button.x-on{background:#e2b84f;color:#1a1405}
+#rc .x-fl{display:flex;align-items:center;gap:8px;margin-top:9px}#rc .x-fl>small{flex:none;width:44px;color:#9c9585}#rc .x-sx{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}#rc .x-sx::-webkit-scrollbar{display:none}
+#rc .x-ch{flex:none;white-space:nowrap;border-radius:999px;min-height:36px;padding:0 12px;border:1px solid #2a2620;background:#151517;color:#f3ecd8;font-weight:700;font-size:13px}#rc .x-ch.x-on{border-color:#e2b84f;background:#2a2210;color:#f5d77a}
+#rc .x-it{display:flex;align-items:center;gap:12px;background:#151517;border:1px solid #2a2620;border-radius:12px;padding:10px 12px;margin-top:8px}#rc .x-it>i{flex:none;width:46px;font-style:normal;font-weight:700;color:#e2b84f;font-size:13px}#rc .x-it>span{flex:1;min-width:0}#rc .x-it>span small{display:block;color:#9c9585;font-size:12px}#rc .x-it>div{text-align:right;flex:none}#rc .x-it>div b{display:block;color:#5dcaa5}#rc .x-it>div small{color:#9c9585;font-size:12px}
 #rc .x-t{position:fixed;left:14px;right:14px;bottom:20px;max-width:532px;margin:0 auto;background:#0f3d31;border:1px solid #1D9E75;border-radius:14px;padding:12px;color:#bff0dd;text-align:center}`;
 const st=document.createElement("style");st.textContent=CSS;document.head.appendChild(st);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -74,7 +81,46 @@ function vStart(){const last=O.last(),days=last?Math.floor((Date.now()-new Date(
   const done=cur?Object.keys(rows()).length:0;
   return head("Розрахунок")+sold()+`<div class="x-c" style="margin-top:12px"><div class="x-l"><span>Минулий розрахунок</span><b>${last?dm(last):"ще не було"}</b></div><div class="x-l"><span>Сьогодні</span><b>${dm(Date.now())}</b></div>${last?`<div class="x-l"><span>Минуло днів</span><b>${days}</b></div>`:""}</div>
    ${cur?`<button class="x-big" data-rc="go">${cur.status==="sent"?"Переглянути відправлений":"Продовжити перерахунок · пораховано "+done}</button>`:`<button class="x-big" data-rc="start" ${busy?"disabled":""}>Почати новий перерахунок</button>`}
-   ${H.length?`<div class="x-sec">Попередні</div><div class="x-c">${H.map(h=>{const q=h.report;if(q&&q.total!=null)return `<div class="x-l"><span>${dm(h.sent)} · продано ${q.sold} шт${q.liq!=null?` (рідин ${q.liq}, одноразок ${q.disp})`:""}</span><b>${eur(q.total)}</b></div>`;let s=0,x=0;for(const f in h.rows){const d=h.rows[f][0]-h.rows[f][1];d<0?s-=d:x+=d}return `<div class="x-l"><span>${dm(h.sent)}</span><b>бракувало ${s} · зайвих ${x}</b></div>`}).join("")}</div>`:""}`}
+   ${vHL(H)}`}
+const BRN=[["chaser","Chaser"],["hqd","HQD"],["elf-bar","Elf Bar"],["elfliq","Elfliq"],["puffy","Puffy"],["vozol","Vozol"],["snoopy","Snoopy"],["waka","Waka"],["rifbar","Rifbar"],["poco","Poco"]];
+const brand=m=>{for(const x of BRN)if(String(m).indexOf(x[0])===0)return x[1];return mname(m)};
+let HS=null,sel=new Set();
+const prNow=()=>{const P=window.PRICES||{},o={};for(const k in P)if(P[k]&&P[k].p!=null)o[k]=P[k].p;return o};
+function hItems(h){const q=h.report||{},rt=q.rt||{},pr=q.pr||prNow();
+  return (q.items||[]).map(i=>{const f=i[1],m=mid(f),g=rt[m]?rt[m][0]:null,p=pr[m]!=null?pr[m]:null;return{t:new Date(i[0]),f,m,b:brand(m),q:i[2],g,e:g!=null&&p!=null?p-g:null}})}
+function hEarn(h){const it=hItems(h);if(!it.length)return null;let s=0;for(const i of it){if(i.e==null)return null;s+=i.e*i.q}return s}
+const hrange=h=>(h.from?dm(h.from):"початок")+" – "+dm(h.sent);
+function vHL(H){if(!H.length)return"";
+  const un=H.filter(h=>h.report&&h.report.total!=null&&!h.report.paid),sum=un.reduce((a,h)=>a+h.report.total,0);
+  let h=`<div class="x-sec">Розрахунки</div>`;
+  if(un.length)h+=`<div class="x-unp">Не оплачено<b>${eur(sum)}</b><small>розрахунків: ${un.length}</small></div>`;
+  h+=H.map(x=>{const q=x.report||{};
+    if(q.total==null){let s=0,e=0;for(const f in x.rows){const d=x.rows[f][0]-x.rows[f][1];d<0?s-=d:e+=d}return `<div class="x-c"><div class="x-l"><span>${dm(x.sent)}</span><b>бракувало ${s} · зайвих ${e}</b></div></div>`}
+    const paid=!!q.paid,e=hEarn(x);
+    return `<div class="x-hc"><div class="x-hr">${O.money&&!paid?`<input type="checkbox" data-rcp="${esc(x.id)}" ${sel.has(x.id)?"checked":""} aria-label="Позначити">`:""}<button class="x-hb" data-rc="hist" data-id="${esc(x.id)}"><span class="x-hh"><b>${esc(hrange(x))}</b><span class="x-bd ${paid?"x-bp":"x-bu"}">${paid?"Оплачено "+dm(q.paid):"Не оплачено"}</span></span><span class="x-hs"><span>${q.sold!=null?q.sold+" шт":"—"}</span><span>віддати ${eur(q.total)}</span>${e!=null?`<span class="x-ok">заробив +${eur(e)}</span>`:""}</span><span class="x-mut">Детальніше →</span></button></div></div>`}).join("");
+  if(O.money&&sel.size)h+=`<button class="x-big" data-rc="paidsel" ${busy?"disabled":""}>Підтвердити: забрав гроші · ${eur(H.filter(x=>sel.has(x.id)).reduce((a,x)=>a+((x.report||{}).total||0),0))}</button>`;
+  return h}
+function vHist(){const h=O.hist().find(x=>x.id===HS.id);if(!h){screen="start";return vStart()}
+  const q=h.report||{},all=hItems(h),paid=!!q.paid,wk=[];
+  if(all.length){const mn=Math.min(...all.map(i=>+i.t)),mx=Math.max(...all.map(i=>+i.t));let d=new Date(mn);d.setHours(0,0,0,0);for(;+d<=mx;d=new Date(+d+7*864e5))wk.push([+d,+d+7*864e5])}
+  const brs=[...new Set(all.map(i=>i.b))],ok=i=>(HS.brand==="all"||i.b===HS.brand)&&(HS.range<0||!wk[HS.range]||(+i.t>=wk[HS.range][0]&&+i.t<wk[HS.range][1]));
+  const L=all.filter(ok),pcs=all.reduce((a,i)=>a+i.q,0),E=hEarn(h),shE=L.reduce((a,i)=>a+(i.e==null?0:i.e*i.q),0),shQ=L.reduce((a,i)=>a+i.q,0);
+  let rows;
+  if(HS.group==="date"){rows=L.slice().sort((a,b)=>HS.desc?b.t-a.t:a.t-b.t).map(i=>[dm(i.t),nm(i.f),mname(i.m)+(i.q>1?" · "+i.q+" шт":""),i.e!=null?"+"+eur(i.e*i.q):"",i.g!=null?"віддати "+eur(i.g*i.q):""])}
+  else{const mp={};L.forEach(i=>{const k=HS.group==="flavor"?i.f:i.b,r=mp[k]||(mp[k]={f:i.f,b:i.b,m:i.m,q:0,g:0,e:0});r.q+=i.q;r.g+=(i.g||0)*i.q;r.e+=(i.e||0)*i.q});
+    rows=Object.keys(mp).map(k=>mp[k]).sort((a,b)=>b.e-a.e).map(r=>[r.q+" шт",HS.group==="flavor"?nm(r.f):r.b,HS.group==="flavor"?mname(r.m):"усі моделі фірми","+"+eur(r.e),"віддати "+eur(r.g)])}
+  const ch=(on,a,t)=>`<button class="x-ch${on?" x-on":""}" ${a}>${esc(t)}</button>`,sg=(g,t)=>`<button class="${HS.group===g?"x-on":""}" data-rc="hg" data-v="${g}">${t}</button>`;
+  return `<button class="x-bk" data-rc="hback">← Розрахунки</button><h1>${esc(hrange(h))}</h1><div class="x-mut">${esc(O.title)} · <span class="x-bd ${paid?"x-bp":"x-bu"}">${paid?"Оплачено "+dm(q.paid):"Не оплачено"}</span></div>
+   <div class="x-3"><div><small>Продано</small><b>${pcs} шт</b></div><div><small>Віддати</small><b>${q.total!=null?eur(q.total):"—"}</b></div><div><small>Заробив</small><b class="x-ok">${E!=null?"+"+eur(E):"—"}</b></div></div>
+   <div class="x-seg">${sg("date","За датою")}${sg("flavor","За смаком")}${sg("brand","За фірмою")}</div>
+   <div class="x-fl"><small>Дати</small><div class="x-sx">${ch(HS.range<0,'data-rc="hr" data-v="-1"',"Усі")}${wk.map((w,i)=>ch(HS.range===i,`data-rc="hr" data-v="${i}"`,dm(w[0])+"–"+dm(Math.min(w[1]-864e5,+new Date(h.sent)))))}</div>${HS.group==="date"?`<button class="x-ch" data-rc="hd" aria-label="Змінити порядок">${HS.desc?"↓ нові":"↑ старі"}</button>`:""}</div>
+   <div class="x-fl"><small>Фірма</small><div class="x-sx">${ch(HS.brand==="all",'data-rc="hb" data-v="all"',"Усі")}${brs.map(b=>ch(HS.brand===b,`data-rc="hb" data-v="${esc(b)}"`,b)).join("")}</div></div>
+   ${rows.length?rows.map(r=>`<div class="x-it"><i>${esc(r[0])}</i><span><b>${esc(r[1])}</b><small>${esc(r[2])}</small></span><div><b>${esc(r[3])}</b><small>${esc(r[4])}</small></div></div>`).join(""):`<div class="x-mut" style="padding:24px 0;text-align:center">${all.length?"Нічого не знайдено":"Деталі цього розрахунку недоступні"}</div>`}
+   <div class="x-c" style="margin-top:12px"><div class="x-l"><span>У списку · ${shQ} шт</span><b class="x-ok">${E!=null?"+"+eur(shE):"—"}</b></div><div class="x-l"><span>Заробив за весь період</span><b class="x-ok">${E!=null?"+"+eur(E):"—"}</b></div></div>
+   ${O.money?`<button class="x-big" data-rc="paidone" data-id="${esc(h.id)}" ${busy?"disabled":""}>${paid?"Зняти відмітку «оплачено»":"Підтвердити: забрав гроші · "+(q.total!=null?eur(q.total):"")}</button>`:""}`}
+async function setPaid(ids,v){busy=true;draw();
+  try{await call({op:"paid",point:O.point,ids,value:v});const t=new Date().toISOString();O.hist().forEach(h=>{if(ids.indexOf(h.id)>=0&&h.report)h.report.paid=v?t:""});sel.clear();busy=false;draw();toast(v?"Записано: гроші забрав":"Відмітку знято")}
+  catch(e){busy=false;draw();toast("Не вдалося. Перевір інтернет і спробуй ще раз.")}}
 function vCount(){const L=fids(),n=L.filter(f=>val(f)!==null).length;let h=head("Перерахунок",`пораховано ${n} з ${L.length}`)+`<div class="x-mut">Можна вийти й продовжити пізніше.</div>`,m="";
   for(const f of L){if(mid(f)!==m){m=mid(f);h+=`<div class="x-m">${esc(mname(m))}</div>`}
     const v=val(f),e=exp(f);
@@ -109,13 +155,21 @@ function vResult(){const D=diffs(),order=fids(),bad=D.filter(x=>x.d||touched.has
   return h}
 function draw(){const r=document.getElementById("rc");if(!r)return;const y=r.scrollTop,same=r.dataset.s===screen,open=r.querySelector("details")?.open;
   r.dataset.s=screen;
-  r.innerHTML=`<div class="x-w">${screen==="start"?vStart():screen==="count"?vCount():screen==="pick"?head("Додати смак")+`<input class="x-q" id="rcq" placeholder="Пошук смаку або моделі" value="${esc(pq)}"><div id="rcl">${vPick()}</div><button class="x-alt" data-rc="go">← До підрахунку</button>`:vResult()}</div>`;
+  r.innerHTML=`<div class="x-w">${screen==="start"?vStart():screen==="hist"?vHist():screen==="count"?vCount():screen==="pick"?head("Додати смак")+`<input class="x-q" id="rcq" placeholder="Пошук смаку або моделі" value="${esc(pq)}"><div id="rcl">${vPick()}</div><button class="x-alt" data-rc="go">← До підрахунку</button>`:vResult()}</div>`;
   r.scrollTop=same?y:0;if(same&&open){const d=r.querySelector("details");if(d)d.open=true}
   const q=r.querySelector("#rcq");if(q)q.oninput=()=>{pq=q.value;r.querySelector("#rcl").innerHTML=vPick()};
   const d=r.querySelector("#rcfrom");if(d)d.onchange=()=>op({op:"from",id:cur.id,from:d.value},j=>{apply(j);draw()})}
 function close(){const r=document.getElementById("rc");if(r)r.remove();clearTimeout(timer);const o=O;save().then(()=>o&&o.reload&&o.reload())}
 async function click(ev){const b=ev.target.closest("[data-rc]");if(!b)return;const a=b.dataset.rc,f=b.dataset.f;
   if(a==="close")close();
+  else if(a==="hist"){HS={id:b.dataset.id,group:"date",brand:"all",range:-1,desc:false};screen="hist";draw()}
+  else if(a==="hback"){screen="start";draw()}
+  else if(a==="hg"){HS.group=b.dataset.v;draw()}
+  else if(a==="hb"){HS.brand=b.dataset.v;draw()}
+  else if(a==="hr"){HS.range=+b.dataset.v;draw()}
+  else if(a==="hd"){HS.desc=!HS.desc;draw()}
+  else if(a==="paidsel"){if(await O.ask("Підтвердити, що забрав гроші за вибрані розрахунки?"))setPaid([...sel],true)}
+  else if(a==="paidone"){const h=O.hist().find(x=>x.id===b.dataset.id),p=h&&h.report&&h.report.paid;if(await O.ask(p?"Зняти відмітку «оплачено»?":"Підтвердити, що забрав гроші за цей розрахунок?"))setPaid([b.dataset.id],!p)}
   else if(a==="start")start();
   else if(a==="go"){screen=cur&&cur.status==="sent"&&!O.money?"result":screen==="start"&&cur.status==="sent"?"result":"count";draw()}
   else if(a==="same")set(f,exp(f));
@@ -132,13 +186,13 @@ async function click(ev){const b=ev.target.closest("[data-rc]");if(!b)return;con
   else if(a==="cancel"){if(await O.ask("Скасувати цей перерахунок? Залишки не зміняться."))op({op:"cancel",id:cur.id},()=>{cur=null;dirty={};ls.set(key(),null);if(O.upd)O.upd(null);screen="start";draw()})}
   else if(a==="confirm"){const M=money();
     if(!(await O.ask("Підтвердити розрахунок на "+eur(M.total)+"? Залишки складу стануть як по факту.")))return;
-    op({op:"confirm",id:cur.id,report:{liq:units(cur.sales,diffs()).liquid,disp:units(cur.sales,diffs()).disposable,sold:M.sold,sum:M.sum,self:M.selfN,selfSum:M.selfSum,card:M.card,total:M.total,profit:M.profit,short:M.short,extra:M.extra,pays:M.pays.map(p=>p[0])}},()=>{ls.set(key(),null);cur=null;dirty={};if(O.upd)O.upd(null);close();O.done&&O.done()})}}
+    op({op:"confirm",id:cur.id,report:{liq:units(cur.sales,diffs()).liquid,disp:units(cur.sales,diffs()).disposable,sold:M.sold,sum:M.sum,self:M.selfN,selfSum:M.selfSum,card:M.card,total:M.total,profit:M.profit,short:M.short,extra:M.extra,pays:M.pays.map(p=>p[0]),pr:prNow()}},()=>{ls.set(key(),null);cur=null;dirty={};if(O.upd)O.upd(null);close();O.done&&O.done()})}}
 const CSS_esc=s=>String(s).replace(/["\\]/g,"\\$&");
-function open(o){O=o;maps();cur=o.cur()?JSON.parse(JSON.stringify(o.cur())):null;dirty={};extra=[];touched=new Set();screen="start";busy=false;P=o.period?o.period():null;due=o.due?o.due():null;
+function open(o){O=o;maps();cur=o.cur()?JSON.parse(JSON.stringify(o.cur())):null;dirty={};extra=[];touched=new Set();screen="start";HS=null;sel=new Set();busy=false;P=o.period?o.period():null;due=o.due?o.due():null;
   const s=ls.get(key());if(cur&&s&&s.id===cur.id&&s.dirty){dirty=s.dirty;apply({cur});setTimeout(save,300)}
   let r=document.getElementById("rc");if(r)r.remove();r=document.createElement("div");r.id="rc";document.body.appendChild(r);
   r.addEventListener("click",e=>{e.stopPropagation();click(e)});
-  r.addEventListener("change",e=>{const i=e.target.closest("[data-rcv]");if(i&&i.value!=="")set(i.dataset.rcv,Math.round(+i.value),false,true)});
+  r.addEventListener("change",e=>{const k=e.target.closest("[data-rcp]");if(k){k.checked?sel.add(k.dataset.rcp):sel.delete(k.dataset.rcp);draw();return}const i=e.target.closest("[data-rcv]");if(i&&i.value!=="")set(i.dataset.rcv,Math.round(+i.value),false,true)});
   draw()}
 function btn(el,calc){if(!el)return;if(!calc){el.style.display="none";return}el.style.display="";
   const c=calc.cur;el.innerHTML="🧮 Розрахунок<small>"+(c?(c.status==="sent"?"чекає перевірки":"не завершений"):calc.last?"останній "+dm(calc.last):"ще не було")+"</small>"}
