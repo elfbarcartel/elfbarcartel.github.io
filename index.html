@@ -681,9 +681,9 @@ let KEYS_LOADING=false;
 function loadKeys(){if(KEYS_LOADING||!API||!(tg&&tg.initData))return;KEYS_LOADING=true;
   fetch(API+"?a=owner&init="+encodeURIComponent(tg.initData)+"&t="+Date.now()).then(r=>r.json()).then(j=>{
     if(j&&j.ok&&j.keys){try{localStorage.setItem("pt_keys",JSON.stringify(j.keys))}catch(e){}if(S.tab==="profile")renderProfile()}}).catch(()=>{}).finally(()=>{KEYS_LOADING=false})}
-function courierLink(pt){const k=ptKeys()[pt];if(pt==="haid")return k?location.origin+location.pathname.replace(/[^/]*$/,"")+"sklad.html#k="+k:"";return k?(/^[0-9a-f]{16}$/.test(k)?"https://t.me/"+CBOT+"?startapp=s"+k:location.origin+location.pathname.replace(/[^/]*$/,"")+"sklad.html#k="+k):""}
+function courierLink(pt){const k=ptKeys()[pt];if(pt==="haid")return k?location.origin+location.pathname.replace(/[^/]*$/,"")+"sklad.html#k="+k:"";return k?location.origin+location.pathname.replace(/[^/]*$/,"")+"sklad.html#k="+k:""}
 function courierCard(){const K=ptKeys();if(!K.tf||!K.kirch||!K.litt||!K.haid)loadKeys();
-  return `<div class="inv"><h3>🔗 Посилання для кур'єрів</h3><p>Кожен кур'єр відкриває в Telegram тільки свій склад. Надішли йому один раз, далі він відкриває через бота.</p>
+  return `<div class="inv"><h3>🔗 Посилання для кур'єрів</h3><p>Кожен кур'єр бачить тільки свій склад. Посилання відкривай у Safari (не в Telegram): Поширити → На початковий екран, і склад відкриватиметься окремим застосунком.</p>
    ${["tf","kirch","litt"].map(pt=>{const l=courierLink(pt);return `<div style="margin-top:12px"><b>${CUR[pt]}</b>${l?`<div class="lnk">${esc(l)}</div><div class="btns"><button data-cs="${pt}">Надіслати</button><button class="ghost" data-cl="${pt}">Копіювати</button></div>`:`<div class="lnk">Завантажую посилання…</div>`}</div>`}).join("")}${K.haid?`<div style="margin-top:18px"><b>🏠 Мій склад · Haid (з «+» і «−»)</b><p>Тільки для тебе, нікому не пересилай.</p><div class="btns"><button data-hs="1">📲 Іконка на телефон</button><button class="ghost" data-cl="haid">Копіювати</button></div></div>`:""}</div>`}
 function openSklad(pt){try{sessionStorage.setItem("own_init",(tg&&tg.initData)||"")}catch(e){}const k=ptKeys()[pt];
   location.href=k?"sklad.html#k="+encodeURIComponent(k)+"&from=prof&pt="+pt:"owner.html?tab=mine&pt="+pt}
