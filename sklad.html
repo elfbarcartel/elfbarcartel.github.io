@@ -157,14 +157,14 @@ async function api(body){const r=await fetch(API,{method:"POST",body:JSON.string
 /* ---- головний список: «−» ---- */
 function render(){
   $("fixN").textContent=S.recent.length;
-  if(EDIT()){let n=0,k=0;Object.values(S.items).forEach(it=>{if((it[0]||0)>0){n+=it[0];k++}});$("tot").textContent="Усього: "+n+" шт · смаків є: "+k;const ab=$("allBtn");ab.style.display="";ab.textContent=S.all?"Сховати смаки, яких немає":"＋ Показати всі смаки (щоб додати новий)"}
+  {let n=0,k=0;Object.values(S.items).forEach(it=>{if((it[0]||0)>0){n+=it[0];k++}});$("tot").textContent="Усього: "+n+" шт · смаків є: "+k;if(EDIT()){const ab=$("allBtn");ab.style.display="";ab.textContent=S.all?"Сховати смаки, яких немає":"＋ Показати всі смаки (щоб додати новий)"}}
   const q=S.q.trim().toLowerCase();
   const cats=q?Object.keys(CATALOG):[S.cat];
   let h="";
   cats.forEach(c=>(CATALOG[c]||[]).forEach(m=>{
     const fl=m.flavors.filter(f=>{const it=S.items[f.id];return ((EDIT()&&(S.all||q))||(it&&((it[0]||0)>0||(it[1]||0)>0))||S.gone[f.id])&&(!q||f.name.toLowerCase().includes(q)||m.name.toLowerCase().includes(q))});
     if(!fl.length)return;
-    h+=`<div class="grp">${esc(m.name)}${EDIT()?" · "+fl.reduce((a,f)=>a+Math.max(0,(S.items[f.id]||[0])[0]||0),0)+" шт":""}</div>`+(EDIT()?fl.slice().sort((a,b)=>a.name.localeCompare(b.name)):fl).map(f=>{const it=S.items[f.id]||[null,0],n=it[0],r=it[1]||0;
+    h+=`<div class="grp">${esc(m.name)}${" · "+fl.reduce((a,f)=>a+Math.max(0,(S.items[f.id]||[0])[0]||0),0)+" шт"}</div>`+(EDIT()?fl.slice().sort((a,b)=>a.name.localeCompare(b.name)):fl).map(f=>{const it=S.items[f.id]||[null,0],n=it[0],r=it[1]||0;
       return `<div class="row${S.hit===f.id?" hit":""}"><div class="nm"><b>${esc(f.name)}</b>${r?`<span class="tag r">відкладено ${r}</span>`:""}${n===1?`<span class="tag l">остання</span>`:""}<small>${n===null?"кількість ще не внесена":"лишилось "+n}</small></div>${EDIT()?'<button class="m p" data-p="'+f.id+'" aria-label="Додати одну">+</button>':""}<button class="m" data-f="${f.id}" ${(EDIT()&&!(n>0))||(n===0&&!r)?"disabled":""} aria-label="Віддав одну">−</button></div>`}).join("");
   }));
   $("list").innerHTML=h||`<div class="empty">${q?"Нічого не знайдено":(EDIT()?"Тут порожньо. Натисни «Показати всі смаки», щоб додати":"Тут поки порожньо")}</div>`;
